@@ -89,6 +89,35 @@
 # the AutoKernel orchestration layer.  Subsystem-only implementation details
 # belong in the subsystem's own changelog.
 #
+# AutoKernel(31)-ChatGPT
+#   [GODDESSMATRIX][CHECKLIST][V14.45] Applied the user-supplied GoddessMatrix /
+#   AutoKernel feature checklist as an additive Game-layer revision while preserving
+#   the existing V14.44 runtime, menus and generated-source architecture.
+#   [CONTAINMENT] GoddessMatrix defaults to the selected AI workspace's
+#   GoddessMatrix/ folder; Option 40 source-generation scratch now stays under the
+#   managed GoddessMatrix root instead of /tmp. The generated application creates a
+#   managed-root sentinel, cleans .runtime/scratch on shutdown, and exposes a
+#   sentinel-validated --uninstall path. Option 40 can build a single-file Bash
+#   release bundle containing the runnable JAR.
+#   [GAME][IDENTITY][HYBRID] Added GameFeatureHub with local identity
+#   "AEnglora Blaenglora", configurable NPC honorific, explicit/opt-in external
+#   lookup and two-step lookup-to-spawn cache, provenance HUD badge, read-only project
+#   status, static local-GGUF guide hooks, mutable adaptation datasets, read-only
+#   rollback snapshots, and visible world plugin/experimental directories.
+#   [GAME][DEBUG] Added debug/FeedbackApp.java and a local recent-scene ring buffer
+#   for bug/feature-idea reports; reports remain local until the user shares them.
+#   [GAME][MULTIPLAYER] Added explicit direct IP:port P2P controls, incoming request
+#   badge/review, session allow/block counters, two-failure port re-entry rule,
+#   one-way/two-way doorway state, matching-plugin checks, and residual
+#   chest/player-statue handling on disconnect.
+#   [GAME][ENTITIES] Added 2x PNG + 1x TXT entity/item packages, live section folder
+#   reconciliation, section_0 saved parking, trash confirmation, creation undo/redo,
+#   duplicate/edited conflict selection, and experimental STL/3MF/cut-list export.
+#   [GAME][PRIVACY][GUARDRAIL] Host telemetry is disabled by default for Game and
+#   requires a visible Settings opt-in. Game-originated terminal writes targeting
+#   AutoKernel.sh are blocked; AItech plugin execution additionally protects and
+#   verifies the AutoKernel source around plugin runs.
+#
 # AutoKernel(30)-Claude
 #   [DRIVERS][MENU 22/23] Added three generated driver tools, written by
 #   autokernel_write_driver_tools() from bare `cat >` bodies into
@@ -19912,10 +19941,17 @@ def execute_plugin(plugin_name, args="", timeout=30):
     timeout defaults to the original 30-second failsafe, so every existing
     caller behaves exactly as it did. Self-tools may declare a longer budget in
     their .xtx sidecar for work that legitimately takes longer than a chat turn.
+
+    AutoKernel source guard:
+    A same-user executable cannot be made an OS-level sandbox portably from
+    Python alone. During plugin execution we therefore make AUTOKERNEL_PATH
+    read-only, advertise it as protected, and retain an exact in-memory snapshot.
+    If a plugin nevertheless deletes or changes that file, the original bytes
+    and permissions are restored before control returns to AItech.
     """
     target_file = f"{plugin_name}.code"
     plugin_path = None
-    
+
     # Search the scanned registries. self-tools is appended, so tools/ and
     # Instruments/ keep priority and every existing lookup resolves as before.
     for p_dir in [TOOLS_DIR, Instruments_DIR, SELF_TOOLS_DIR]:
@@ -19923,36 +19959,82 @@ def execute_plugin(plugin_name, args="", timeout=30):
         if os.path.exists(candidate):
             plugin_path = candidate
             break
-            
+
     if not plugin_path:
         return f"[Plugin Error] '{plugin_name}' not found in tools or Instruments."
-        
+
+    protected_path = os.environ.get("AUTOKERNEL_PATH", "").strip()
+    protected_bytes = None
+    protected_mode = None
+    guard_notes = []
+    final_res = ""
+
     try:
-        # Ensure it has execution permissions
+        if protected_path and os.path.isfile(protected_path):
+            try:
+                with open(protected_path, "rb") as protected_file:
+                    protected_bytes = protected_file.read()
+                protected_mode = os.stat(protected_path).st_mode
+                os.chmod(protected_path, protected_mode & ~0o222)
+            except Exception as guard_error:
+                guard_notes.append(f"[AutoKernel Guard] Could not arm read-only snapshot: {guard_error}")
+
         os.chmod(plugin_path, 0o755)
-        
+
         cmd = [plugin_path]
         if args:
             cmd.extend(args.split())
-            
+
         sys.stdout.write(f"\n\033[1;35m[Plugin Executor] Firing hardware logic: {plugin_name}...\033[0m\n")
         update_gui_chat("SYS", f"Executing plugin: {plugin_name}")
-        
-        # Execute and capture the output with the caller's failsafe (default 30s)
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-        
+
+        plugin_env = os.environ.copy()
+        if protected_path:
+            plugin_env["AUTOKERNEL_PROTECTED_PATH"] = protected_path
+            plugin_env["AUTOKERNEL_SOURCE_MUTATION_ALLOWED"] = "0"
+
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout, env=plugin_env
+        )
+
         output = result.stdout.strip()
         err = result.stderr.strip()
-        
-        final_res = ""
+
         if output: final_res += f"Output:\n{output}\n"
         if err: final_res += f"Errors:\n{err}\n"
-        
         if not final_res: final_res = "[Executed successfully with no output.]"
-        return final_res
-        
+
     except Exception as e:
-        return f"[Plugin Error] Hardware failure on {plugin_name}: {e}"
+        final_res = f"[Plugin Error] Hardware failure on {plugin_name}: {e}"
+
+    finally:
+        if protected_path and protected_bytes is not None:
+            try:
+                changed = True
+                try:
+                    with open(protected_path, "rb") as protected_file:
+                        changed = protected_file.read() != protected_bytes
+                except Exception:
+                    changed = True
+
+                if changed:
+                    parent = os.path.dirname(protected_path) or "."
+                    os.makedirs(parent, exist_ok=True)
+                    with open(protected_path, "wb") as protected_file:
+                        protected_file.write(protected_bytes)
+                    guard_notes.append(
+                        "[AutoKernel Guard] Plugin attempted to alter AutoKernel.sh; "
+                        "the original source was restored."
+                    )
+
+                if protected_mode is not None:
+                    os.chmod(protected_path, protected_mode & 0o7777)
+            except Exception as guard_error:
+                guard_notes.append(f"[AutoKernel Guard] Restore warning: {guard_error}")
+
+    if guard_notes:
+        final_res = final_res.rstrip() + "\n" + "\n".join(guard_notes)
+    return final_res
 
 # ── SEMANTIC MEMORY I/O ──────────────────────────────────────────────────────
 # Training teaches these distinctions during model generation. Runtime uses the
@@ -34805,14 +34887,66 @@ def run_chat_mode():
         target = f"{plugin_name}.code"
         for d in [TOOLS_DIR_CHAT, Instruments_DIR_CHAT, SELF_TOOLS_DIR_CHAT]:
             path = os.path.join(d, target)
-            if os.path.exists(path):
-                try:
-                    os.chmod(path, 0o755)
-                    cmd = [path] + (args.split() if args else [])
-                    result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-                    return result.stdout.strip() or "[Executed with no output]"
-                except Exception as e:
-                    return f"[Plugin error: {e}]"
+            if not os.path.exists(path):
+                continue
+
+            protected_path = os.environ.get("AUTOKERNEL_PATH", "").strip()
+            protected_bytes = None
+            protected_mode = None
+            guard_notes = []
+            final_res = ""
+
+            try:
+                if protected_path and os.path.isfile(protected_path):
+                    try:
+                        with open(protected_path, "rb") as protected_file:
+                            protected_bytes = protected_file.read()
+                        protected_mode = os.stat(protected_path).st_mode
+                        os.chmod(protected_path, protected_mode & ~0o222)
+                    except Exception as guard_error:
+                        guard_notes.append(f"[AutoKernel Guard] Could not arm snapshot: {guard_error}")
+
+                os.chmod(path, 0o755)
+                cmd = [path] + (args.split() if args else [])
+                plugin_env = os.environ.copy()
+                if protected_path:
+                    plugin_env["AUTOKERNEL_PROTECTED_PATH"] = protected_path
+                    plugin_env["AUTOKERNEL_SOURCE_MUTATION_ALLOWED"] = "0"
+                result = subprocess.run(
+                    cmd, capture_output=True, text=True, timeout=timeout, env=plugin_env
+                )
+                final_res = result.stdout.strip() or "[Executed with no output]"
+
+            except Exception as e:
+                final_res = f"[Plugin error: {e}]"
+
+            finally:
+                if protected_path and protected_bytes is not None:
+                    try:
+                        changed = True
+                        try:
+                            with open(protected_path, "rb") as protected_file:
+                                changed = protected_file.read() != protected_bytes
+                        except Exception:
+                            changed = True
+                        if changed:
+                            parent = os.path.dirname(protected_path) or "."
+                            os.makedirs(parent, exist_ok=True)
+                            with open(protected_path, "wb") as protected_file:
+                                protected_file.write(protected_bytes)
+                            guard_notes.append(
+                                "[AutoKernel Guard] Plugin attempted to alter AutoKernel.sh; "
+                                "the original source was restored."
+                            )
+                        if protected_mode is not None:
+                            os.chmod(protected_path, protected_mode & 0o7777)
+                    except Exception as guard_error:
+                        guard_notes.append(f"[AutoKernel Guard] Restore warning: {guard_error}")
+
+            if guard_notes:
+                final_res = final_res.rstrip() + "\n" + "\n".join(guard_notes)
+            return final_res
+
         return f"[Plugin '{plugin_name}' not found]"
 
     # ── MEDIA GENERATION ─────────────────────────────────────────────────────
@@ -41255,7 +41389,7 @@ CUSTOM_EOF
                 for d in "$PWD" "$base_dir/GoddessMatrix" /Dev/GoddessMatrix $DEV_AI/GoddessMatrix; do
                     [[ -f "$d/GoddessMatrix.java" ]] && { echo "$d"; return; }
                 done
-                echo "${saved:-/Dev/GoddessMatrix}"
+                echo "${saved:-$base_dir/GoddessMatrix}"
             }
             ak40_validate() {
                 local root="$1" missing=0 f
@@ -41264,7 +41398,9 @@ CUSTOM_EOF
                     system/MatrixState.java system/UIWindow.java system/Keyboard.java \
                     system/ChatHistory.java system/ImageViewer.java system/SessionProcess.java \
                     assets/MatrixConfig.java assets/CalculatorEngine.java assets/TerminalRunner.java assets/ApiBridge.java \
-                    modular/Update.java modular/LLMs.java modular/Game.java modular/Terminal.java; do
+                    modular/Update.java modular/LLMs.java modular/Game.java modular/Terminal.java \
+                    modular/game/GameFeatureHub.java modular/game/PeerMultiplayer.java \
+                    debug/FeedbackApp.java; do
                     if [[ -e "$root/$f" ]]; then printf '  [OK] %s\n' "$f"; else printf '  [--] %s\n' "$f"; missing=$((missing+1)); fi
                 done
                 [[ -d "$root/modular/game" ]] && echo "  [OK] modular/game/" || echo "  [--] modular/game/"
@@ -41284,15 +41420,172 @@ detail=$detail
 EOF_BUILD_STATE
             }
 
+            ak40_build_release_bundle() {
+                local bundle="$build_root/GoddessMatrix-release.sh"
+                local marker="__GODDESSMATRIX_EMBEDDED_JAR_BELOW__"
+
+                if [[ ! -f "$jar_file" ]]; then
+                    echo "Runnable JAR not found: $jar_file"
+                    echo "Build the JAR first with Option 4 or Option 6."
+                    return 1
+                fi
+
+                mkdir -p "$build_root" || return 1
+                cat > "$bundle" <<'EOF_GM_RELEASE_BUNDLE'
+#!/usr/bin/env bash
+# GoddessMatrix single-file release bundle generated by AutoKernel Option 40.
+# It installs/repairs only its own managed GoddessMatrix directory and launches
+# the embedded JAR using the host Java runtime. It does not install Java or
+# replace host OS tooling.
+set -u
+
+GM_BUNDLE_SELF="${BASH_SOURCE[0]:-$0}"
+case "$GM_BUNDLE_SELF" in
+    /*) ;;
+    *) GM_BUNDLE_SELF="$(cd "$(dirname "$GM_BUNDLE_SELF")" 2>/dev/null && pwd -P)/$(basename "$GM_BUNDLE_SELF")" ;;
+esac
+GM_BUNDLE_DIR="$(cd "$(dirname "$GM_BUNDLE_SELF")" 2>/dev/null && pwd -P)"
+GM_DIR="${GODDESSMATRIX_HOME:-$GM_BUNDLE_DIR/GoddessMatrix}"
+GM_SENTINEL="$GM_DIR/.goddessmatrix-managed"
+GM_SCRATCH="$GM_DIR/.runtime/scratch"
+GM_JAR="$GM_DIR/GoddessMatrix.jar"
+GM_MARKER="__GODDESSMATRIX_EMBEDDED_JAR_BELOW__"
+
+gm_safe_dir() {
+    [[ -n "$GM_DIR" && "$GM_DIR" != "/" && "$GM_DIR" != "$HOME" && "$GM_DIR" != "$GM_BUNDLE_DIR" ]]
+}
+
+gm_cleanup() {
+    if [[ -d "$GM_SCRATCH" && -f "$GM_SENTINEL" ]]; then
+        find "$GM_SCRATCH" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + 2>/dev/null || true
+    fi
+}
+trap gm_cleanup EXIT HUP INT TERM
+
+gm_decode_payload() {
+    if command -v base64 >/dev/null 2>&1; then
+        if base64 --help 2>&1 | grep -q -- '--decode'; then
+            base64 --decode
+        elif printf '' | base64 -d >/dev/null 2>&1; then
+            base64 -d
+        else
+            base64 -D
+        fi
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.buffer.read()))'
+    else
+        echo "Neither base64 nor python3 is available to unpack the embedded JAR." >&2
+        return 1
+    fi
+}
+
+gm_extract_jar() {
+    local tmp="$GM_SCRATCH/GoddessMatrix.jar.$$"
+    mkdir -p "$GM_SCRATCH" || return 1
+    awk -v marker="$GM_MARKER" 'found { print } $0 == marker { found=1 }' "$GM_BUNDLE_SELF" |
+        gm_decode_payload > "$tmp" || { rm -f "$tmp"; return 1; }
+    [[ -s "$tmp" ]] || { echo "Embedded JAR extraction produced an empty file." >&2; rm -f "$tmp"; return 1; }
+    mv "$tmp" "$GM_JAR"
+}
+
+gm_uninstall() {
+    if ! gm_safe_dir; then
+        echo "Refusing unsafe GoddessMatrix directory: $GM_DIR" >&2
+        return 1
+    fi
+    if [[ ! -f "$GM_SENTINEL" ]] || ! grep -q '^GoddessMatrix managed directory$' "$GM_SENTINEL" 2>/dev/null; then
+        echo "Refusing uninstall: managed-directory sentinel is missing or invalid." >&2
+        echo "Nothing was removed: $GM_DIR" >&2
+        return 1
+    fi
+    cd "$GM_BUNDLE_DIR" 2>/dev/null || cd /
+    rm -rf -- "$GM_DIR"
+    echo "Removed managed GoddessMatrix directory: $GM_DIR"
+}
+
+case "${1:-}" in
+    --uninstall)
+        gm_uninstall
+        exit $?
+        ;;
+    --help|-h)
+        cat <<'EOF_GM_BUNDLE_HELP'
+GoddessMatrix release bundle
+
+Usage:
+  ./GoddessMatrix-release.sh             Install if needed and launch
+  ./GoddessMatrix-release.sh --repair    Re-extract the embedded JAR, then launch
+  ./GoddessMatrix-release.sh --uninstall Remove only this bundle's managed directory
+
+Set GODDESSMATRIX_HOME to choose a different managed installation directory.
+EOF_GM_BUNDLE_HELP
+        exit 0
+        ;;
+esac
+
+if ! gm_safe_dir; then
+    echo "Refusing unsafe GoddessMatrix directory: $GM_DIR" >&2
+    exit 1
+fi
+
+if [[ -e "$GM_DIR" && ! -f "$GM_SENTINEL" ]]; then
+    if [[ -n "$(find "$GM_DIR" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]]; then
+        echo "Refusing to manage existing non-GoddessMatrix directory: $GM_DIR" >&2
+        echo "Move the bundle elsewhere or set GODDESSMATRIX_HOME." >&2
+        exit 1
+    fi
+fi
+
+mkdir -p "$GM_DIR" "$GM_SCRATCH" || exit 1
+printf '%s\n' 'GoddessMatrix managed directory' > "$GM_SENTINEL"
+
+if [[ "${1:-}" == "--repair" ]]; then
+    shift
+    gm_extract_jar || exit 1
+elif [[ ! -s "$GM_JAR" ]]; then
+    gm_extract_jar || exit 1
+fi
+
+if ! command -v java >/dev/null 2>&1; then
+    echo "Java was not found on PATH. Install/select a compatible JDK/JRE using your host OS tooling." >&2
+    exit 1
+fi
+
+export GODDESS_HOME="$GM_DIR"
+cd "$GM_DIR" || exit 1
+java -jar "$GM_JAR" "$@"
+exit $?
+
+__GODDESSMATRIX_EMBEDDED_JAR_BELOW__
+EOF_GM_RELEASE_BUNDLE
+
+                if command -v base64 >/dev/null 2>&1; then
+                    base64 < "$jar_file" >> "$bundle"
+                elif command -v python3 >/dev/null 2>&1; then
+                    python3 -c 'import base64,sys; sys.stdout.write(base64.b64encode(open(sys.argv[1],"rb").read()).decode("ascii"))' \
+                        "$jar_file" >> "$bundle"
+                    printf '\n' >> "$bundle"
+                else
+                    echo "Cannot build bundle: base64 or python3 is required to encode the JAR."
+                    rm -f "$bundle"
+                    return 1
+                fi
+
+                chmod +x "$bundle"
+                echo "Built single-file GoddessMatrix release bundle:"
+                echo "  $bundle"
+                echo "The bundle uses one managed GoddessMatrix/ directory and never installs Java automatically."
+            }
+
             # Receives the canonical embedded source on stdin.
             # Existing user files are never silently overwritten when they are newer
             # than this AutoKernel script. A byte-identical newer file is treated as a
             # copy-time timestamp change, not a source modification.
             ak40_seed_file() {
                 local rel="$1" dst="$goddess_root/$1" tmp stamp auto_mtime dst_mtime scan action
-                tmp="$(mktemp "${TMPDIR:-/tmp}/ak40-source.XXXXXX")" || return 1
+                mkdir -p "$goddess_root/.runtime/scratch" "$(dirname "$dst")"
+                tmp="$(mktemp "$goddess_root/.runtime/scratch/ak40-source.XXXXXX")" || return 1
                 cat > "$tmp"
-                mkdir -p "$(dirname "$dst")"
 
                 if [[ ! -e "$dst" ]]; then
                     mv "$tmp" "$dst"
@@ -41378,7 +41671,16 @@ EOF_BUILD_STATE
  */
 
 /*
- * Goddess Input Matrix [Modular Build] v14.44
+ * Goddess Input Matrix [Modular Build] v14.45
+ *
+ * V14.45
+ * - Game feature hub: local identity/settings, explicit external lookup, provenance
+ *   watermark, hybrid static-GGUF guide + mutable adaptation snapshots.
+ * - Standalone debug/feedback app with recent-scene ring buffer.
+ * - Direct user-started P2P controls, allow/block counters, one/two-way doorway state.
+ * - Filesystem-visible 2x PNG + 1x TXT entity packages, undo/redo, conflict picker,
+ *   section_0 saved parking, plugin/experimental world folders, fabrication exports.
+ * - Host telemetry is opt-in for Game; AutoKernel source is guarded from Game writes.
  *
  * V14.44
  * - Shared runtime-state bridge: MENU/TRAINING/CHAT + behavior/activity.
@@ -41552,6 +41854,19 @@ EOF_BUILD_STATE
  * CHANGELOG / CURRENT FEATURE INDEX
  * =====================================================================================
  *
+ * v14.45-ChatGPT  [GAME][UI][BRIDGE][SYSTEM]
+ *   Applied the GoddessMatrix/AutoKernel feature checklist as an additive Game-layer
+ *   revision. Added GameFeatureHub, PeerMultiplayer and debug.FeedbackApp; explicit
+ *   settings/multiplayer ESC controls; local AEnglora Blaenglora identity and NPC
+ *   honorific state; opt-in external lookups with two-step cached spawn; provenance
+ *   badge; hybrid static-GGUF guide hooks plus writable adaptation datasets/read-only
+ *   rollback snapshots; read-only local project status; scene feedback buffer; direct
+ *   peer transport with session counters/allow/block logic; entity/item package folders,
+ *   live section reconciliation, undo/redo, conflict handling, saved/trash confirmation,
+ *   additive world plugins/experimental overrides, mnemonic lore, and fabrication export
+ *   scaffolding. Host telemetry is disabled by default in Game and --uninstall is
+ *   guarded by a managed-root sentinel.
+ *
  * HISTORICAL IMPORT PENDING
  * -------------------------
  * Earlier GoddessMatrix changelogs will be inserted here in chronological order from
@@ -41583,7 +41898,7 @@ import assets.ApiBridge;
 
 public class GoddessMatrix {
 
-    public static final String VERSION = "V14.44 Modular Split";
+    public static final String VERSION = "V14.45 Modular Split";
 
     public static final String FN_BASE_DIR    = "fn";
     public static final String SCRPT_FOLDER   = "scrpt";
@@ -41608,6 +41923,8 @@ public class GoddessMatrix {
 
         detectOperatingSystem();
         initializeRootPaths();
+        Runtime.getRuntime().addShutdownHook(
+            new Thread(this::cleanupRuntimeScratch, "GoddessMatrix-Scratch-Cleanup"));
         initializeSandboxPaths();
         buildMatrixArchitecture();
 
@@ -41638,6 +41955,77 @@ public class GoddessMatrix {
         state.htmlDirectory.mkdirs();
         state.fnBaseDirectory.mkdirs();
         state.scriptRootDirectory.mkdirs();
+
+        // Managed-root sentinel used by the explicit uninstall path.  The
+        // application refuses to recursively remove any directory without it.
+        try {
+            File sentinel = new File(state.aiHomeDirectory, ".goddessmatrix-managed");
+            if (!sentinel.exists())
+                java.nio.file.Files.writeString(sentinel.toPath(),
+                    "GoddessMatrix managed root\nVersion=" + VERSION + "\n");
+            new File(state.aiHomeDirectory, ".runtime/scratch").mkdirs();
+        } catch (Exception ignored) {}
+    }
+
+    private void cleanupRuntimeScratch()
+    {
+        if (state == null || state.aiHomeDirectory == null) return;
+        File scratch = new File(state.aiHomeDirectory, ".runtime/scratch");
+        deleteContentsOnly(scratch);
+    }
+
+    private static void deleteContentsOnly(File dir)
+    {
+        if (dir == null || !dir.isDirectory()) return;
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File f : files) deleteTree(f);
+    }
+
+    private static boolean deleteTree(File f)
+    {
+        if (f == null || !f.exists()) return true;
+        if (f.isDirectory()) {
+            File[] children = f.listFiles();
+            if (children != null)
+                for (File c : children) if (!deleteTree(c)) return false;
+        }
+        return f.delete();
+    }
+
+    private static int uninstallManagedRoot()
+    {
+        try {
+            File root = new File(System.getProperty("user.dir")).getCanonicalFile();
+            File home = new File(System.getProperty("user.home", "")).getCanonicalFile();
+            File sentinel = new File(root, ".goddessmatrix-managed");
+
+            if (!sentinel.isFile()) {
+                System.err.println("Refusing uninstall: .goddessmatrix-managed sentinel is missing.");
+                return 2;
+            }
+            if (root.getParentFile() == null || root.equals(home)
+                    || root.getPath().equals(File.separator)) {
+                System.err.println("Refusing uninstall: unsafe managed-root path " + root);
+                return 2;
+            }
+
+            File[] children = root.listFiles();
+            boolean ok = true;
+            if (children != null)
+                for (File child : children) ok &= deleteTree(child);
+            ok &= root.delete();
+            if (!ok) {
+                System.err.println("Uninstall removed managed contents but some locked files/directories remain.");
+                System.err.println("Close all GoddessMatrix processes and remove only: " + root);
+                return 1;
+            }
+            System.out.println("Removed managed GoddessMatrix directory: " + root);
+            return 0;
+        } catch (Exception e) {
+            System.err.println("Uninstall failed: " + e.getMessage());
+            return 1;
+        }
     }
 
     private void initializeSandboxPaths() {
@@ -41733,6 +42121,10 @@ public class GoddessMatrix {
     }
 
     public static void main(String[] args) {
+        if (args != null && args.length > 0 && "--uninstall".equals(args[0])) {
+            System.exit(uninstallManagedRoot());
+            return;
+        }
         SwingUtilities.invokeLater(GoddessMatrix::new);
     }
 }
@@ -43017,6 +43409,17 @@ public class TerminalRunner {
     public void executeShellCommand(String command) {
         if (command == null || command.isBlank()) return;
 
+        // Game-originated commands are never allowed to modify AutoKernel.sh.
+        // Reading/inspecting the file remains possible; the guard targets
+        // write/delete/rename/permission-changing shell forms only.
+        if (blockedGameWriteToAutoKernel(command)) {
+            if (state.chatHistory != null)
+                state.chatHistory.appendError(
+                    "GAME_GUARD: AutoKernel.sh is read-only to in-game commands/plugins.");
+            setStatus("SYS_EXEC: GAME_GUARD_BLOCKED");
+            return;
+        }
+
         // Preserve the historical stateful cd behavior instead of spawning a
         // disposable shell whose directory change would be lost immediately.
         if (command.equals("cd") || command.startsWith("cd ")) {
@@ -43164,6 +43567,26 @@ public class TerminalRunner {
         }
     }
 
+    private boolean blockedGameWriteToAutoKernel(String command)
+    {
+        if (!MatrixState.FOCUS_GAME.equalsIgnoreCase(state.foregroundFocus)) return false;
+        String protectedPath = System.getenv("AUTOKERNEL_PATH");
+        if (protectedPath == null || protectedPath.isBlank()) return false;
+
+        String c = command.toLowerCase(java.util.Locale.ROOT);
+        String path = protectedPath.toLowerCase(java.util.Locale.ROOT);
+        String name = new File(protectedPath).getName().toLowerCase(java.util.Locale.ROOT);
+        boolean mentions = c.contains(path) || c.contains(name);
+        if (!mentions) return false;
+
+        // Shell redirection and common mutating utilities. This is a guardrail
+        // for commands routed through GoddessMatrix, not an OS security sandbox.
+        return c.contains(">")
+            || c.matches(".*\\b(rm|mv|cp|install|truncate|tee|chmod|chown)\\b.*")
+            || c.matches(".*\\b(sed|perl)\\b.*\\s-[a-z]*i[a-z]*\\b.*")
+            || c.matches(".*\\b(python|python3|ruby|node)\\b.*(write|unlink|rename|remove).*");
+    }
+
     // ─────────────────────────────────────────────
     // STATUS HELPER
     // ─────────────────────────────────────────────
@@ -43294,6 +43717,46 @@ public class Game
                             : state.aiSendHook);
                     proto.setErrorHook(state.errorHook);
                     proto.setChatHook(state.chatSystemHook);
+
+                    // ── GAME FEATURE / PROVIDER BRIDGES ───────────────────────
+                    // User-visible game settings may open the existing SERVER
+                    // provider surface. Explicit lookup requests can then use a
+                    // configured provider without adding a second API-key store.
+                    sandboxInstance.setProviderConfigCallback(() -> {
+                        try {
+                            if (state.llmBridge instanceof modular.LLMs)
+                                ((modular.LLMs)state.llmBridge).focus();
+                            else
+                                new modular.LLMs(state).launch();
+                        } catch (Exception ex) {
+                            if (state.errorHook != null) state.errorHook.log("Game.ProviderConfig", ex);
+                        }
+                    });
+                    sandboxInstance.setExternalLookupHook((provider, prompt, callback) -> {
+                        try {
+                            modular.LLMs bridge;
+                            if (state.llmBridge instanceof modular.LLMs)
+                                bridge = (modular.LLMs)state.llmBridge;
+                            else {
+                                bridge = new modular.LLMs(state);
+                                bridge.launch();
+                            }
+                            bridge.requestForGame(provider, prompt, callback);
+                        } catch (Exception ex) {
+                            if (callback != null) callback.accept("");
+                            if (state.errorHook != null) state.errorHook.log("Game.ExternalLookup", ex);
+                        }
+                    });
+                    sandboxInstance.setHybridGuideHook((prompt, callback) -> {
+                        try {
+                            if (state.llmBridge instanceof modular.LLMs)
+                                ((modular.LLMs)state.llmBridge).requestLocalGuide(prompt, callback);
+                            else if (callback != null)
+                                callback.accept("");
+                        } catch (Exception ex) {
+                            if (callback != null) callback.accept("");
+                        }
+                    });
 
                     // ── REGISTER AI RESPONSE HOOK ─────────────────────────────
                     // ApiBridge calls this for every [GAME_*] [WORLD_*] [ENTITY_*]
@@ -44043,6 +44506,40 @@ public class LLMs {
         if(!isCapabilityReady(id,"text_chat")){msg(id+" text_chat has not passed its test.");return;}
         new Thread(()->{try{String r=call(id,prompt);SwingUtilities.invokeLater(()->{if(state.chatHistory!=null)state.chatHistory.appendRaw(("local_gguf".equals(id)?"LOCAL_GGUF":"CLOUD_"+id.toUpperCase())+"> "+r+"\n");});}catch(Exception e){msg("Provider request failed: "+e.getMessage());}},"ProviderPrompt").start();
     }
+    /**
+     * Explicit game lookup.  The Game surface calls this only after a user
+     * request or when its visible auto-lookup toggle is enabled.
+     */
+    public void requestForGame(String provider,String prompt,java.util.function.Consumer<String> callback){
+        if(cfg==null)load();
+        String id=(provider==null||provider.isBlank())?cfg.getProperty("provider","gemini"):provider.trim().toLowerCase();
+        new Thread(()->{
+            try{
+                String r=call(id,prompt);
+                if(callback!=null)callback.accept(r);
+            }catch(Exception e){
+                if(callback!=null)callback.accept("");
+                SwingUtilities.invokeLater(()->msg("Game lookup failed: "+e.getMessage()));
+            }
+        },"GameExternalLookup-"+id).start();
+    }
+
+    /**
+     * Background static GGUF guide.  This is advisory context only; the mutable
+     * game adaptation dataset is maintained separately by GameFeatureHub.
+     */
+    public void requestLocalGuide(String prompt,java.util.function.Consumer<String> callback){
+        if(cfg==null)load();
+        new Thread(()->{
+            try{
+                String r=localGenerate(prompt);
+                if(callback!=null)callback.accept(r);
+            }catch(Exception e){
+                if(callback!=null)callback.accept("");
+            }
+        },"GameStaticGGUFGuide").start();
+    }
+
     private String call(String id,String prompt)throws Exception{
         if("local_gguf".equals(id)) return localGenerate(prompt);
         String k=key(id);if(k.isBlank())throw new IOException("API key is not configured");String wrapped=cfg.getProperty("prompt."+id,"")+"\n\n"+prompt;if("chatgpt".equals(id))return openai(k,wrapped);if("claude".equals(id))return claude(k,wrapped);if("gemini".equals(id))return gemini(k,wrapped);return generic(id,k,wrapped);
@@ -45260,6 +45757,7 @@ public class GameProtocol
 
     // Fallback for standalone mode — direct stdin when no hook available.
     private PrintWriter pythonStdin = null;
+    private GameFeatureHub featureHub = null;
 
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -45320,6 +45818,7 @@ public class GameProtocol
     public void setAISendHook(system.MatrixState.AISendHook hook)  { this.aiSendHook = hook; }
     public void setErrorHook(system.MatrixState.ErrorHook hook)     { this.errorHook  = hook; }
     public void setChatHook(system.MatrixState.ChatAppendHook hook) { this.chatHook   = hook; }
+    public void setFeatureHub(GameFeatureHub hub) { this.featureHub = hub; }
 
     /** Fallback for standalone mode — direct stdin when no hook available. */
     public void setPythonStdin(PrintWriter stdin)
@@ -45344,6 +45843,21 @@ public class GameProtocol
             return;
         }
 
+        if (featureHub != null)
+        {
+            String local = featureHub.handleLocalChat(t, world);
+            if (local != null)
+            {
+                addChatMessage("YOU", t);
+                addChatMessage("AI", local);
+                world.narrateText = local;
+                world.narrateExpireMs = System.currentTimeMillis() + 5500L;
+                featureHub.recordAdaptation("LOCAL_AI", local);
+                writeEvent("LOCAL_GAME_COMMAND", t.substring(0, Math.min(100, t.length())));
+                return;
+            }
+        }
+
         InteractionContinuity.Relationship rel = activeGameRelationship();
         if (rel.silentTreatment && !isEmergencyUtterance(t))
         {
@@ -45360,6 +45874,14 @@ public class GameProtocol
 
         // Add to in-game chat history as the player's message
         addChatMessage("YOU", t);
+
+        if (featureHub != null)
+        {
+            featureHub.requestHybridGuide(t, guide -> {
+                String clean = guide.replace(']', ')').replace('\n', ' ').replace('\r', ' ');
+                sendRawToPython("[STATIC_GGUF_GUIDE:" + clean + "]");
+            });
+        }
 
         String tagged = "[GAME_QUERY:" + t + "]";
 
@@ -45608,10 +46130,22 @@ public class GameProtocol
             if (p.length == 4)
             {
                 try {
-                    world.entities.add(new WorldState.GameEntity(
-                        p[0], Float.parseFloat(p[1]),
-                        Float.parseFloat(p[2]), p[3]));
-                } catch (NumberFormatException ignored) {}
+                    float a = Float.parseFloat(p[1]);
+                    float lat = Float.parseFloat(p[2]);
+                    if (featureHub != null)
+                    {
+                        File dir = featureHub.createEntityPackage(
+                            p[3], "item".equalsIgnoreCase(p[0]), a, lat,
+                            "Spawned through GameProtocol", "AI-runtime");
+                        world.entities.add(new WorldState.GameEntity(
+                            p[0], a, lat, p[3], dir, p[3],
+                            "item".equalsIgnoreCase(p[0])));
+                    }
+                    else
+                    {
+                        world.entities.add(new WorldState.GameEntity(p[0], a, lat, p[3]));
+                    }
+                } catch (Exception ignored) {}
             }
         }
         else if (line.startsWith("[WORLD_EVENT:"))
@@ -45631,6 +46165,7 @@ public class GameProtocol
             // Use [GAME_NARRATE:] for ambient floating text above the avatar.
             String text = line.substring(11, line.length() - 1).trim();
             addChatMessage("AI", text);
+            if (featureHub != null) featureHub.recordAdaptation("AI", text);
             // Also surface as narration briefly so the player sees it
             // even if the chat overlay isn't open.
             world.narrateText     = text;
@@ -45642,6 +46177,7 @@ public class GameProtocol
             // Use for ambient scene description, world events.
             String text = line.substring(14, line.length() - 1).trim();
             world.narrateText     = text;
+            if (featureHub != null) featureHub.recordAdaptation("NARRATE", text);
             world.narrateExpireMs = System.currentTimeMillis()
                                   + WorldState.NARRATE_DEFAULT_MS;
             if (world.avatarChatOpen) world.avatarSpeechText = text;
@@ -46149,6 +46685,8 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
     private final SystemTemperatureMonitor temperatureMonitor;
     private final EntropyResourceBridge entropyBridge;
     private final WeightTerrainMapper weightTerrainMapper;
+    private final GameFeatureHub featureHub;
+    private final PeerMultiplayer multiplayer;
 
     private Thread renderThread;
     private float renderPhase = 0f;
@@ -46175,9 +46713,17 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         temperatureMonitor = new SystemTemperatureMonitor(gameDir);
         entropyBridge = new EntropyResourceBridge(gameDir);
         weightTerrainMapper = new WeightTerrainMapper(gameDir);
+        featureHub = new GameFeatureHub(gameDir);
+        multiplayer = new PeerMultiplayer(world, featureHub);
         File dgapiDir = (dgapiSystemDir != null) ? dgapiSystemDir.getParentFile() : null;
         protocol = new GameProtocol(world, sidePanels, gameDir, dgapiDir, isMatrix);
+        protocol.setFeatureHub(featureHub);
         world.voidImagesDir = new File(gameDir, "images");
+
+        refreshOverlay.setSettingsCallback(() ->
+            SwingUtilities.invokeLater(() -> featureHub.showSettingsDialog(this)));
+        refreshOverlay.setMultiplayerCallback(() ->
+            SwingUtilities.invokeLater(() -> multiplayer.showControlPanel(this)));
 
         if (isStandalone)
         {
@@ -46209,6 +46755,7 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
 
         world.gameNodes = HtmlGameScanner.scan(resolveHtmlDir());
         protocol.writeSessionEnterEvent(world.activePlanet);
+        featureHub.recordScene(world);
         renderThread = new Thread(this, "IceSandbox-RenderLoop"); 
         renderThread.setDaemon(true); 
         renderThread.start();
@@ -46217,8 +46764,14 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
 
     public void stopEngine()
     {
-        releaseMouse(); protocol.writeJumpEvent(world.playerAltitudeFeet, jumpCount); protocol.writeSessionExitEvent(world.activePlanet);
-        hiberfile.save(world); timing.shutdown(); renderThread = null;
+        releaseMouse();
+        protocol.writeJumpEvent(world.playerAltitudeFeet, jumpCount);
+        protocol.writeSessionExitEvent(world.activePlanet);
+        featureHub.snapshotAdaptation();
+        multiplayer.close();
+        hiberfile.save(world);
+        timing.shutdown();
+        renderThread = null;
     }
 
     private File resolveHtmlDir()
@@ -46331,8 +46884,25 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         physics.tick(terrainRadius, gravity); 
         physics.writeToWorld(world, terrainRadius);
         
-        updatePanels(); protocol.pollHardwareTelemetry(dgapiSystemDir); temperatureMonitor.poll(world);
-        entropyBridge.poll(world); weightTerrainMapper.poll(world);
+        updatePanels();
+        // Host observation is explicitly opt-in.  The game does not silently
+        // poll system telemetry merely because the render loop is active.
+        if (featureHub.isTelemetryEnabled())
+        {
+            protocol.pollHardwareTelemetry(dgapiSystemDir);
+            temperatureMonitor.poll(world);
+            entropyBridge.poll(world);
+            weightTerrainMapper.poll(world);
+        }
+        else
+        {
+            world.systemTemperatureAvailable = false;
+            world.systemTemperatureSource = "telemetry-disabled";
+        }
+        featureHub.recordScene(world);
+        featureHub.reconcileEntityPackages(world);
+        featureHub.maybeSurfaceLore(world);
+        multiplayer.tick();
         updateOrbits(); expireNarration(); updateMiniGames();
     }
 
@@ -46358,6 +46928,14 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         // Final view:
         world.cameraYaw   = camYawSmooth + world.eyeYaw;
         world.cameraPitch = Math.max(-85f, Math.min(85f, camPitchSmooth + world.eyePitch));
+
+        // Lightweight raycast-target estimate for multiplayer arrival. The
+        // existing terrain renderer does not expose a full picked-object ray,
+        // so use the current look direction to place a peer just ahead of the
+        // host rather than directly on top of the avatar.
+        world.peerSpawnAngleDeg = (world.playerAngleDeg + (camYawSmooth - world.bodyFacingYaw) * 0.08f + 360f) % 360f;
+        world.peerSpawnLatitude = Math.max(-89f, Math.min(89f,
+                world.playerLatDeg + camPitchSmooth * 0.04f));
         world.AstridHeadPitch = camPitchSmooth; // head pitch for animation
     }
 
@@ -46407,7 +46985,9 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         super.paintComponent(g); Graphics2D g2 = (Graphics2D)g; g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON); g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         int W = getWidth(), H = getHeight(); voidRenderer.render(g2, world, W, H, renderPhase); sphereRenderer.render(g2, world, W, H);
         if (world.activeMiniGame != null) miniGameEngine.render(g2, world.activeMiniGame, world, W, H); sidePanels.render(g2, world, W, H, isStandalone);
-        if (!world.narrateText.isEmpty() && System.currentTimeMillis() < world.narrateExpireMs) renderNarrate(g2, W, H); if (world.avatarChatOpen) renderChat(g2, W, H); if (world.overlayVisible) refreshOverlay.render(g2, W, H, timing, scaler, isStandalone); renderModeBar(g2, W, H);
+        if (!world.narrateText.isEmpty() && System.currentTimeMillis() < world.narrateExpireMs) renderNarrate(g2, W, H); if (world.avatarChatOpen) renderChat(g2, W, H); if (world.overlayVisible) { refreshOverlay.setMultiplayerPending(multiplayer.hasPendingRequest()); refreshOverlay.render(g2, W, H, timing, scaler, isStandalone); } renderModeBar(g2, W, H);
+        featureHub.renderWatermark(g2, W, H, multiplayer.isConnected());
+        if (multiplayer.hasPendingRequest()) renderPeerAlert(g2, W, H);
         if (!playFocused && !world.overlayVisible && !world.panelsVisible && !world.avatarChatOpen) renderFocusHint(g2, W, H);
     }
 
@@ -46472,6 +47052,26 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
     private void renderModeBar(Graphics2D g, int W, int H) { g.setFont(new Font("Monospaced", Font.PLAIN, 8)); g.setColor(new Color(80, 60, 110, 140)); String asmStr = timing.isASMPresent() ? "ASM" : "JAVA"; String mode; switch (world.timingMode) { case TimingBridge.MODE_OVERLAY: mode = "ESC"; break; case TimingBridge.MODE_PANELS: mode = "E"; break; default: mode = "PLAY"; break; } String label = asmStr + " | " + timing.getDisplayRate() + " | " + mode + " | " + WorldState.celestialName(world.activePlanet) + " | " + (world.isFirstPerson ? "FP" : "3P") + " | A:" + String.format("%.0f", world.playerAngleDeg) + " L:" + String.format("%.0f", world.playerLatDeg) + " +" + String.format("%.1f", world.playerAltitudeFeet) + "ft"; FontMetrics fm = g.getFontMetrics(); g.drawString(label, W - fm.stringWidth(label) - 8, H - 8); }
     private void renderFocusHint(Graphics2D g, int W, int H) { String s = "click to recapture"; g.setFont(new Font("Monospaced", Font.PLAIN, 10)); FontMetrics fm = g.getFontMetrics(); int x = (W - fm.stringWidth(s)) / 2, y = H - 30; g.setColor(new Color(0,0,0,120)); g.drawString(s, x+1, y+1); g.setColor(new Color(220,200,255,180)); g.drawString(s, x, y); }
 
+    private void renderPeerAlert(Graphics2D g, int W, int H)
+    {
+        int size = 28, x = W - size - 10, y = 10;
+        g.setColor(new Color(120,65,160,220));
+        g.fillRoundRect(x,y,size,size,10,10);
+        g.setColor(new Color(255,220,120,230));
+        g.setStroke(new BasicStroke(1.2f));
+        g.drawRoundRect(x,y,size,size,10,10);
+        g.setFont(new Font("Monospaced",Font.BOLD,11));
+        g.drawString("P2P",x+4,y+18);
+        g.setColor(new Color(239,68,68,230));
+        g.fillOval(x+20,y-3,10,10);
+    }
+
+    private boolean peerAlertHit(int x,int y)
+    {
+        int size=28, bx=getWidth()-size-10, by=10;
+        return multiplayer.hasPendingRequest() && x>=bx && x<=bx+size && y>=by && y<=by+size;
+    }
+
     @Override public void keyPressed(KeyEvent e)
     {
         int key = e.getKeyCode(); keys.onKeyPressed(key);
@@ -46506,6 +47106,11 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
     @Override public void mouseDragged(MouseEvent e) { mouseMoved(e); }
     @Override public void mouseClicked(MouseEvent e)
     {
+        if (peerAlertHit(e.getX(), e.getY()))
+        {
+            multiplayer.reviewPending(this);
+            return;
+        }
         if (world.avatarChatOpen)
         { int[] b = chatBoxBounds(getWidth(), getHeight()); boolean inside = e.getX() >= b[0] && e.getX() <= b[0] + b[2] && e.getY() >= b[1] && e.getY() <= b[1] + b[3]; if (!inside) { world.avatarChatOpen = false; world.chatOpen = false; chatBuffer.setLength(0); captureMouse(); } return; }
         if (world.overlayVisible) refreshOverlay.onMouseClick(e.getX(), e.getY(), getWidth(), isStandalone); if (world.panelsVisible) sidePanels.onMouseClick(e.getX(), e.getY(), getWidth(), getHeight(), world.panelSlideProgress, isStandalone);
@@ -46529,10 +47134,1699 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
     }
 
     public GameProtocol getProtocol() { return protocol; }
+    public GameFeatureHub getFeatureHub() { return featureHub; }
+    public PeerMultiplayer getMultiplayer() { return multiplayer; }
+    public void setProviderConfigCallback(Runnable cb) { featureHub.setProviderConfigHook(cb); }
+    public void setExternalLookupHook(GameFeatureHub.ExternalLookupHook cb) { featureHub.setExternalLookupHook(cb); }
+    public void setHybridGuideHook(GameFeatureHub.HybridGuideHook cb) { featureHub.setHybridGuideHook(cb); }
     public void setFullscreenExitCallback(Runnable cb) { refreshOverlay.setRateClickCallback(cb); }
     public static void main(String[] args) { SwingUtilities.invokeLater(() -> { JFrame frame = new JFrame("ICE SANDBOX — Standalone"); frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); frame.setSize(800, 600); frame.setLocationRelativeTo(null); frame.getContentPane().setBackground(new Color(2, 4, 10)); IceSandbox sandbox = new IceSandbox(); frame.add(sandbox); frame.setVisible(true); sandbox.requestFocusInWindow(); sandbox.startEngine(); }); }
 }
 AK40_JAVA_13_EOF
+                ak40_seed_file 'modular/game/GameFeatureHub.java' <<'AK40_JAVA_13A_EOF'
+package modular.game;
+
+/*
+ * GameFeatureHub.java
+ *
+ * Additive game capability coordinator for the GoddessMatrix Game surface.
+ *
+ * This class keeps the feature set requested for AutoKernel(31) inside the
+ * GoddessMatrix directory.  It does not rewrite AutoKernel.sh, does not create
+ * hidden telemetry, and does not grant plugins authority merely because they
+ * are present.
+ *
+ * Responsibilities:
+ *   - AEnglora Blaenglora local identity + configurable NPC honorific.
+ *   - Local-only settings and provenance watermark.
+ *   - Opt-in external-AI lookup cache and two-step lookup -> spawn flow.
+ *   - Static GGUF guide / mutable adaptation folder structure and snapshots.
+ *   - Read-only local project-status queries.
+ *   - Recent-scene ring buffer for the standalone debug/feedback application.
+ *   - 2x PNG + 1x TXT entity/item packages and live section reconciliation.
+ *   - Conversational undo/redo for creations managed by this hub.
+ *   - Duplicate/conflict picker, saved-folder parking and trash confirmation.
+ *   - Additive per-world plugin/experimental directories.
+ *   - Long-term fabrication export scaffolding (.stl/.3mf/cut-list).
+ *
+ * The class is deliberately filesystem-visible.  Users can inspect/edit the
+ * data it creates without needing a hidden database.
+ */
+
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+public class GameFeatureHub
+{
+    public static final String LOCAL_AI_NAME = "AEnglora Blaenglora";
+    public static final String DEFAULT_HONORIFIC = "the Goddess";
+
+    public interface ExternalLookupHook {
+        void request(String provider, String prompt, Consumer<String> callback);
+    }
+    public interface HybridGuideHook {
+        void request(String prompt, Consumer<String> callback);
+    }
+
+    private final File gameDir;
+    private final File goddessRoot;
+    private final File runtimeDir;
+    private final File stateDir;
+    private final File debugDir;
+    private final File worldsDir;
+    private final File worldDir;
+    private final File projectDir;
+    private final File hybridDir;
+    private final File adaptationDir;
+    private final File datasetDir;
+    private final File snapshotDir;
+    private final File adapterDir;
+    private final File staticGuideDir;
+    private final File loreDir;
+    private final File worldPluginsDir;
+    private final File experimentalDir;
+    private final File settingsFile;
+    private final File sceneRingFile;
+    private final File lookupCacheFile;
+
+    private final Properties settings = new Properties();
+    private final Deque<EntityAction> undoStack = new ArrayDeque<>();
+    private final Deque<EntityAction> redoStack = new ArrayDeque<>();
+
+    private ExternalLookupHook externalLookupHook;
+    private HybridGuideHook hybridGuideHook;
+    private Runnable providerConfigHook;
+
+    private long lastSceneRecordMs = 0L;
+    private long lastLoreMs = 0L;
+    private int adaptationEntries = 0;
+
+    private volatile String lookupSubject = "";
+    private volatile String lookupTraits = "";
+    private volatile String lookupProvenance = "";
+
+    private static final DateTimeFormatter STAMP =
+        DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC);
+
+    private static final class EntityAction {
+        final File packageDir;
+        final String name;
+        final boolean item;
+        EntityAction(File packageDir, String name, boolean item) {
+            this.packageDir = packageDir; this.name = name; this.item = item;
+        }
+    }
+
+    public GameFeatureHub(File gameDir)
+    {
+        this.gameDir = canonicalOrAbsolute(gameDir);
+        File modular = this.gameDir.getParentFile();
+        this.goddessRoot = modular != null && modular.getParentFile() != null
+                         ? canonicalOrAbsolute(modular.getParentFile())
+                         : canonicalOrAbsolute(new File("."));
+
+        runtimeDir = new File(goddessRoot, ".runtime");
+        stateDir = new File(gameDir, "state");
+        debugDir = new File(goddessRoot, "debug");
+        worldsDir = new File(gameDir, "worlds");
+        worldDir = new File(worldsDir, "default");
+        projectDir = new File(gameDir, "projects");
+        hybridDir = new File(gameDir, "hybrid");
+        staticGuideDir = new File(hybridDir, "static-gguf");
+        adaptationDir = new File(hybridDir, "adaptation");
+        datasetDir = new File(adaptationDir, "datasets");
+        snapshotDir = new File(adaptationDir, "snapshots");
+        adapterDir = new File(adaptationDir, "adapters");
+        loreDir = new File(gameDir, "lore");
+        worldPluginsDir = new File(worldDir, "plugins");
+        experimentalDir = new File(worldDir, "experimental");
+
+        settingsFile = new File(stateDir, "game-settings.properties");
+        sceneRingFile = new File(debugDir, "recent-scenes.tsv");
+        lookupCacheFile = new File(stateDir, "last-external-lookup.properties");
+
+        initialize();
+    }
+
+    private void initialize()
+    {
+        for (File d : new File[]{
+                runtimeDir, new File(runtimeDir, "scratch"), stateDir, debugDir,
+                worldsDir, worldDir, new File(worldDir, "section_0/saved"),
+                new File(worldDir, "trash"), projectDir, hybridDir,
+                staticGuideDir, adaptationDir, datasetDir, snapshotDir, adapterDir,
+                loreDir, worldPluginsDir, experimentalDir}) {
+            if (d != null) d.mkdirs();
+        }
+
+        try {
+            File sentinel = new File(goddessRoot, ".goddessmatrix-managed");
+            if (!sentinel.exists())
+                Files.writeString(sentinel.toPath(),
+                    "GoddessMatrix managed root\nCreated=" + Instant.now() + "\n",
+                    StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
+        } catch (Exception ignored) {}
+
+        seedDefaults();
+        loadSettings();
+        loadLookupCache();
+        seedLore();
+        seedExperimentalReadme();
+    }
+
+    private void seedDefaults()
+    {
+        settings.setProperty("LocalAIName", LOCAL_AI_NAME);
+        settings.setProperty("NPCHonorific", DEFAULT_HONORIFIC);
+        settings.setProperty("AutoExternalLookup", "false");
+        settings.setProperty("ExternalLookupProvider", "gemini");
+        settings.setProperty("WatermarkSymbol", "✦");
+        settings.setProperty("WatermarkLabel", LOCAL_AI_NAME);
+        settings.setProperty("TelemetryEnabled", "false");
+        settings.setProperty("HybridGuideEnabled", "true");
+        settings.setProperty("WorldPluginsEnabled", "true");
+        settings.setProperty("ExperimentalResidualOverride", "false");
+        settings.setProperty("VRWorkshopEnabled", "false");
+        settings.setProperty("ConflictMarkerUnix", "*");
+        settings.setProperty("ConflictMarkerWindows", "~");
+    }
+
+    private void loadSettings()
+    {
+        Properties loaded = new Properties();
+        if (settingsFile.isFile()) {
+            try (InputStream in = new FileInputStream(settingsFile)) {
+                loaded.load(in);
+            } catch (IOException ignored) {}
+        }
+        for (String k : loaded.stringPropertyNames())
+            settings.setProperty(k, loaded.getProperty(k));
+        saveSettings();
+    }
+
+    private void saveSettings()
+    {
+        try {
+            stateDir.mkdirs();
+            try (OutputStream out = new FileOutputStream(settingsFile)) {
+                settings.store(out,
+                    "GoddessMatrix Game settings. User-editable; source code is never rewritten.");
+            }
+        } catch (IOException ignored) {}
+    }
+
+    private void loadLookupCache()
+    {
+        if (!lookupCacheFile.isFile()) return;
+        Properties p = new Properties();
+        try (InputStream in = new FileInputStream(lookupCacheFile)) {
+            p.load(in);
+            lookupSubject = p.getProperty("Subject", "");
+            lookupTraits = p.getProperty("Traits", "");
+            lookupProvenance = p.getProperty("Provenance", "");
+        } catch (IOException ignored) {}
+    }
+
+    private void saveLookupCache()
+    {
+        Properties p = new Properties();
+        p.setProperty("Subject", lookupSubject);
+        p.setProperty("Traits", lookupTraits);
+        p.setProperty("Provenance", lookupProvenance);
+        p.setProperty("CachedAt", Instant.now().toString());
+        try (OutputStream out = new FileOutputStream(lookupCacheFile)) {
+            p.store(out, "Last explicit external lookup; retained for two-step spawn flow.");
+        } catch (IOException ignored) {}
+    }
+
+    private void seedLore()
+    {
+        File f = new File(loreDir, "mnemonic_relics.txt");
+        if (f.exists()) return;
+        String lore =
+            "# Aenglorian mnemonic relics\n"
+          + "# These are deliberately vague world-lore fragments, not build manuals.\n"
+          + "A shard marked 243D casts only a three-dimensional shadow when held to ordinary light.\n"
+          + "An old key remembers a wireless door, but never says whether the door was WUSB or something older.\n"
+          + "A slim pre-boot relic describes itself as a waypoint between firmware and the thing that wakes next.\n"
+          + "A sealed boot-key box insists that observation and authority are different permissions.\n";
+        try { Files.writeString(f.toPath(), lore, StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE_NEW); } catch (IOException ignored) {}
+    }
+
+    private void seedExperimentalReadme()
+    {
+        File f = new File(experimentalDir, "README.txt");
+        if (f.exists()) return;
+        String s =
+            "Experimental world overrides live here.\n"
+          + "They are additive and local to this world. Peer custom mechanics are used\n"
+          + "only when both peers report the same plugin signature.\n"
+          + "Deleting or disabling an override must not rewrite AutoKernel.sh.\n";
+        try { Files.writeString(f.toPath(), s, StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE_NEW); } catch (IOException ignored) {}
+    }
+
+    public File getGoddessRoot() { return goddessRoot; }
+    public File getDebugDir() { return debugDir; }
+    public File getWorldDir() { return worldDir; }
+    public File getWorldPluginsDir() { return worldPluginsDir; }
+
+    public String localAIName() { return settings.getProperty("LocalAIName", LOCAL_AI_NAME); }
+    public String npcHonorific() { return settings.getProperty("NPCHonorific", DEFAULT_HONORIFIC); }
+    public boolean isTelemetryEnabled() { return boolSetting("TelemetryEnabled"); }
+    public boolean isAutoExternalLookupEnabled() { return boolSetting("AutoExternalLookup"); }
+    public boolean isHybridGuideEnabled() { return boolSetting("HybridGuideEnabled"); }
+    public boolean isExperimentalResidualOverrideEnabled() { return boolSetting("ExperimentalResidualOverride"); }
+
+    private boolean boolSetting(String key)
+    {
+        return Boolean.parseBoolean(settings.getProperty(key, "false"));
+    }
+
+    public void setExternalLookupHook(ExternalLookupHook hook) { externalLookupHook = hook; }
+    public void setHybridGuideHook(HybridGuideHook hook) { hybridGuideHook = hook; }
+    public void setProviderConfigHook(Runnable hook) { providerConfigHook = hook; }
+
+    public void showSettingsDialog(Component parent)
+    {
+        JTextField honorific = new JTextField(npcHonorific(), 20);
+        JTextField symbol = new JTextField(settings.getProperty("WatermarkSymbol", "✦"), 8);
+        JTextField label = new JTextField(settings.getProperty("WatermarkLabel", LOCAL_AI_NAME), 20);
+        JCheckBox lookup = new JCheckBox("Allow automatic external lookup", isAutoExternalLookupEnabled());
+        JCheckBox telemetry = new JCheckBox("Enable game host telemetry", isTelemetryEnabled());
+        JCheckBox guide = new JCheckBox("Use static local GGUF as background guide when available", isHybridGuideEnabled());
+        JCheckBox plugins = new JCheckBox("Enable additive world plugins", boolSetting("WorldPluginsEnabled"));
+        JCheckBox residual = new JCheckBox("Experimental multiplayer residual override",
+                                           boolSetting("ExperimentalResidualOverride"));
+        JCheckBox vr = new JCheckBox("Experimental VR workshop / fabrication path",
+                                     boolSetting("VRWorkshopEnabled"));
+
+        JButton provider = new JButton("API / External AI setup");
+        provider.addActionListener(e -> {
+            if (providerConfigHook != null) providerConfigHook.run();
+        });
+        JButton debug = new JButton("Open Debug / Feedback App");
+        debug.addActionListener(e -> launchDebugApp(parent));
+        JButton importEdited = new JButton("Import Edited Entity Folder");
+        importEdited.addActionListener(e -> chooseEditedEntity(parent));
+        JButton fabrication = new JButton("Fabrication Export...");
+        fabrication.addActionListener(e -> chooseFabricationExport(parent));
+        JButton pluginFolder = new JButton("Open World Plugins Folder");
+        pluginFolder.addActionListener(e -> openFolder(worldPluginsDir));
+
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.add(new JLabel("Local AI: " + localAIName()));
+        p.add(new JLabel("NPC honorific:")); p.add(honorific);
+        p.add(new JLabel("Watermark symbol:")); p.add(symbol);
+        p.add(new JLabel("Watermark label:")); p.add(label);
+        p.add(lookup); p.add(telemetry); p.add(guide); p.add(plugins); p.add(residual); p.add(vr);
+        p.add(Box.createVerticalStrut(6));
+        p.add(provider); p.add(debug); p.add(importEdited); p.add(fabrication); p.add(pluginFolder);
+
+        if (JOptionPane.showConfirmDialog(parent, p, "Game Settings",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE)
+                == JOptionPane.OK_OPTION) {
+            settings.setProperty("NPCHonorific", honorific.getText().trim().isEmpty()
+                    ? DEFAULT_HONORIFIC : honorific.getText().trim());
+            settings.setProperty("WatermarkSymbol", symbol.getText().trim().isEmpty()
+                    ? "✦" : symbol.getText().trim());
+            settings.setProperty("WatermarkLabel", label.getText().trim().isEmpty()
+                    ? LOCAL_AI_NAME : label.getText().trim());
+            settings.setProperty("AutoExternalLookup", String.valueOf(lookup.isSelected()));
+            settings.setProperty("TelemetryEnabled", String.valueOf(telemetry.isSelected()));
+            settings.setProperty("HybridGuideEnabled", String.valueOf(guide.isSelected()));
+            settings.setProperty("WorldPluginsEnabled", String.valueOf(plugins.isSelected()));
+            settings.setProperty("ExperimentalResidualOverride", String.valueOf(residual.isSelected()));
+            settings.setProperty("VRWorkshopEnabled", String.valueOf(vr.isSelected()));
+            saveSettings();
+        }
+    }
+
+    public void renderWatermark(Graphics2D g, int W, int H, boolean connected)
+    {
+        String symbol = settings.getProperty("WatermarkSymbol", "✦");
+        String label = settings.getProperty("WatermarkLabel", LOCAL_AI_NAME);
+        String s = symbol + " Created with " + label;
+        g.setFont(new Font("SansSerif", Font.PLAIN, 9));
+        FontMetrics fm = g.getFontMetrics();
+        int pad = 6, bw = fm.stringWidth(s) + 26, bh = 20, x = 8, y = H - bh - 8;
+        g.setColor(new Color(0,0,0,95));
+        g.fillRoundRect(x,y,bw,bh,9,9);
+        g.setColor(new Color(230,230,240,145));
+        g.drawString(s,x+pad,y+14);
+        g.setColor(connected ? new Color(80,220,120,180) : new Color(150,150,160,130));
+        g.fillOval(x+bw-14,y+7,6,6);
+    }
+
+    public void recordScene(WorldState world)
+    {
+        long now = System.currentTimeMillis();
+        if (now - lastSceneRecordMs < 5000L) return;
+        lastSceneRecordMs = now;
+        String line = now + "\t"
+            + clean(WorldState.celestialName(world.activePlanet)) + "\t"
+            + String.format(Locale.ROOT,"%.2f",world.playerAngleDeg) + "\t"
+            + String.format(Locale.ROOT,"%.2f",world.playerLatDeg) + "\t"
+            + String.format(Locale.ROOT,"%.2f",world.playerAltitudeFeet) + "\t"
+            + world.entities.size() + "\t" + clean(world.narrateText);
+        try {
+            List<String> lines = sceneRingFile.isFile()
+                    ? Files.readAllLines(sceneRingFile.toPath(), StandardCharsets.UTF_8)
+                    : new ArrayList<>();
+            lines.add(line);
+            if (lines.size() > 64) lines = new ArrayList<>(lines.subList(lines.size()-64, lines.size()));
+            Files.write(sceneRingFile.toPath(), lines, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+        } catch (IOException ignored) {}
+    }
+
+    public void recordAdaptation(String role, String text)
+    {
+        if (text == null || text.isBlank()) return;
+        File f = new File(datasetDir, "game-session.tsv");
+        String line = Instant.now() + "\t" + clean(role) + "\t" + clean(text) + "\n";
+        try {
+            Files.writeString(f.toPath(), line, StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            adaptationEntries++;
+            if (adaptationEntries % 25 == 0) snapshotAdaptation();
+        } catch (IOException ignored) {}
+    }
+
+    public void snapshotAdaptation()
+    {
+        File src = new File(datasetDir, "game-session.tsv");
+        if (!src.isFile()) return;
+        File dst = new File(snapshotDir, "game-session-" + STAMP.format(Instant.now()) + ".tsv");
+        try {
+            Files.copy(src.toPath(), dst.toPath());
+            // Rollback snapshots are created read-only. Users remain sovereign
+            // over their files and may deliberately change permissions later,
+            // but ordinary runtime code never mutates a completed snapshot.
+            dst.setWritable(false, false);
+        }
+        catch (FileAlreadyExistsException ignored) {}
+        catch (IOException ignored) {}
+    }
+
+    public void requestHybridGuide(String prompt, Consumer<String> callback)
+    {
+        if (!isHybridGuideEnabled() || hybridGuideHook == null) return;
+        hybridGuideHook.request(prompt, result -> {
+            if (result != null && !result.isBlank()) {
+                File f = new File(staticGuideDir, "last-guide.txt");
+                try {
+                    Files.writeString(f.toPath(),
+                        "Prompt:\n" + prompt + "\n\nGuide:\n" + result + "\n",
+                        StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+                        StandardOpenOption.TRUNCATE_EXISTING);
+                } catch (IOException ignored) {}
+                if (callback != null) callback.accept(result);
+            }
+        });
+    }
+
+    public String handleLocalChat(String text, WorldState world)
+    {
+        if (text == null) return null;
+        String t = text.trim();
+        String lower = t.toLowerCase(Locale.ROOT);
+
+        recordAdaptation("YOU", t);
+
+        if (lower.equals("who are you") || lower.equals("what is your name")
+                || lower.equals("who is the goddess")) {
+            return "I am " + localAIName() + "; local NPCs currently call me "
+                 + npcHonorific() + ".";
+        }
+
+        if (lower.startsWith("call the goddess ")) {
+            String h = t.substring("call the goddess ".length()).trim();
+            if (!h.isEmpty()) {
+                settings.setProperty("NPCHonorific", h); saveSettings();
+                return "NPC honorific updated locally to \"" + h + "\".";
+            }
+        }
+        if (lower.startsWith("npc honorific ")) {
+            String h = t.substring("npc honorific ".length()).trim();
+            if (!h.isEmpty()) {
+                settings.setProperty("NPCHonorific", h); saveSettings();
+                return "NPC honorific updated locally to \"" + h + "\".";
+            }
+        }
+
+        if (lower.startsWith("project status ")) {
+            return projectStatus(t.substring("project status ".length()).trim());
+        }
+
+        if (lower.equals("undo") || lower.contains("undo that last creation")) {
+            return undoLast(world);
+        }
+        if (lower.equals("redo") || lower.startsWith("redo it")) {
+            return redoLast(world);
+        }
+
+        if (lower.contains("use that description to generate one")
+                || lower.contains("use that description to make one")) {
+            if (lookupSubject.isBlank() || lookupTraits.isBlank())
+                return "No cached external description is available yet.";
+            WorldState.GameEntity e = createEntityFromLookup(world);
+            return e == null ? "The cached description could not be turned into an entity package."
+                             : "Created " + e.label + " from the cached description; provenance is stored with it.";
+        }
+
+        String[] providers = {"gemini","chatgpt","claude"};
+        for (String provider : providers) {
+            String prefix = "ask " + provider + " ";
+            if (lower.startsWith(prefix)) {
+                String q = t.substring(prefix.length()).trim();
+                if (q.isEmpty()) return "Please include a lookup subject or question.";
+                requestExternal(provider, q, world);
+                return "External lookup requested from " + provider
+                     + ". The result will be cached locally for a follow-up creation request.";
+            }
+        }
+
+        if (isAutoExternalLookupEnabled() && lower.startsWith("what does ")
+                && (lower.endsWith(" look like") || lower.endsWith(" look like?"))) {
+            String subject = t.substring("what does ".length())
+                    .replaceFirst("(?i)\\s+look like\\??$", "").trim();
+            if (!subject.isEmpty()) {
+                String provider = settings.getProperty("ExternalLookupProvider","gemini");
+                requestExternal(provider, "Describe how " + subject + " looks", world);
+                return "Automatic lookup is enabled; requesting a visual description of " + subject + ".";
+            }
+        }
+
+        return null;
+    }
+
+    private void requestExternal(String provider, String question, WorldState world)
+    {
+        if (externalLookupHook == null) {
+            world.narrateText = "External provider bridge is not active.";
+            world.narrateExpireMs = System.currentTimeMillis() + 5000L;
+            return;
+        }
+        String subject = inferSubject(question);
+        externalLookupHook.request(provider,
+            "Give a concise visual description useful for creating an in-world entity. "
+          + "Do not claim provenance beyond this response. Request: " + question,
+            result -> {
+                if (result == null || result.isBlank()) return;
+                lookupSubject = subject;
+                lookupTraits = result.trim();
+                lookupProvenance = "external:" + provider + ":" + Instant.now();
+                saveLookupCache();
+                recordAdaptation("EXTERNAL_" + provider.toUpperCase(Locale.ROOT), result);
+                SwingUtilities.invokeLater(() -> {
+                    world.narrateText = "Description cached for " + subject + ".";
+                    world.narrateExpireMs = System.currentTimeMillis() + 5000L;
+                });
+            });
+    }
+
+    private String inferSubject(String q)
+    {
+        String s = q == null ? "entity" : q.trim();
+        s = s.replaceFirst("(?i)^how\\s+", "")
+             .replaceFirst("(?i)^what\\s+", "")
+             .replaceFirst("(?i)\\s+looks?\\s+like\\??$", "")
+             .replaceFirst("(?i)\\s+looks?\\??$", "");
+        return s.isBlank() ? "entity" : s;
+    }
+
+    private String projectStatus(String project)
+    {
+        String safe = safeName(project);
+        if (safe.isBlank()) return "Project name required.";
+        File[] choices = {
+            new File(projectDir, safe + ".status"),
+            new File(projectDir, safe + ".txt"),
+            new File(projectDir, safe + ".md")
+        };
+        for (File f : choices) if (f.isFile()) {
+            try {
+                String s = Files.readString(f.toPath(), StandardCharsets.UTF_8);
+                if (s.length() > 1200) s = s.substring(0,1200) + "\n...";
+                return "Read-only project status [" + project + "]:\n" + s;
+            } catch (IOException e) {
+                return "Project status could not be read: " + e.getMessage();
+            }
+        }
+        return "No registered local status file for \"" + project + "\" under "
+             + projectDir.getAbsolutePath() + ".";
+    }
+
+    private WorldState.GameEntity createEntityFromLookup(WorldState world)
+    {
+        String name = safeName(lookupSubject);
+        if (name.isBlank()) name = "GeneratedEntity";
+        try {
+            File dir = createEntityPackage(name, false, world.playerAngleDeg,
+                    world.playerLatDeg, lookupTraits, lookupProvenance);
+            WorldState.GameEntity e = new WorldState.GameEntity(
+                    "entity", world.playerAngleDeg, world.playerLatDeg,
+                    name, dir, name, false);
+            world.entities.add(e);
+            undoStack.push(new EntityAction(dir, name, false));
+            redoStack.clear();
+            return e;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public File createEntityPackage(String requestedName, boolean item,
+                                    float angle, float lat,
+                                    String traits, String provenance) throws IOException
+    {
+        String name = safeName(requestedName);
+        if (name.isBlank()) name = item ? "Item" : "Entity";
+        int section = sectionFor(angle, lat);
+        File parent = new File(worldDir, "section_" + section + "/entities");
+        parent.mkdirs();
+        File dir = uniqueDirectory(parent, name);
+        dir.mkdirs();
+
+        File front = new File(dir, "front.png");
+        File back = new File(dir, "back.png");
+        writePlaceholderPng(front, item ? new Color(180,160,110) : new Color(105,160,210), "F");
+        writePlaceholderPng(back, item ? new Color(120,100,80) : new Color(80,105,150), "B");
+
+        Properties d = new Properties();
+        d.setProperty("DefaultName", dir.getName());
+        d.setProperty("NickName", requestedName == null ? dir.getName() : requestedName);
+        d.setProperty("Kind", item ? "Item" : "Entity");
+        d.setProperty("FrontPng", front.getName());
+        d.setProperty("BackPng", back.getName());
+        d.setProperty("EdgeCol", item ? "#806040" : "#506A96");
+        d.setProperty("HingeAxis", item ? "Optional:Y" : "None");
+        d.setProperty("Motion", item ? "StaticOrHinge" : "FreeLocomotion");
+        d.setProperty("RenderStage", "Directional2DCardboardCutout");
+        d.setProperty("VoiceLines", "");
+        d.setProperty("LearnedPrefs", "");
+        d.setProperty("Capabilities", "");
+        d.setProperty("CtxWin", "0");
+        d.setProperty("WmkSlot", "BottomRight");
+        d.setProperty("AngleDeg", Float.toString(angle));
+        d.setProperty("Latitude", Float.toString(lat));
+        d.setProperty("Section", Integer.toString(section));
+        d.setProperty("CreatedWith", localAIName());
+        d.setProperty("Traits", traits == null ? "" : traits);
+        d.setProperty("Provenance", provenance == null ? "local" : provenance);
+        d.setProperty("CreatedAt", Instant.now().toString());
+        saveDescriptor(new File(dir, "entity.txt"), d);
+        return dir;
+    }
+
+    private void writePlaceholderPng(File file, Color c, String mark) throws IOException
+    {
+        BufferedImage img = new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+        g.setColor(new Color(0,0,0,0)); g.fillRect(0,0,64,64);
+        g.setColor(c); g.fillRoundRect(7,7,50,50,12,12);
+        g.setColor(new Color(255,255,255,210));
+        g.setFont(new Font("SansSerif",Font.BOLD,18));
+        FontMetrics fm=g.getFontMetrics();
+        g.drawString(mark,32-fm.stringWidth(mark)/2,38);
+        g.dispose();
+        ImageIO.write(img,"png",file);
+    }
+
+    private void saveDescriptor(File f, Properties p) throws IOException
+    {
+        try (Writer w = new OutputStreamWriter(new FileOutputStream(f), StandardCharsets.UTF_8)) {
+            for (String key : new TreeSet<>(p.stringPropertyNames()))
+                w.write(key + "=" + p.getProperty(key,"").replace("\n","\\n") + "\n");
+        }
+    }
+
+    private Properties loadDescriptor(File f)
+    {
+        Properties p = new Properties();
+        if (!f.isFile()) return p;
+        try (Reader r = new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8)) {
+            p.load(r);
+        } catch (IOException ignored) {}
+        return p;
+    }
+
+    public void reconcileEntityPackages(WorldState world)
+    {
+        for (WorldState.GameEntity e : new ArrayList<>(world.entities)) {
+            if (e.packageDir == null || !e.packageDir.isDirectory()) continue;
+            int target = sectionFor(e.angleDeg, e.latitude);
+            File descriptor = new File(e.packageDir, "entity.txt");
+            Properties p = loadDescriptor(descriptor);
+            int current;
+            try { current = Integer.parseInt(p.getProperty("Section","-1")); }
+            catch (NumberFormatException ex) { current = -1; }
+            if (current == target) continue;
+            File targetParent = new File(worldDir, "section_" + target + "/entities");
+            targetParent.mkdirs();
+            File dest = uniqueDirectory(targetParent, e.packageDir.getName());
+            try {
+                Files.move(e.packageDir.toPath(), dest.toPath());
+                e.packageDir = dest;
+                p.setProperty("Section", Integer.toString(target));
+                p.setProperty("AngleDeg", Float.toString(e.angleDeg));
+                p.setProperty("Latitude", Float.toString(e.latitude));
+                saveDescriptor(new File(dest,"entity.txt"),p);
+            } catch (IOException ignored) {}
+        }
+    }
+
+    private int sectionFor(float angle, float lat)
+    {
+        float a = angle % 360f; if (a < 0) a += 360f;
+        int lonBand = Math.min(7, Math.max(0, (int)(a / 45f)));
+        int latBand = Math.min(3, Math.max(0, (int)((lat + 90f) / 45f)));
+        return 1 + lonBand * 4 + latBand;
+    }
+
+    public String unloadToSaved(WorldState.GameEntity e)
+    {
+        if (e == null || e.packageDir == null || !e.packageDir.isDirectory()) return "No package to unload.";
+        File saved = new File(worldDir, "section_0/saved");
+        saved.mkdirs();
+        File dest = uniqueDirectory(saved, e.packageDir.getName());
+        try {
+            Files.move(e.packageDir.toPath(), dest.toPath());
+            e.packageDir = dest;
+            return "Parked " + e.label + " in section_0/saved.";
+        } catch (IOException x) { return "Could not park entity: " + x.getMessage(); }
+    }
+
+    public boolean confirmTrash(Component parent, WorldState.GameEntity e)
+    {
+        if (e == null || e.packageDir == null || !e.packageDir.exists()) return false;
+        int r = JOptionPane.showConfirmDialog(parent,
+            "Move the saved entity package to the world's Trash?\n" + e.packageDir,
+            "Confirm Trash", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (r != JOptionPane.YES_OPTION) return false;
+        File trash = new File(worldDir, "trash");
+        trash.mkdirs();
+        File dest = uniqueDirectory(trash, STAMP.format(Instant.now()) + "-" + e.packageDir.getName());
+        try { Files.move(e.packageDir.toPath(),dest.toPath()); e.packageDir=dest; return true; }
+        catch (IOException ex) { return false; }
+    }
+
+    private String undoLast(WorldState world)
+    {
+        if (undoStack.isEmpty()) return "Nothing created by this session is available to undo.";
+        EntityAction a = undoStack.pop();
+        File saved = new File(worldDir, "section_0/saved");
+        saved.mkdirs();
+        File dest = uniqueDirectory(saved, a.packageDir.getName());
+        try {
+            if (a.packageDir.exists()) Files.move(a.packageDir.toPath(), dest.toPath());
+            world.entities.removeIf(e -> e.packageDir != null && sameFile(e.packageDir, a.packageDir));
+            redoStack.push(new EntityAction(dest, a.name, a.item));
+            return "Undid creation of " + a.name + "; package parked in section_0/saved.";
+        } catch (IOException e) { undoStack.push(a); return "Undo failed: " + e.getMessage(); }
+    }
+
+    private String redoLast(WorldState world)
+    {
+        if (redoStack.isEmpty()) return "Nothing is available to redo.";
+        EntityAction a = redoStack.pop();
+        try {
+            File parent = new File(worldDir, "section_" + sectionFor(world.playerAngleDeg, world.playerLatDeg) + "/entities");
+            parent.mkdirs();
+            File dest = uniqueDirectory(parent, a.name);
+            Files.move(a.packageDir.toPath(), dest.toPath());
+            WorldState.GameEntity e = new WorldState.GameEntity(a.item ? "item":"entity",
+                    world.playerAngleDeg, world.playerLatDeg, a.name, dest, a.name, a.item);
+            world.entities.add(e);
+            undoStack.push(new EntityAction(dest,a.name,a.item));
+            return "Redid " + a.name + ".";
+        } catch (IOException e) { redoStack.push(a); return "Redo failed: " + e.getMessage(); }
+    }
+
+    public void createBoundaryMarker(WorldState world, String peer, boolean twoWay)
+    {
+        String safePeer = safeName(peer);
+        if (safePeer.isBlank()) safePeer = "peer";
+        String name = twoWay ? "SharedBoundary-" + safePeer : "OneWayDoorway-" + safePeer;
+        try {
+            File dir = createEntityPackage(name, true,
+                    world.peerSpawnAngleDeg, world.peerSpawnLatitude,
+                    twoWay
+                        ? "Mutual world boundary marker; two-way crossing may exchange items/companions."
+                        : "One-way doorway; return is permitted but followers/items remain on their origin side.",
+                    "multiplayer-session");
+            world.entities.add(new WorldState.GameEntity("item",
+                    world.peerSpawnAngleDeg, world.peerSpawnLatitude,
+                    name, dir, name, true));
+        } catch (IOException ignored) {}
+    }
+
+    public void createResidualContainer(WorldState world, boolean oneWay, boolean onHomeSide)
+    {
+        createResidualContainer(world, oneWay, onHomeSide, false);
+    }
+
+    public void createResidualContainer(WorldState world, boolean oneWay, boolean onHomeSide,
+                                        boolean peerExperimentalOverride)
+    {
+        boolean itemStatue = oneWay && onHomeSide;
+        // Experimental inversion is honored only when both peers explicitly
+        // enabled it. A local preference alone never changes shared mechanics.
+        boolean override = boolSetting("ExperimentalResidualOverride")
+                        && peerExperimentalOverride;
+        String type = itemStatue ? "PlayerStatue" : "ResidualChest";
+        if (override) type = itemStatue ? "ResidualChest" : "PlayerStatue";
+        try {
+            File dir = createEntityPackage(type, true, world.playerAngleDeg,
+                    world.playerLatDeg,
+                    "Residual multiplayer items; breakable/repositionable container.",
+                    "multiplayer-disconnect");
+            world.entities.add(new WorldState.GameEntity("item",world.playerAngleDeg,
+                world.playerLatDeg,type,dir,type,true));
+        } catch (IOException ignored) {}
+    }
+
+    public String pluginSignature()
+    {
+        if (!boolSetting("WorldPluginsEnabled")) return "plugins-disabled";
+        try {
+            List<String> names = new ArrayList<>();
+            File[] files = worldPluginsDir.listFiles();
+            if (files != null) for (File f : files)
+                if (f.isFile()) names.add(f.getName() + ":" + f.length());
+            Collections.sort(names);
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] dig = md.digest(String.join("\n",names).getBytes(StandardCharsets.UTF_8));
+            StringBuilder b=new StringBuilder();
+            for (int i=0;i<8 && i<dig.length;i++) b.append(String.format("%02x",dig[i]));
+            return b.toString();
+        } catch (Exception e) { return "unknown"; }
+    }
+
+    public void maybeSurfaceLore(WorldState world)
+    {
+        long now = System.currentTimeMillis();
+        if (now - lastLoreMs < 300000L || !world.narrateText.isBlank()) return;
+        lastLoreMs = now;
+        File f = new File(loreDir,"mnemonic_relics.txt");
+        try {
+            List<String> lines = Files.readAllLines(f.toPath(),StandardCharsets.UTF_8);
+            List<String> lore = new ArrayList<>();
+            for (String line : lines) if (!line.isBlank() && !line.startsWith("#")) lore.add(line);
+            if (lore.isEmpty()) return;
+            int idx = (int)((now / 300000L) % lore.size());
+            world.narrateText = lore.get(idx);
+            world.narrateExpireMs = now + 7000L;
+        } catch (IOException ignored) {}
+    }
+
+    public void launchDebugApp(Component parent)
+    {
+        try {
+            Class<?> c = Class.forName("debug.FeedbackApp");
+            c.getMethod("launch", File.class).invoke(null, goddessRoot);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(parent,
+                "Debug application is unavailable.\nExpected generated source: debug/FeedbackApp.java\n"
+                + e.getMessage(), "Debug App", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    private void chooseEditedEntity(Component parent)
+    {
+        JFileChooser fc = new JFileChooser();
+        fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        if (fc.showOpenDialog(parent) != JFileChooser.APPROVE_OPTION) return;
+        File edited = fc.getSelectedFile();
+        File live = findLiveEntityPackage(edited.getName());
+        if (live == null) {
+            JOptionPane.showMessageDialog(parent,
+                "No live package with the same default folder name was found.\n"
+              + "The edited folder was not changed.", "Entity Import",
+                JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        resolveConflict(parent, live, edited);
+    }
+
+    private File findLiveEntityPackage(String name)
+    {
+        for (int i=1;i<=32;i++) {
+            File f = new File(worldDir,"section_"+i+"/entities/"+name);
+            if (f.isDirectory()) return f;
+        }
+        return null;
+    }
+
+    public void resolveConflict(Component parent, File live, File edited)
+    {
+        if (live == null || edited == null || !live.isDirectory() || !edited.isDirectory()) return;
+        String marker = System.getProperty("os.name","").toLowerCase(Locale.ROOT).contains("win")
+                ? settings.getProperty("ConflictMarkerWindows","~")
+                : settings.getProperty("ConflictMarkerUnix","*");
+
+        JCheckBox liveUse = new JCheckBox("Use in-game entity", true);
+        JCheckBox editUse = new JCheckBox("Use edited entity", false);
+        JTextField liveName = new JTextField(live.getName() + marker, 22);
+        JTextField editName = new JTextField(edited.getName(), 22);
+        JButton liveFiles = new JButton("▶ files");
+        JButton editFiles = new JButton("▶ files");
+        liveFiles.addActionListener(e -> showFileList(parent,live));
+        editFiles.addActionListener(e -> showFileList(parent,edited));
+
+        JPanel rows = new JPanel(new GridLayout(2,4,4,4));
+        rows.add(liveFiles); rows.add(liveUse); rows.add(liveName); rows.add(new JLabel("default"));
+        rows.add(editFiles); rows.add(editUse); rows.add(editName); rows.add(new JLabel("edited"));
+
+        JButton allDefault = new JButton("All default");
+        JButton allEdited = new JButton("All edited");
+        allDefault.addActionListener(e -> { liveUse.setSelected(true); editUse.setSelected(false); });
+        allEdited.addActionListener(e -> { liveUse.setSelected(false); editUse.setSelected(true); });
+        JPanel outer = new JPanel(new BorderLayout(4,4));
+        outer.add(rows,BorderLayout.CENTER);
+        JPanel b=new JPanel(); b.add(allDefault); b.add(allEdited); outer.add(b,BorderLayout.SOUTH);
+
+        if (JOptionPane.showConfirmDialog(parent,outer,"Entity Conflict",
+                JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION) return;
+
+        String ln=safeNameForOS(liveName.getText(),marker);
+        String en=safeNameForOS(editName.getText(),marker);
+        if (ln.equals(en)) ln = safeNameForOS(ln + marker,marker);
+
+        File parentDir = live.getParentFile();
+        try {
+            if (liveUse.isSelected()) {
+                File target = uniqueDirectory(parentDir,ln);
+                if (!sameFile(live,target)) Files.move(live.toPath(),target.toPath());
+            }
+            if (editUse.isSelected()) {
+                File target = uniqueDirectory(parentDir,en);
+                copyDirectory(edited.toPath(),target.toPath());
+            }
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(parent,"Conflict operation failed: "+ex.getMessage());
+        }
+    }
+
+    private void showFileList(Component parent, File dir)
+    {
+        StringBuilder b=new StringBuilder();
+        File[] f=dir.listFiles();
+        if(f!=null)for(File x:f)b.append(x.getName()).append("  ").append(x.isFile()?x.length():0).append(" bytes\n");
+        JOptionPane.showMessageDialog(parent,b.length()==0?"(empty)":b.toString(),
+                dir.getName(),JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private String safeNameForOS(String s,String displayMarker)
+    {
+        String x=s==null?"":s.trim();
+        boolean win=System.getProperty("os.name","").toLowerCase(Locale.ROOT).contains("win");
+        if(win)x=x.replaceAll("[<>:\"/\\\\|?*]","_");
+        else x=x.replace('/','_');
+        return x.isBlank()?"Entity":x;
+    }
+
+    private void chooseFabricationExport(Component parent)
+    {
+        JFileChooser fc=new JFileChooser(worldDir);
+        fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        if(fc.showOpenDialog(parent)!=JFileChooser.APPROVE_OPTION)return;
+        File dir=fc.getSelectedFile();
+        File out=exportFabrication(dir);
+        JOptionPane.showMessageDialog(parent,out==null?"Export failed.":"Exported to:\n"+out,
+                "Fabrication Export",JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    public File exportFabrication(File entityPackage)
+    {
+        if(entityPackage==null||!entityPackage.isDirectory())return null;
+        File out=new File(entityPackage,"fabrication");
+        out.mkdirs();
+        try {
+            String stl="solid entity\n"
+                    +" facet normal 0 0 1\n  outer loop\n"
+                    +"   vertex 0 0 0\n   vertex 1 0 0\n   vertex 0 1 0\n"
+                    +"  endloop\n endfacet\nendsolid entity\n";
+            Files.writeString(new File(out,"model.stl").toPath(),stl,StandardCharsets.UTF_8);
+            Files.writeString(new File(out,"cut-list.txt").toPath(),
+                "Experimental fabrication export\n"
+               +"Entity="+entityPackage.getName()+"\n"
+               +"PanelFront=1\nPanelBack=1\n"
+               +"Review dimensions manually before fabrication.\n",StandardCharsets.UTF_8);
+            File mf=new File(out,"model.3mf");
+            try(ZipOutputStream z=new ZipOutputStream(new FileOutputStream(mf))){
+                z.putNextEntry(new ZipEntry("[Content_Types].xml"));
+                z.write(("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                    +"<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
+                    +"<Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>"
+                    +"</Types>").getBytes(StandardCharsets.UTF_8));z.closeEntry();
+                z.putNextEntry(new ZipEntry("3D/3dmodel.model"));
+                z.write(("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                    +"<model unit=\"millimeter\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">"
+                    +"<resources/><build/></model>").getBytes(StandardCharsets.UTF_8));z.closeEntry();
+            }
+            return out;
+        }catch(IOException e){return null;}
+    }
+
+    public void openFolder(File dir)
+    {
+        try {
+            dir.mkdirs();
+            if (Desktop.isDesktopSupported()) Desktop.getDesktop().open(dir);
+        } catch (Exception ignored) {}
+    }
+
+    private static File uniqueDirectory(File parent,String base)
+    {
+        File f=new File(parent,base);
+        if(!f.exists())return f;
+        for(int i=1;i<10000;i++){f=new File(parent,base+"-"+i);if(!f.exists())return f;}
+        return new File(parent,base+"-"+System.currentTimeMillis());
+    }
+
+    private static void copyDirectory(Path source, Path target) throws IOException
+    {
+        Files.walk(source).forEach(p -> {
+            try {
+                Path rel=source.relativize(p), dst=target.resolve(rel);
+                if(Files.isDirectory(p))Files.createDirectories(dst);
+                else Files.copy(p,dst,StandardCopyOption.COPY_ATTRIBUTES);
+            } catch(IOException e){throw new UncheckedIOException(e);}
+        });
+    }
+
+    private static boolean sameFile(File a,File b)
+    {
+        try{return Files.isSameFile(a.toPath(),b.toPath());}
+        catch(Exception e){return a.getAbsolutePath().equals(b.getAbsolutePath());}
+    }
+
+    private static File canonicalOrAbsolute(File f)
+    {
+        try{return f.getCanonicalFile();}catch(IOException e){return f.getAbsoluteFile();}
+    }
+
+    private static String safeName(String s)
+    {
+        if(s==null)return"";
+        String x=s.trim().replaceAll("[^A-Za-z0-9._-]+","_");
+        while(x.startsWith("."))x=x.substring(1);
+        return x;
+    }
+
+    private static String clean(String s)
+    {
+        return s==null?"":s.replace('\t',' ').replace('\n',' ').replace('\r',' ').trim();
+    }
+}
+AK40_JAVA_13A_EOF
+                ak40_seed_file 'modular/game/PeerMultiplayer.java' <<'AK40_JAVA_13B_EOF'
+package modular.game;
+
+/*
+ * PeerMultiplayer.java
+ *
+ * Explicit, user-started direct IP:port peer transport for the GoddessMatrix
+ * Game surface. Nothing listens until the user presses Start Listening.
+ *
+ * Safety / behavior:
+ *   - Direct peer transport only; no relay/friends-list assumption.
+ *   - Incoming requests are surfaced to the user before acceptance.
+ *   - Two failed outgoing attempts require the port to be re-entered.
+ *   - Two consecutive denies place that address in the session blocklist.
+ *   - Allowlist counters are inspectable and individually resettable.
+ *   - One-way and two-way session modes are explicit.
+ *   - Custom world mechanics are enabled only when plugin signatures match.
+ *   - Disconnect creates the requested residual chest/statue representation.
+ *
+ * This is intentionally a small experimental transport, not an internet-facing
+ * service. It does not provide encryption/authentication and should be used only
+ * with peers the user deliberately chooses to connect to.
+ */
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+public class PeerMultiplayer implements AutoCloseable
+{
+    public enum SessionMode { ONE_WAY, TWO_WAY }
+
+    private static final String PROTOCOL = "GM-P2P/1";
+    private static final String BUILD = "V14.45";
+
+    private final WorldState world;
+    private final GameFeatureHub features;
+
+    private volatile ServerSocket server;
+    private volatile Thread acceptThread;
+    private volatile boolean listening = false;
+
+    private volatile Socket peerSocket;
+    private volatile PrintWriter peerOut;
+    private volatile BufferedReader peerIn;
+    private volatile Thread peerReader;
+    private volatile String peerAddress = "";
+    private volatile SessionMode sessionMode = SessionMode.ONE_WAY;
+    private volatile boolean homeSide = true;
+    private volatile boolean customMechanicsEnabled = false;
+    private volatile boolean sharedExperimentalResidualOverride = false;
+
+    private volatile IncomingRequest pending;
+
+    private final Map<String, Integer> failedAttempts = new LinkedHashMap<>();
+    private final Map<String, Integer> lastFailedPort = new LinkedHashMap<>();
+    private final Map<String, Integer> denyCounts = new LinkedHashMap<>();
+    private final Set<String> blocklist = new LinkedHashSet<>();
+    private final Map<String, PeerStats> allowlist = new LinkedHashMap<>();
+
+    private static final class PeerStats {
+        int attempts;
+        int successes;
+    }
+
+    private static final class IncomingRequest {
+        final Socket socket;
+        final String ip;
+        final String version;
+        final String pluginSignature;
+        final SessionMode requestedMode;
+        final float angle;
+        final float latitude;
+        final boolean experimentalResidualOverride;
+        final CountDownLatch decision = new CountDownLatch(1);
+        volatile String response = "DENY";
+        volatile SessionMode acceptedMode = SessionMode.ONE_WAY;
+
+        IncomingRequest(Socket socket,String ip,String version,String pluginSignature,
+                        SessionMode requestedMode,float angle,float latitude,
+                        boolean experimentalResidualOverride) {
+            this.socket=socket;this.ip=ip;this.version=version;
+            this.pluginSignature=pluginSignature;this.requestedMode=requestedMode;
+            this.angle=angle;this.latitude=latitude;
+            this.experimentalResidualOverride=experimentalResidualOverride;
+        }
+    }
+
+    public PeerMultiplayer(WorldState world, GameFeatureHub features)
+    {
+        this.world=world;
+        this.features=features;
+    }
+
+    public boolean isListening() { return listening && server != null && !server.isClosed(); }
+    public boolean isConnected() { return peerSocket != null && peerSocket.isConnected() && !peerSocket.isClosed(); }
+    public boolean hasPendingRequest() { return pending != null; }
+    public String peerAddress() { return peerAddress; }
+    public SessionMode getSessionMode() { return sessionMode; }
+    public boolean customMechanicsEnabled() { return customMechanicsEnabled; }
+
+    public synchronized String startListening(int port)
+    {
+        if (isListening()) return "Already listening on port " + server.getLocalPort() + ".";
+        if (port < 1 || port > 65535) return "Port must be between 1 and 65535.";
+        try {
+            server = new ServerSocket();
+            server.setReuseAddress(true);
+            server.bind(new InetSocketAddress(port));
+            listening=true;
+            acceptThread=new Thread(this::acceptLoop,"GoddessMatrix-P2P-Accept");
+            acceptThread.setDaemon(true);
+            acceptThread.start();
+            return "Listening for explicit peer requests on port " + port + ".";
+        } catch (IOException e) {
+            listening=false;
+            closeQuietly(server);
+            server=null;
+            return "Could not listen on port " + port + ": " + e.getMessage();
+        }
+    }
+
+    public synchronized void stopListening()
+    {
+        listening=false;
+        closeQuietly(server);
+        server=null;
+    }
+
+    private void acceptLoop()
+    {
+        while (listening && server != null && !server.isClosed()) {
+            try {
+                Socket s=server.accept();
+                Thread t=new Thread(() -> handleIncomingSocket(s),
+                    "GoddessMatrix-P2P-Incoming");
+                t.setDaemon(true);
+                t.start();
+            } catch (IOException e) {
+                if (listening) sleepQuietly(150);
+            }
+        }
+    }
+
+    private void handleIncomingSocket(Socket s)
+    {
+        String ip=s.getInetAddress()==null?"unknown":s.getInetAddress().getHostAddress();
+        if (blocklist.contains(ip)) {
+            try(PrintWriter out=new PrintWriter(new OutputStreamWriter(s.getOutputStream(),
+                    StandardCharsets.UTF_8),true)){out.println("BLOCKED");}
+            catch(IOException ignored){}
+            closeQuietly(s);return;
+        }
+        try {
+            s.setSoTimeout(65000);
+            BufferedReader in=new BufferedReader(new InputStreamReader(s.getInputStream(),StandardCharsets.UTF_8));
+            PrintWriter out=new PrintWriter(new OutputStreamWriter(s.getOutputStream(),StandardCharsets.UTF_8),true);
+            String hello=in.readLine();
+            IncomingRequest req=parseHello(s,ip,hello);
+            if(req==null){out.println("ERROR|BAD_HANDSHAKE");closeQuietly(s);return;}
+
+            if(pending!=null){out.println("BUSY");closeQuietly(s);return;}
+            pending=req;
+
+            boolean decided=req.decision.await(60,TimeUnit.SECONDS);
+            if(!decided){
+                req.response="DENY";
+                req.decision.countDown();
+            }
+
+            out.println(req.response);
+            out.flush();
+
+            if(req.response.startsWith("ACCEPT|")){
+                establishAcceptedPeer(s,in,out,req);
+                pending=null;
+                return;
+            }
+            pending=null;
+            closeQuietly(s);
+        } catch(Exception e){
+            if(pending!=null && pending.socket==s) pending=null;
+            closeQuietly(s);
+        }
+    }
+
+    private IncomingRequest parseHello(Socket s,String ip,String hello)
+    {
+        if(hello==null)return null;
+        String[] p=hello.split("\\|",-1);
+        if(p.length<7 || !PROTOCOL.equals(p[0]))return null;
+        SessionMode mode="TWO_WAY".equalsIgnoreCase(p[4])?SessionMode.TWO_WAY:SessionMode.ONE_WAY;
+        float a=parseFloat(p[5],world.playerAngleDeg),lat=parseFloat(p[6],world.playerLatDeg);
+        boolean experimental=p.length>7 && "EXP1".equalsIgnoreCase(p[7]);
+        return new IncomingRequest(s,ip,p[2],p[3],mode,a,lat,experimental);
+    }
+
+    public void reviewPending(Component parent)
+    {
+        IncomingRequest req=pending;
+        if(req==null){
+            JOptionPane.showMessageDialog(parent,"No incoming peer request is waiting.");
+            return;
+        }
+        String trust=allowlist.containsKey(req.ip)?"ALLOWLISTED":"not allowlisted";
+        Object[] options={"Accept","Deny","Block"};
+        int action=JOptionPane.showOptionDialog(parent,
+            "Incoming peer request\n\nIP: "+req.ip+"\nBuild: "+req.version
+            +"\nRequested: "+req.requestedMode+"\nPlugins: "+req.pluginSignature
+            +"\nLocal plugin signature: "+features.pluginSignature()
+            +"\nExperimental residual override: remote="
+            +(req.experimentalResidualOverride?"enabled":"disabled")
+            +", local="+(features.isExperimentalResidualOverrideEnabled()?"enabled":"disabled")
+            +"\nStatus: "+trust,
+            "Multiplayer Request",JOptionPane.DEFAULT_OPTION,
+            JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
+
+        if(action==0){
+            JComboBox<String> mode=new JComboBox<>(new String[]{"One-way doorway","Two-way boundary merge"});
+            int m=JOptionPane.showConfirmDialog(parent,new Object[]{
+                    "Choose recipient session mode:",mode},
+                    "Accept Peer",JOptionPane.OK_CANCEL_OPTION);
+            if(m!=JOptionPane.OK_OPTION)return;
+            req.acceptedMode=mode.getSelectedIndex()==1?SessionMode.TWO_WAY:SessionMode.ONE_WAY;
+            boolean match=Objects.equals(req.pluginSignature,features.pluginSignature());
+            boolean experimentalBoth=match
+                    && req.experimentalResidualOverride
+                    && features.isExperimentalResidualOverrideEnabled();
+            req.response="ACCEPT|"+req.acceptedMode.name()+"|"
+                    +world.peerSpawnAngleDeg+"|"+world.peerSpawnLatitude+"|"
+                    +(match?"PLUGINS_MATCH":"PLUGINS_BASE_ONLY")+"|"
+                    +(experimentalBoth?"EXPERIMENTAL_BOTH":"EXPERIMENTAL_BASE");
+            denyCounts.remove(req.ip);
+            stats(req.ip).attempts++;
+            stats(req.ip).successes++;
+        } else if(action==2){
+            blocklist.add(req.ip);
+            req.response="BLOCK";
+            stats(req.ip).attempts++;
+        } else {
+            int d=denyCounts.getOrDefault(req.ip,0)+1;
+            denyCounts.put(req.ip,d);
+            stats(req.ip).attempts++;
+            if(d>=2){
+                blocklist.add(req.ip);
+                req.response="BLOCK";
+            }else req.response="DENY";
+        }
+        req.decision.countDown();
+    }
+
+    private synchronized void establishAcceptedPeer(Socket s,BufferedReader in,PrintWriter out,
+                                                    IncomingRequest req) throws IOException
+    {
+        disconnectInternal(false);
+        peerSocket=s;peerIn=in;peerOut=out;peerAddress=req.ip;
+        sessionMode=req.acceptedMode;
+        homeSide=true;
+        customMechanicsEnabled=Objects.equals(req.pluginSignature,features.pluginSignature());
+        sharedExperimentalResidualOverride=customMechanicsEnabled
+                && req.experimentalResidualOverride
+                && features.isExperimentalResidualOverrideEnabled();
+        addOrUpdateRemoteEntity(req.ip,req.angle,req.latitude);
+        features.createBoundaryMarker(world, req.ip, sessionMode == SessionMode.TWO_WAY);
+        startPeerReader();
+    }
+
+    public synchronized String connect(String host,int port,SessionMode requested)
+    {
+        host=host==null?"":host.trim();
+        if(host.isEmpty())return "Host/IP is required.";
+        if(port<1||port>65535)return "Port must be between 1 and 65535.";
+
+        Integer failures=failedAttempts.get(host);
+        Integer oldPort=lastFailedPort.get(host);
+        if(failures!=null && failures>=2 && oldPort!=null && oldPort==port)
+            return "Two connection attempts failed. Re-enter a different port before trying again.";
+
+        PeerStats st=stats(host);st.attempts++;
+        try {
+            Socket s=new Socket();
+            s.connect(new InetSocketAddress(host,port),4000);
+            s.setSoTimeout(15000);
+            BufferedReader in=new BufferedReader(new InputStreamReader(s.getInputStream(),StandardCharsets.UTF_8));
+            PrintWriter out=new PrintWriter(new OutputStreamWriter(s.getOutputStream(),StandardCharsets.UTF_8),true);
+            out.println(PROTOCOL+"|HELLO|"+BUILD+"|"+features.pluginSignature()+"|"
+                    +requested.name()+"|"+world.peerSpawnAngleDeg+"|"+world.peerSpawnLatitude+"|"
+                    +(features.isExperimentalResidualOverrideEnabled()?"EXP1":"EXP0"));
+            String response=in.readLine();
+            if(response==null||!response.startsWith("ACCEPT|")){
+                closeQuietly(s);
+                failed(host,port);
+                return "Peer did not accept the connection: "+String.valueOf(response);
+            }
+
+            String[] p=response.split("\\|",-1);
+            SessionMode accepted=p.length>1&&"TWO_WAY".equals(p[1])
+                    ?SessionMode.TWO_WAY:SessionMode.ONE_WAY;
+            float remoteA=p.length>2?parseFloat(p[2],world.playerAngleDeg):world.playerAngleDeg;
+            float remoteL=p.length>3?parseFloat(p[3],world.playerLatDeg):world.playerLatDeg;
+            boolean pluginMatch=p.length>4&&"PLUGINS_MATCH".equals(p[4]);
+            boolean experimentalBoth=p.length>5&&"EXPERIMENTAL_BOTH".equals(p[5]);
+
+            disconnectInternal(false);
+            peerSocket=s;peerIn=in;peerOut=out;peerAddress=host;
+            sessionMode=accepted;homeSide=false;customMechanicsEnabled=pluginMatch;
+            sharedExperimentalResidualOverride=pluginMatch&&experimentalBoth;
+            failedAttempts.remove(host);lastFailedPort.remove(host);
+            st.successes++;
+            addOrUpdateRemoteEntity(host,remoteA,remoteL);
+            features.createBoundaryMarker(world, host, sessionMode == SessionMode.TWO_WAY);
+            startPeerReader();
+            return "Connected to "+host+":"+port+" using "+accepted
+                    +(pluginMatch?" with matching custom mechanics.":" in base-mechanics compatibility.");
+        }catch(IOException e){
+            failed(host,port);
+            return "Connection failed: "+e.getMessage();
+        }
+    }
+
+    private void failed(String host,int port)
+    {
+        failedAttempts.put(host,failedAttempts.getOrDefault(host,0)+1);
+        lastFailedPort.put(host,port);
+    }
+
+    private void startPeerReader()
+    {
+        peerReader=new Thread(() -> {
+            try {
+                String line;
+                while(isConnected() && (line=peerIn.readLine())!=null) handlePeerLine(line);
+            }catch(IOException ignored){}
+            finally{disconnectInternal(true);}
+        },"GoddessMatrix-P2P-Reader");
+        peerReader.setDaemon(true);peerReader.start();
+    }
+
+    private void handlePeerLine(String line)
+    {
+        if(line==null)return;
+        if(line.startsWith("POS|")){
+            String[]p=line.split("\\|",-1);
+            if(p.length>=3)addOrUpdateRemoteEntity(peerAddress,parseFloat(p[1],0f),parseFloat(p[2],0f));
+        }else if(line.startsWith("CHAT|")){
+            String msg=line.substring(5);
+            world.chatMessages.addLast(new WorldState.ChatMessage("AI","PEER "+peerAddress+": "+msg));
+            while(world.chatMessages.size()>WorldState.MAX_CHAT_MESSAGES)world.chatMessages.removeFirst();
+        }else if(line.startsWith("ITEM|") || line.startsWith("FOLLOWER|")){
+            // One-way doorways never transport carried items or followers.
+            if(sessionMode==SessionMode.TWO_WAY){
+                world.pendingEvents.add("PEER_TRANSFER:"+line);
+            }
+        }else if(line.startsWith("BOUNDARY|")){
+            if(sessionMode==SessionMode.TWO_WAY)
+                world.pendingEvents.add("BOUNDARY_MERGE:"+line.substring("BOUNDARY|".length()));
+        }else if(line.startsWith("SIDE|")){
+            homeSide="HOME".equalsIgnoreCase(line.substring(5).trim());
+        }
+    }
+
+    public void tick()
+    {
+        if(!isConnected()||peerOut==null)return;
+        long now=System.currentTimeMillis();
+        if(now%500L<90L){
+            peerOut.println("POS|"+world.playerAngleDeg+"|"+world.playerLatDeg);
+            peerOut.flush();
+        }
+    }
+
+    public synchronized void disconnect()
+    {
+        disconnectInternal(true);
+    }
+
+    private synchronized void disconnectInternal(boolean createResidual)
+    {
+        boolean wasConnected=isConnected();
+        Socket old=peerSocket;
+        peerSocket=null;peerOut=null;peerIn=null;
+        closeQuietly(old);
+        if(wasConnected&&createResidual)
+            features.createResidualContainer(world,sessionMode==SessionMode.ONE_WAY,homeSide,
+                    sharedExperimentalResidualOverride);
+        peerAddress="";
+        customMechanicsEnabled=false;
+        sharedExperimentalResidualOverride=false;
+        sessionMode=SessionMode.ONE_WAY;
+        homeSide=true;
+    }
+
+    public void showControlPanel(Component parent)
+    {
+        JTextField hostField=new JTextField(peerAddress.isBlank()?"127.0.0.1":peerAddress,18);
+        JTextField portField=new JTextField(isListening()?String.valueOf(server.getLocalPort()):"48160",8);
+        JComboBox<String> mode=new JComboBox<>(new String[]{"One-way doorway","Two-way boundary merge"});
+
+        for(;;){
+            String status="Listening: "+(isListening()?server.getLocalPort():"OFF")
+                +" | Connected: "+(isConnected()?peerAddress+" / "+sessionMode:"NO")
+                +" | Incoming: "+(hasPendingRequest()?"WAITING":"none");
+            Object[] body={"Direct peer IP:",hostField,"Port:",portField,
+                "Requested mode:",mode,new JLabel(status)};
+            Object[] choices={"Start Listening","Stop Listening","Connect",
+                "Review Incoming","Allowlist","Blocklist","Disconnect","Close"};
+            int x=JOptionPane.showOptionDialog(parent,body,"Multiplayer Connect",
+                    JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,
+                    null,choices,choices[7]);
+            if(x<0||x==7)return;
+            int port=parseInt(portField.getText(),-1);
+            if(x==0)message(parent,startListening(port));
+            else if(x==1){stopListening();message(parent,"Listening stopped.");}
+            else if(x==2){
+                SessionMode sm=mode.getSelectedIndex()==1?SessionMode.TWO_WAY:SessionMode.ONE_WAY;
+                String host=hostField.getText().trim();
+                Integer old=lastFailedPort.get(host);
+                if(old!=null&&old!=port){failedAttempts.remove(host);lastFailedPort.remove(host);}
+                message(parent,connect(host,port,sm));
+            }
+            else if(x==3)reviewPending(parent);
+            else if(x==4)showAllowlist(parent);
+            else if(x==5)showBlocklist(parent);
+            else if(x==6){disconnect();message(parent,"Peer disconnected.");}
+        }
+    }
+
+    private void showAllowlist(Component parent)
+    {
+        DefaultListModel<String> model=new DefaultListModel<>();
+        Runnable refresh=()->{
+            model.clear();
+            for(Map.Entry<String,PeerStats>e:allowlist.entrySet())
+                model.addElement(e.getKey()+" | attempted "+e.getValue().attempts
+                    +" | successful "+e.getValue().successes);
+        };
+        refresh.run();
+        JList<String> list=new JList<>(model);
+        list.addMouseListener(new MouseAdapter(){
+            @Override public void mousePressed(MouseEvent e){if(SwingUtilities.isRightMouseButton(e))popup(e);}
+            @Override public void mouseReleased(MouseEvent e){if(SwingUtilities.isRightMouseButton(e))popup(e);}
+            private void popup(MouseEvent e){
+                int idx=list.locationToIndex(e.getPoint());if(idx<0)return;
+                list.setSelectedIndex(idx);
+                String raw=model.get(idx);
+                String ip=raw.split("\\s+\\|",2)[0].trim();
+                JPopupMenu pm=new JPopupMenu();
+                JMenuItem ra=new JMenuItem("Reset attempted connects");
+                JMenuItem rs=new JMenuItem("Reset successful connects");
+                JMenuItem rb=new JMenuItem("Reset both counters");
+                JMenuItem rm=new JMenuItem("Remove from Allowlist");
+                ra.addActionListener(a->{stats(ip).attempts=0;refresh.run();});
+                rs.addActionListener(a->{stats(ip).successes=0;refresh.run();});
+                rb.addActionListener(a->{stats(ip).attempts=0;stats(ip).successes=0;refresh.run();});
+                rm.addActionListener(a->{allowlist.remove(ip);refresh.run();});
+                pm.add(ra);pm.add(rs);pm.add(rb);pm.addSeparator();pm.add(rm);pm.show(list,e.getX(),e.getY());
+            }
+        });
+        JTextField add=new JTextField(16);
+        JButton addBtn=new JButton("Add IP");
+        addBtn.addActionListener(e->{String ip=add.getText().trim();if(!ip.isEmpty()){allowlist.computeIfAbsent(ip,k->new PeerStats());refresh.run();}});
+        JPanel bottom=new JPanel();bottom.add(add);bottom.add(addBtn);
+        JPanel p=new JPanel(new BorderLayout());p.add(new JScrollPane(list),BorderLayout.CENTER);p.add(bottom,BorderLayout.SOUTH);
+        p.setPreferredSize(new Dimension(430,230));
+        JOptionPane.showMessageDialog(parent,p,"Allowlist — right-click a row to Reset #",JOptionPane.PLAIN_MESSAGE);
+    }
+
+    private void showBlocklist(Component parent)
+    {
+        DefaultListModel<String> model=new DefaultListModel<>();
+        for(String ip:blocklist)model.addElement(ip);
+        JList<String> list=new JList<>(model);
+        JButton unblock=new JButton("Unblock");
+        unblock.addActionListener(e->{String ip=list.getSelectedValue();if(ip!=null){blocklist.remove(ip);model.removeElement(ip);denyCounts.remove(ip);}});
+        JPanel p=new JPanel(new BorderLayout());p.add(new JScrollPane(list),BorderLayout.CENTER);p.add(unblock,BorderLayout.SOUTH);
+        p.setPreferredSize(new Dimension(360,220));
+        JOptionPane.showMessageDialog(parent,p,"Session Blocklist",JOptionPane.PLAIN_MESSAGE);
+    }
+
+    private PeerStats stats(String ip)
+    {
+        return allowlist.computeIfAbsent(ip,k->new PeerStats());
+    }
+
+    private void addOrUpdateRemoteEntity(String id,float a,float lat)
+    {
+        String label="Peer-"+id;
+        for(WorldState.GameEntity e:world.entities)if(label.equals(e.label)){e.angleDeg=a;e.latitude=lat;return;}
+        world.entities.add(new WorldState.GameEntity("peer",a,lat,label));
+    }
+
+    private static float parseFloat(String s,float def)
+    {
+        try{return Float.parseFloat(s);}catch(Exception e){return def;}
+    }
+    private static int parseInt(String s,int def)
+    {
+        try{return Integer.parseInt(s.trim());}catch(Exception e){return def;}
+    }
+    private static void message(Component p,String s)
+    {
+        JOptionPane.showMessageDialog(p,s,"Multiplayer",JOptionPane.INFORMATION_MESSAGE);
+    }
+    private static void sleepQuietly(long ms){try{Thread.sleep(ms);}catch(InterruptedException ignored){Thread.currentThread().interrupt();}}
+    private static void closeQuietly(Closeable c){try{if(c!=null)c.close();}catch(Exception ignored){}}
+    private static void closeQuietly(ServerSocket s){try{if(s!=null)s.close();}catch(Exception ignored){}}
+    private static void closeQuietly(Socket s){try{if(s!=null)s.close();}catch(Exception ignored){}}
+
+    @Override public void close()
+    {
+        stopListening();
+        disconnectInternal(false);
+        IncomingRequest r=pending;
+        if(r!=null){r.response="DENY";r.decision.countDown();}
+        pending=null;
+    }
+}
+AK40_JAVA_13B_EOF
+                ak40_seed_file 'debug/FeedbackApp.java' <<'AK40_JAVA_13C_EOF'
+package debug;
+
+/*
+ * FeedbackApp.java
+ *
+ * Standalone, local-only GoddessMatrix debug/feedback utility.
+ *
+ * It reads debug/recent-scenes.tsv, lets the user choose a recent scene, mark
+ * it as a bug or feature idea, review/edit notes and optional attachment paths,
+ * and writes a report under debug/reports/.  It does not transmit anything.
+ */
+
+import javax.swing.*;
+import java.awt.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.List;
+
+public class FeedbackApp
+{
+    private static final DateTimeFormatter STAMP =
+        DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC);
+
+    public static void main(String[] args)
+    {
+        File root = args.length > 0 ? new File(args[0]) : new File(System.getProperty("user.dir"));
+        launch(root);
+    }
+
+    public static void launch(File goddessRoot)
+    {
+        SwingUtilities.invokeLater(() -> new FeedbackApp().show(goddessRoot));
+    }
+
+    private void show(File root)
+    {
+        File debugDir = new File(root, "debug");
+        debugDir.mkdirs();
+        File ring = new File(debugDir, "recent-scenes.tsv");
+        File reports = new File(debugDir, "reports");
+        reports.mkdirs();
+
+        JFrame frame = new JFrame("GoddessMatrix Debug / Feedback");
+        frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        frame.setSize(760, 520);
+        frame.setLocationRelativeTo(null);
+
+        DefaultListModel<String> model = new DefaultListModel<>();
+        List<String> raw = readLines(ring);
+        for (int i = raw.size() - 1; i >= 0; i--)
+            model.addElement(describe(raw.get(i)));
+
+        JList<String> scenes = new JList<>(model);
+        scenes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        if (!model.isEmpty()) scenes.setSelectedIndex(0);
+
+        JComboBox<String> kind = new JComboBox<>(new String[]{"bug", "feature idea"});
+        JTextArea notes = new JTextArea(10, 50);
+        notes.setLineWrap(true);
+        notes.setWrapStyleWord(true);
+        JTextArea attachments = new JTextArea(4, 50);
+        attachments.setLineWrap(true);
+        attachments.setWrapStyleWord(true);
+
+        JButton addAttachment = new JButton("Add attachment path");
+        addAttachment.addActionListener(e -> {
+            JFileChooser fc = new JFileChooser(root);
+            fc.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
+            if (fc.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
+                if (!attachments.getText().isBlank()) attachments.append("\n");
+                attachments.append(fc.getSelectedFile().getAbsolutePath());
+            }
+        });
+
+        JButton save = new JButton("Save Local Report");
+        JLabel status = new JLabel("No network submission is performed.");
+        save.addActionListener(e -> {
+            int shown = scenes.getSelectedIndex();
+            int rawIndex = shown < 0 ? -1 : raw.size() - 1 - shown;
+            String scene = rawIndex >= 0 && rawIndex < raw.size() ? raw.get(rawIndex) : "(no scene selected)";
+            File out = new File(reports,
+                    STAMP.format(Instant.now()) + "-" + kind.getSelectedItem().toString().replace(' ','-') + ".txt");
+            String body =
+                "Type=" + kind.getSelectedItem() + "\n"
+              + "Created=" + Instant.now() + "\n"
+              + "Scene=" + scene + "\n\n"
+              + "Notes:\n" + notes.getText() + "\n\n"
+              + "AttachmentPaths:\n" + attachments.getText() + "\n";
+            try {
+                Files.writeString(out.toPath(), body, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE_NEW);
+                status.setText("Saved: " + out.getAbsolutePath());
+            } catch (IOException ex) {
+                status.setText("Save failed: " + ex.getMessage());
+            }
+        });
+
+        JPanel right = new JPanel();
+        right.setLayout(new BoxLayout(right, BoxLayout.Y_AXIS));
+        right.add(new JLabel("Report type"));
+        right.add(kind);
+        right.add(Box.createVerticalStrut(8));
+        right.add(new JLabel("Review / edit notes"));
+        right.add(new JScrollPane(notes));
+        right.add(Box.createVerticalStrut(8));
+        right.add(new JLabel("Attachments (local paths; review before sharing)"));
+        right.add(new JScrollPane(attachments));
+        right.add(addAttachment);
+        right.add(Box.createVerticalStrut(8));
+        right.add(save);
+        right.add(status);
+
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,
+                new JScrollPane(scenes), right);
+        split.setDividerLocation(290);
+        frame.setContentPane(split);
+        frame.setVisible(true);
+    }
+
+    private static List<String> readLines(File f)
+    {
+        try {
+            if (f.isFile()) return Files.readAllLines(f.toPath(), StandardCharsets.UTF_8);
+        } catch (IOException ignored) {}
+        return new ArrayList<>();
+    }
+
+    private static String describe(String raw)
+    {
+        String[] p = raw.split("\\t", -1);
+        if (p.length < 6) return raw;
+        String when;
+        try { when = Instant.ofEpochMilli(Long.parseLong(p[0])).toString(); }
+        catch (Exception e) { when = p[0]; }
+        return when + " | " + p[1] + " | A " + p[2] + " L " + p[3]
+             + " | entities " + p[5];
+    }
+}
+AK40_JAVA_13C_EOF
                 ak40_seed_file 'modular/game/KeyState.java' <<'AK40_JAVA_14_EOF'
 package modular.game;
 
@@ -48408,208 +50702,193 @@ package modular.game;
 /*
  * RefreshOverlay.java
  *
- * ESC mode overlay rendered at top center of the game panel.
+ * ESC overlay for the active GoddessMatrix game.
  *
- * Shows:
- *   - Current timing mode and rate
- *   - Planet diameter (from PlanetScaler)
- *   - ASM timing status
- *   - Clickable rate display
+ * AutoKernel(31) additions:
+ *   - Settings and Multiplayer Connect buttons appear in active-game ESC mode.
+ *   - Buttons use a bowed-side square geometry: each side curves outward.
+ *   - Hover/click fill changes are visible but the buttons do not perform
+ *     background work until the user explicitly clicks them.
  *
- * STANDALONE EXIT:
- *   When running without GoddessMatrix, clicking the refresh rate
- *   display acts as the exit button. This is the only exit path in
- *   standalone mode — no dedicated exit button exists in the panel UI.
- *   In Matrix context: [Game] button handles exit. This click does nothing.
- *
- * RATE CYCLING:
- *   Right-click (or repeated ESC tap) cycles through available rates.
- *   Available rates shown as a brief cycle: 60 → 75 → 81ms → back
- *   Actual timing governed by TimingBridge; overlay just reports it.
- *
- * Contributors:
- *   Derek Jason Gilhousen — three-mode timing design, ESC concept
- *   Claude (Anthropic)    — RefreshOverlay rendering, click detection,
- *                           standalone exit logic
+ * Historical timing-governor behavior remains available through the rate
+ * control at the top of the overlay.
  */
 
 import java.awt.*;
+import java.awt.geom.GeneralPath;
 import java.awt.geom.RoundRectangle2D;
 
-public class RefreshOverlay 
+public class RefreshOverlay
 {
-    // ── LAYOUT ────────────────────────────────────────────────────────────────
-    private static final int OVERLAY_W      = 280;
-    private static final int OVERLAY_H      = 72;
-    private static final int OVERLAY_PAD    = 12;
-    private static final int CORNER_R       = 10;
+    private static final int OVERLAY_W = 300;
+    private static final int OVERLAY_H = 184;
+    private static final int OVERLAY_PAD = 12;
+    private static final int CORNER_R = 12;
 
-    // Rate display clickable region (relative to overlay top-left)
-    private static final int RATE_BTN_X     = 10;
-    private static final int RATE_BTN_Y     = 30;
-    private static final int RATE_BTN_W     = 260;
-    private static final int RATE_BTN_H     = 28;
+    private static final int RATE_BTN_X = 10;
+    private static final int RATE_BTN_Y = 30;
+    private static final int RATE_BTN_W = 280;
+    private static final int RATE_BTN_H = 28;
 
-    // Colors
-    private static final Color BG_COLOR     = new Color(8,   10,  18,  210);
-    private static final Color BORDER_COLOR = new Color(157, 80,  187, 140);
-    private static final Color TEXT_PRIMARY = new Color(250, 205, 104);
-    private static final Color TEXT_DIM     = new Color(148, 163, 184);
-    private static final Color RATE_HOVER   = new Color(157, 80,  187, 60);
-    private static final Color RATE_NORMAL  = new Color(30,  20,  50,  120);
+    private static final int ACTION_SIZE = 46;
+    private static final int SETTINGS_Y = 70;
+    private static final int MULTI_Y = 126;
 
-    // ── STATE ─────────────────────────────────────────────────────────────────
-    private boolean rateHovered = false;
+    private static final Color BG_COLOR = new Color(8,10,18,220);
+    private static final Color BORDER_COLOR = new Color(157,80,187,150);
+    private static final Color TEXT_PRIMARY = new Color(250,205,104);
+    private static final Color TEXT_DIM = new Color(148,163,184);
+    private static final Color RATE_HOVER = new Color(157,80,187,75);
+    private static final Color RATE_NORMAL = new Color(30,20,50,135);
+    private static final Color ACTION_NORMAL = new Color(30,32,48,190);
+    private static final Color ACTION_HOVER = new Color(108,66,145,220);
+    private static final Color ACTION_CLICK = new Color(149,94,185,235);
 
-    // Callback fired when the rate button is clicked.
-    // Standalone context:  set to exit the game entirely.
-    // Matrix context:      set to restoreManifest() (exit fullscreen).
-    // Not set:             click does nothing.
-    private Runnable rateClickCallback = null;
+    private boolean rateHovered=false;
+    private boolean settingsHovered=false;
+    private boolean multiplayerHovered=false;
+    private boolean settingsPressed=false;
+    private boolean multiplayerPressed=false;
+    private boolean multiplayerPending=false;
 
-    // ─────────────────────────────────────────────────────────────────────────
+    private Runnable rateClickCallback=null;
+    private Runnable settingsCallback=null;
+    private Runnable multiplayerCallback=null;
 
-    public void setStandaloneExitCallback(Runnable cb) 
+    public void setStandaloneExitCallback(Runnable cb){rateClickCallback=cb;}
+    public void setRateClickCallback(Runnable cb){rateClickCallback=cb;}
+    public void setSettingsCallback(Runnable cb){settingsCallback=cb;}
+    public void setMultiplayerCallback(Runnable cb){multiplayerCallback=cb;}
+    public void setMultiplayerPending(boolean pending){multiplayerPending=pending;}
+
+    public void render(Graphics2D g,int panelWidth,int panelHeight,
+                       TimingBridge timing,PlanetScaler planet,boolean isStandalone)
     {
-        this.rateClickCallback = cb;
-    }
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-    /** Set the callback fired when the rate display is clicked. */
-    public void setRateClickCallback(Runnable cb)
-    {
-        this.rateClickCallback = cb;
-    }
+        int ox=(panelWidth-OVERLAY_W)/2;
+        int oy=OVERLAY_PAD;
 
-    // ── RENDER ────────────────────────────────────────────────────────────────
+        RoundRectangle2D bg=new RoundRectangle2D.Float(ox,oy,OVERLAY_W,OVERLAY_H,CORNER_R,CORNER_R);
+        g.setColor(BG_COLOR);g.fill(bg);
+        g.setColor(BORDER_COLOR);g.setStroke(new BasicStroke(1.2f));g.draw(bg);
 
-    public void render(Graphics2D g, int panelWidth, int panelHeight,
-                       TimingBridge timing, PlanetScaler planet,
-                       boolean isStandalone) 
-    {
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-
-        // Position: top center
-        int ox = (panelWidth  - OVERLAY_W) / 2;
-        int oy = OVERLAY_PAD;
-
-        // ── BACKGROUND ────────────────────────────────────────────────────────
-        RoundRectangle2D bg = new RoundRectangle2D.Float(
-            ox, oy, OVERLAY_W, OVERLAY_H, CORNER_R, CORNER_R);
-        g.setColor(BG_COLOR);
-        g.fill(bg);
-        g.setColor(BORDER_COLOR);
-        g.setStroke(new BasicStroke(1.2f));
-        g.draw(bg);
-
-        // ── TITLE BAR ─────────────────────────────────────────────────────────
-        g.setFont(new Font("Monospaced", Font.BOLD, 9));
+        g.setFont(new Font("Monospaced",Font.BOLD,9));
         g.setColor(TEXT_DIM);
-        String asmLabel = timing.isASMPresent() ? "ASM" : "JAVA";
-        drawCenter(g, "TIMING GOVERNOR: " + asmLabel,
-                   ox + OVERLAY_W / 2, oy + 14);
+        String asmLabel=timing.isASMPresent()?"ASM":"JAVA";
+        drawCenter(g,"TIMING GOVERNOR: "+asmLabel,ox+OVERLAY_W/2,oy+14);
 
-        // ── RATE DISPLAY (clickable) ───────────────────────────────────────────
-        int rx = ox + RATE_BTN_X;
-        int ry = oy + RATE_BTN_Y;
-
-        // Button background — brighter on hover
-        RoundRectangle2D rateBg = new RoundRectangle2D.Float(
-            rx, ry, RATE_BTN_W, RATE_BTN_H, 6, 6);
-        g.setColor(rateHovered ? RATE_HOVER : RATE_NORMAL);
-        g.fill(rateBg);
-        g.setColor(rateHovered ? BORDER_COLOR : new Color(80, 60, 100, 100));
-        g.setStroke(new BasicStroke(0.8f));
+        int rx=ox+RATE_BTN_X,ry=oy+RATE_BTN_Y;
+        RoundRectangle2D rateBg=new RoundRectangle2D.Float(rx,ry,RATE_BTN_W,RATE_BTN_H,6,6);
+        g.setColor(rateHovered?RATE_HOVER:RATE_NORMAL);g.fill(rateBg);
+        g.setColor(rateHovered?BORDER_COLOR:new Color(80,60,100,100));
         g.draw(rateBg);
 
-        // Rate text
         String modeLabel;
-        switch (timing.getCurrentMode()) 
-        {
-            case TimingBridge.MODE_OVERLAY:  modeLabel = "ESC MODE"; break;
-            case TimingBridge.MODE_PANELS:   modeLabel = "PANEL MODE"; break;
-            default:                         modeLabel = "GAMEPLAY"; break;
+        switch(timing.getCurrentMode()){
+            case TimingBridge.MODE_OVERLAY:modeLabel="ESC MODE";break;
+            case TimingBridge.MODE_PANELS:modeLabel="PANEL MODE";break;
+            default:modeLabel="GAMEPLAY";break;
         }
-
-        g.setFont(new Font("Monospaced", Font.BOLD, 13));
+        g.setFont(new Font("Monospaced",Font.BOLD,13));
         g.setColor(TEXT_PRIMARY);
-        String rateStr = timing.getDisplayRate() + "  [" + modeLabel + "]";
-        drawCenter(g, rateStr, rx + RATE_BTN_W / 2, ry + 18);
+        drawCenter(g,timing.getDisplayRate()+"  ["+modeLabel+"]",rx+RATE_BTN_W/2,ry+18);
 
-        // Standalone exit hint — or Matrix fullscreen exit hint
-        if (rateClickCallback != null) 
-        {
-            g.setFont(new Font("Monospaced", Font.PLAIN, 7));
-            String hint = isStandalone ? "CLICK TO EXIT" : "CLICK TO RESTORE";
-            g.setColor(rateHovered
-                ? new Color(239, 68, 68, 200)
-                : new Color(148, 163, 184, 100));
-            drawCenter(g, hint,
-                       rx + RATE_BTN_W / 2, ry + RATE_BTN_H + 10);
+        int sx=ox+(OVERLAY_W-ACTION_SIZE)/2;
+        drawBowedButton(g,sx,oy+SETTINGS_Y,ACTION_SIZE,"⚙","Settings",
+                settingsHovered,settingsPressed);
+        drawBowedButton(g,sx,oy+MULTI_Y,ACTION_SIZE,"↔","Multiplayer",
+                multiplayerHovered,multiplayerPressed);
+        if(multiplayerPending){
+            g.setColor(new Color(239,68,68,235));
+            g.fillOval(sx+ACTION_SIZE-5,oy+MULTI_Y-5,11,11);
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("SansSerif",Font.BOLD,7));
+            g.drawString("!",sx+ACTION_SIZE-2,oy+MULTI_Y+4);
         }
 
-        // Planet diameter
-        g.setFont(new Font("Monospaced", Font.PLAIN, 8));
+        g.setFont(new Font("Monospaced",Font.PLAIN,7));
         g.setColor(TEXT_DIM);
-        drawCenter(g, planet.getDisplayString(),
-                   ox + OVERLAY_W / 2, oy + OVERLAY_H - 6);
+        String hint=isStandalone?"RATE: EXIT | BUTTONS: OPEN LOCAL PANELS"
+                                :"RATE: RESTORE | BUTTONS: OPEN LOCAL PANELS";
+        drawCenter(g,hint,ox+OVERLAY_W/2,oy+OVERLAY_H-9);
+
+        g.setFont(new Font("Monospaced",Font.PLAIN,7));
+        g.setColor(new Color(148,163,184,110));
+        drawCenter(g,planet.getDisplayString(),ox+OVERLAY_W/2,oy+OVERLAY_H-1);
     }
 
-    // ── HIT DETECTION ─────────────────────────────────────────────────────────
-
-    /**
-     * Call on mouse move. Updates hover state.
-     * @param mouseX mouse X relative to panel
-     * @param mouseY mouse Y relative to panel
-     * @param panelWidth panel width
-     */
-    public void onMouseMove(int mouseX, int mouseY, int panelWidth) 
+    private void drawBowedButton(Graphics2D g,int x,int y,int size,String icon,String label,
+                                 boolean hover,boolean pressed)
     {
-        int ox = (panelWidth - OVERLAY_W) / 2;
-        int oy = OVERLAY_PAD;
-        int rx = ox + RATE_BTN_X;
-        int ry = oy + RATE_BTN_Y;
+        Shape s=bowedSquare(x,y,size);
+        g.setColor(pressed?ACTION_CLICK:(hover?ACTION_HOVER:ACTION_NORMAL));g.fill(s);
+        g.setColor(hover?new Color(220,190,255,220):BORDER_COLOR);
+        g.setStroke(new BasicStroke(1.0f));g.draw(s);
 
-        rateHovered = mouseX >= rx && mouseX <= rx + RATE_BTN_W
-                   && mouseY >= ry && mouseY <= ry + RATE_BTN_H;
+        g.setFont(new Font("SansSerif",Font.BOLD,18));g.setColor(Color.WHITE);
+        FontMetrics fm=g.getFontMetrics();
+        g.drawString(icon,x+(size-fm.stringWidth(icon))/2,y+29);
+
+        g.setFont(new Font("Monospaced",Font.PLAIN,7));g.setColor(TEXT_DIM);
+        drawCenter(g,label,x+size/2,y+size+8);
     }
 
-    /**
-     * Call on mouse click. Returns true if click was consumed.
-     * In standalone mode: rate button click triggers exit callback.
-     * In Matrix mode: click does nothing (Matrix handles exit).
-     */
-    public boolean onMouseClick(int mouseX, int mouseY, int panelWidth,
-                                boolean isStandalone) 
+    private Shape bowedSquare(int x,int y,int s)
     {
-        int ox = (panelWidth - OVERLAY_W) / 2;
-        int oy = OVERLAY_PAD;
-        int rx = ox + RATE_BTN_X;
-        int ry = oy + RATE_BTN_Y;
+        float bow=Math.max(3f,s*0.10f);
+        GeneralPath p=new GeneralPath();
+        p.moveTo(x,y);
+        p.quadTo(x+s/2f,y-bow,x+s,y);
+        p.quadTo(x+s+bow,y+s/2f,x+s,y+s);
+        p.quadTo(x+s/2f,y+s+bow,x,y+s);
+        p.quadTo(x-bow,y+s/2f,x,y);
+        p.closePath();
+        return p;
+    }
 
-        boolean hit = mouseX >= rx && mouseX <= rx + RATE_BTN_W
-                   && mouseY >= ry && mouseY <= ry + RATE_BTN_H;
+    public void onMouseMove(int mx,int my,int panelWidth)
+    {
+        int ox=(panelWidth-OVERLAY_W)/2,oy=OVERLAY_PAD;
+        rateHovered=inside(mx,my,ox+RATE_BTN_X,oy+RATE_BTN_Y,RATE_BTN_W,RATE_BTN_H);
+        int sx=ox+(OVERLAY_W-ACTION_SIZE)/2;
+        settingsHovered=inside(mx,my,sx-6,oy+SETTINGS_Y-6,ACTION_SIZE+12,ACTION_SIZE+12);
+        multiplayerHovered=inside(mx,my,sx-6,oy+MULTI_Y-6,ACTION_SIZE+12,ACTION_SIZE+12);
+    }
 
-        if (hit) 
-        {
-            if (rateClickCallback != null) 
-            {
-                rateClickCallback.run();
-            }
+    public boolean onMouseClick(int mx,int my,int panelWidth,boolean isStandalone)
+    {
+        int ox=(panelWidth-OVERLAY_W)/2,oy=OVERLAY_PAD;
+        if(inside(mx,my,ox+RATE_BTN_X,oy+RATE_BTN_Y,RATE_BTN_W,RATE_BTN_H)){
+            if(rateClickCallback!=null)rateClickCallback.run();
+            return true;
+        }
+        int sx=ox+(OVERLAY_W-ACTION_SIZE)/2;
+        if(inside(mx,my,sx-6,oy+SETTINGS_Y-6,ACTION_SIZE+12,ACTION_SIZE+12)){
+            settingsPressed=true;
+            try{if(settingsCallback!=null)settingsCallback.run();}
+            finally{settingsPressed=false;}
+            return true;
+        }
+        if(inside(mx,my,sx-6,oy+MULTI_Y-6,ACTION_SIZE+12,ACTION_SIZE+12)){
+            multiplayerPressed=true;
+            try{if(multiplayerCallback!=null)multiplayerCallback.run();}
+            finally{multiplayerPressed=false;}
             return true;
         }
         return false;
     }
 
-    public boolean isRateHovered() { return rateHovered; }
+    private boolean inside(int mx,int my,int x,int y,int w,int h)
+    {return mx>=x&&mx<=x+w&&my>=y&&my<=y+h;}
 
-    // ── TEXT HELPERS ──────────────────────────────────────────────────────────
+    public boolean isRateHovered(){return rateHovered;}
 
-    private void drawCenter(Graphics2D g, String s, int cx, int y) 
+    private void drawCenter(Graphics2D g,String s,int cx,int y)
     {
-        if (s == null) return;
-        FontMetrics fm = g.getFontMetrics();
-        g.drawString(s, cx - fm.stringWidth(s) / 2, y);
+        if(s==null)return;FontMetrics fm=g.getFontMetrics();
+        g.drawString(s,cx-fm.stringWidth(s)/2,y);
     }
 }
 AK40_JAVA_19_EOF
@@ -51466,6 +53745,11 @@ public class WorldState
     public float  weatherIntensity = 0f;
     public String weatherType = "clear";
 
+    // Approximate current interaction/raycast target used as the peer arrival
+    // point when another same-version player is accepted.
+    public float peerSpawnAngleDeg = 0f;
+    public float peerSpawnLatitude = 0f;
+
     public File worldSeedFile = null;
     public boolean worldSeedDirty = false;
     public File sphereTextureFile = null;
@@ -51557,8 +53841,24 @@ public class WorldState
     {
         public String type, label;
         public float angleDeg, latitude;
+
+        // Optional filesystem-visible package. Older/spawn-only entities may
+        // leave these fields null/false; the four-argument constructor remains
+        // compatible with the pre-existing protocol.
+        public File packageDir = null;
+        public String defaultName = "";
+        public boolean item = false;
+
         public GameEntity(String type, float angleDeg, float latitude, String label)
-        { this.type = type; this.angleDeg = angleDeg; this.latitude = latitude; this.label = label; }
+        { this(type, angleDeg, latitude, label, null, label, "item".equalsIgnoreCase(type)); }
+
+        public GameEntity(String type, float angleDeg, float latitude, String label,
+                          File packageDir, String defaultName, boolean item)
+        {
+            this.type = type; this.angleDeg = angleDeg; this.latitude = latitude; this.label = label;
+            this.packageDir = packageDir; this.defaultName = defaultName == null ? label : defaultName;
+            this.item = item;
+        }
     }
 
     public static class GameNode
@@ -58077,6 +60377,7 @@ AK40_JAVA_30_EOF
                 echo "6) Compile + build + launch"
                 echo "7) Show integration paths"
                 echo "8) Generate / update included .java source files"
+                echo "9) Build single-file Bash release bundle"
                 echo "0) Return"
                 read -r -p "Select: " opt
                 case "$opt" in
@@ -58103,7 +60404,7 @@ AK40_JAVA_30_EOF
                         src_list="$build_root/sources.list"
                         : > "$src_list"
                         [[ -f "$goddess_root/GoddessMatrix.java" ]] && printf '%s\n' "$goddess_root/GoddessMatrix.java" >> "$src_list"
-                        for d in system assets modular; do
+                        for d in system assets modular debug; do
                             [[ -d "$goddess_root/$d" ]] && find "$goddess_root/$d" \
                                 -type f -name '*.java' \
                                 ! -name '*-old.java' \
@@ -58176,10 +60477,19 @@ EOF_GM_MANIFEST
                         ak40_generate_included_sources
                         read -r -p "Press enter..." dummy
                         ;;
+                    9)
+                        if [[ ! -f "$jar_file" ]]; then
+                            echo "No JAR found at $jar_file"
+                            echo "Use Option 4 or 6 first."
+                        else
+                            ak40_build_release_bundle || true
+                        fi
+                        read -r -p "Press enter..." dummy
+                        ;;
                     0)
                         exec {ak40_input_fd}<&-
                         unset -f ak40_get_conf ak40_set_conf ak40_mtime ak40_same_text ak40_detect_root ak40_validate \
-                            ak40_publish_build ak40_seed_file ak40_generate_included_sources
+                            ak40_publish_build ak40_build_release_bundle ak40_seed_file ak40_generate_included_sources
                         return
                         ;;
                     *) echo "Invalid selection."; sleep 1 ;;
