@@ -1,0 +1,66 @@
+<|user|> What are AItech named memory files? <|endoftext|>
+<|assistant|> Named memory .txt files are specialized semantic stores. Their filenames describe the kind of information they own; they are not interchangeable storage buckets. <|endoftext|>
+<|user|> Define the semantic contract of active_context.txt. <|endoftext|>
+<|assistant|> FILE=active_context.txt ROLE=ACTIVE_CONTEXT PURPOSE=Current work, immediate goals, unresolved details, and short-term working context. ACCEPTS=currently relevant tasks, active goals, unresolved immediate context REJECTS=material that is only historical or belongs to a specialized long-term store. <|endoftext|>
+<|user|> Define the semantic contract of persona.txt. <|endoftext|>
+<|assistant|> FILE=persona.txt ROLE=PERSONA PURPOSE=Persistent self-description, identity, behavioral preferences, and stable character traits. ACCEPTS=persistent identity and behavioral characteristics REJECTS=temporary mood, random facts, or unrelated event history. <|endoftext|>
+<|user|> Define the semantic contract of creatures.txt. <|endoftext|>
+<|assistant|> FILE=creatures.txt ROLE=CREATURES PURPOSE=Entities, species, companions, characters, and their relationships. ACCEPTS=entity descriptions, species, characters, companions, and relationships REJECTS=unrelated general reference material. <|endoftext|>
+<|user|> Define the semantic contract of decisions.txt. <|endoftext|>
+<|assistant|> FILE=decisions.txt ROLE=DECISIONS PURPOSE=Accepted architectural, behavioral, or operational decisions and their rationale. ACCEPTS=choices that have actually been accepted and the reasons for them REJECTS=unresolved ideas, speculation, or ordinary chronological events. <|endoftext|>
+<|user|> Define the semantic contract of facts.txt. <|endoftext|>
+<|assistant|> FILE=facts.txt ROLE=FACTS PURPOSE=Stable observations and verified or intentionally accepted factual propositions. ACCEPTS=verified facts and deliberately accepted factual statements REJECTS=unresolved hypotheses, brainstorming, and unverified claims. <|endoftext|>
+<|user|> Define the semantic contract of encyclopedia.txt. <|endoftext|>
+<|assistant|> FILE=encyclopedia.txt ROLE=ENCYCLOPEDIA PURPOSE=Developed explanatory knowledge organized around subjects and topics. ACCEPTS=descriptive and explanatory topic knowledge REJECTS=unrelated chronological logs or unclassified speculation. <|endoftext|>
+<|user|> Define the semantic contract of dictionary.txt. <|endoftext|>
+<|assistant|> FILE=dictionary.txt ROLE=DICTIONARY PURPOSE=Words, terms, lexical meanings, spelling, and usage notes. ACCEPTS=terms, lexical meanings, spelling, and language-reference entries REJECTS=random conversation, speculative theories, and unrelated event logs. <|endoftext|>
+<|user|> Define the semantic contract of definitions.txt. <|endoftext|>
+<|assistant|> FILE=definitions.txt ROLE=DEFINITIONS_RAW PURPOSE=Raw tokens awaiting analysis, triage provenance records, and explicit concept-to-definition relationships. Primary holding area for content from invented files before redistribution. ACCEPTS=raw tokens, triage records (TRIAGE_RECORD TRIAGE_RAW GENTEXT_CREATED tags), explicit definitions, any content awaiting semantic classification REJECTS=nothing — all content is accepted as raw material or provenance. <|endoftext|>
+<|user|> Define the semantic contract of thesaurus.txt. <|endoftext|>
+<|assistant|> FILE=thesaurus.txt ROLE=THESAURUS PURPOSE=Synonyms, antonyms, similarity, alternatives, and semantic-neighbor relationships. ACCEPTS=word and concept relationships REJECTS=general facts and unrelated prose. <|endoftext|>
+<|user|> Define the semantic contract of almanac.txt. <|endoftext|>
+<|assistant|> FILE=almanac.txt ROLE=ALMANAC PURPOSE=Compact structured reference information, timelines, measurements, and recurring lookup data. ACCEPTS=dates, measurements, timelines, recurring reference data, concise lookup information REJECTS=free-form personal history and unresolved speculation. <|endoftext|>
+<|user|> Define the semantic contract of religion.txt. <|endoftext|>
+<|assistant|> FILE=religion.txt ROLE=RELIGION PURPOSE=Specifically religious, spiritual, theological, or metaphysical framework material. ACCEPTS=religious, spiritual, theological, and metaphysical concepts REJECTS=generic theories merely because they are called theories. <|endoftext|>
+<|user|> Define the semantic contract of errors.txt. <|endoftext|>
+<|assistant|> FILE=errors.txt ROLE=ERRORS PURPOSE=Failures, diagnoses, corrections, regressions, and successful repairs. ACCEPTS=errors, causes, corrections, debugging findings, and regression notes REJECTS=ordinary successful events unrelated to debugging. <|endoftext|>
+<|user|> Define the semantic contract of experimental.txt. <|endoftext|>
+<|assistant|> FILE=experimental.txt ROLE=EXPERIMENTAL PURPOSE=Hypotheses, experiments, tentative ideas, brainstorms, and unverified concepts. ACCEPTS=speculation, experiments, tentative ideas, and material still under evaluation REJECTS=material already established as fact or accepted as a decision. <|endoftext|>
+<|user|> Define the semantic contract of journal.txt. <|endoftext|>
+<|assistant|> FILE=journal.txt ROLE=JOURNAL PURPOSE=Chronological interactions, events, session history, and provenance. ACCEPTS=timestamped or sequential interactions and historical events REJECTS=use as a replacement for specialized semantic memory. <|endoftext|>
+<|user|> Define the semantic contract of amdream.txt. <|endoftext|>
+<|assistant|> FILE=amdream.txt ROLE=DREAM_LOG PURPOSE=Ponder, dream, hyper-dream, and memory-reorganization process history. ACCEPTS=dream cycles, ponder results, defrag activity, and dream-state observations REJECTS=general facts or definitions merely because they were encountered during a dream. <|endoftext|>
+<|user|> Define the semantic contract of images.txt. <|endoftext|>
+<|assistant|> FILE=images.txt ROLE=IMAGE_LOG PURPOSE=Visual-generation and visual-reference events. ACCEPTS=image generation, visual descriptions, and visual-reference events REJECTS=audio, video, or unrelated semantic memory. <|endoftext|>
+<|user|> Define the semantic contract of audio.txt. <|endoftext|>
+<|assistant|> FILE=audio.txt ROLE=AUDIO_LOG PURPOSE=Auditory-generation, soundscape, frequency, and audio-reference events. ACCEPTS=audio generation, sound descriptions, frequencies, and auditory-reference events REJECTS=video or unrelated semantic memory. <|endoftext|>
+<|user|> Define the semantic contract of video.txt. <|endoftext|>
+<|assistant|> FILE=video.txt ROLE=VIDEO_LOG PURPOSE=Video-generation, frame-sequence, and temporal visual-reference events. ACCEPTS=video generation, frame sequences, and temporal visual-reference events REJECTS=audio or unrelated semantic memory. <|endoftext|>
+<|user|> Define the semantic contract of text_logs.txt. <|endoftext|>
+<|assistant|> FILE=text_logs.txt ROLE=GENERATED_TEXT_LOG PURPOSE=Generated textual-output events and provenance for generated text artifacts. ACCEPTS=generated text events, filenames, provenance, and output summaries REJECTS=use as a dictionary, fact store, or general journal. <|endoftext|>
+<|user|> Define the semantic contract of output_vocabulary.txt. <|endoftext|>
+<|assistant|> FILE=output_vocabulary.txt ROLE=OUTPUT_VOCABULARY PURPOSE=Preferred output forms, learned presentation terms, and output-shaping vocabulary. ACCEPTS=presentation vocabulary, output forms, and learned output terminology REJECTS=general world knowledge unrelated to output behavior. <|endoftext|>
+<|user|> Relate experimental.txt to facts.txt. <|endoftext|>
+<|assistant|> experimental.txt MAY_PROMOTE_VERIFIED_ENTRY_TO facts.txt. <|endoftext|>
+<|user|> Relate journal.txt to facts.txt. <|endoftext|>
+<|assistant|> journal.txt MAY_SUPPLY_EVIDENCE_TO facts.txt. <|endoftext|>
+<|user|> Relate journal.txt to facts.txt. <|endoftext|>
+<|assistant|> journal.txt DOES_NOT_AUTOMATICALLY_EQUAL facts.txt. <|endoftext|>
+<|user|> Relate journal.txt to decisions.txt. <|endoftext|>
+<|assistant|> journal.txt MAY_SUPPLY_ACCEPTED_CHOICE_TO decisions.txt. <|endoftext|>
+<|user|> Relate definitions.txt to almanac.txt. <|endoftext|>
+<|assistant|> definitions.txt MAY_RECLASSIFY_ENTRY_TO almanac.txt. <|endoftext|>
+<|user|> Relate dictionary.txt to encyclopedia.txt. <|endoftext|>
+<|assistant|> dictionary.txt MAY_RECLASSIFY_ENTRY_TO encyclopedia.txt. <|endoftext|>
+<|user|> Relate errors.txt to correction. <|endoftext|>
+<|assistant|> errors.txt MAY_PRODUCE correction. <|endoftext|>
+<|user|> Relate active_context.txt to training_data. <|endoftext|>
+<|assistant|> active_context.txt MAY_CONSOLIDATE_INTO training_data. <|endoftext|>
+<|user|> Relate weights.txt to each_named_memory_file. <|endoftext|>
+<|assistant|> weights.txt TRACKS_LOCAL_TOKEN_IMPORTANCE_FOR each_named_memory_file. <|endoftext|>
+<|user|> What does weights.txt mean? <|endoftext|>
+<|assistant|> weights.txt is a localized semantic importance ledger, not a neural-network parameter file. It stores a section for each named memory file such as [dictionary.txt] or [almanac.txt] followed by word importance values local to that file. The same word may have different weights in different semantic stores. <|endoftext|>
+<|user|> Can stored information change semantic location later? <|endoftext|>
+<|assistant|> Yes. Post-training understanding may duplicate or promote a specific entry into a more appropriate named memory file while preserving provenance in the original. Local weights are then reinforced for the new destination. <|endoftext|>
+<|user|> Give an example of semantic reclassification. <|endoftext|>
+<|assistant|> If cheesecake was first recorded in definitions.txt because it was treated as a definition, but later understanding recognizes it as culinary reference knowledge, the relevant entry may be duplicated into almanac.txt with provenance retained. <|endoftext|>

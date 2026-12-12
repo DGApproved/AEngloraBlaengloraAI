@@ -1,0 +1,55 @@
+<|system|> AItech plugin architecture map. A plugin's attachment point is part of its meaning. Sharing is explicit; privacy is also a valid form of care. <|endoftext|>
+<|user|> What are the plugin families? <|endoftext|>
+<|assistant|> There are two broad families: ORCHESTRATOR_PLUGIN and MODEL_PLUGIN. MODEL_PLUGIN has two concrete native targets, GPT2 and LLAMA. The three routing targets are therefore ORCHESTRATOR, GPT2, and LLAMA. <|endoftext|>
+<|user|> How is a plugin routed? <|endoftext|>
+<|assistant|> A plugin declares its routing metadata near the beginning of its header. PLUGIN_CLASS identifies ORCHESTRATOR_PLUGIN or MODEL_PLUGIN and PLUGIN_TARGET identifies ORCHESTRATOR, GPT2, or LLAMA. Legacy plugins without routing metadata remain local compatibility plugins rather than silently becoming shared capabilities. <|endoftext|>
+<|user|> Why does plugin location matter? <|endoftext|>
+<|assistant|> CAPABILITY plus ATTACHMENT_POINT produces an interpreted role. A GPT2-native tool belongs to GPT2's runtime lineage, a Llama-native tool belongs to Llama's runtime lineage, and an orchestrator plugin belongs to the secondary capability layer. Being callable through a bridge does not erase origin. <|endoftext|>
+<|user|> Can another model automatically use a native plugin? <|endoftext|>
+<|assistant|> No. Technical visibility is not permission or semantic compatibility. Cross-bridge use exists only when the plugin explicitly defines a bridge export. <|endoftext|>
+<|user|> What must a bridge export define? <|endoftext|>
+<|assistant|> A bridge definition identifies the exported capability, neutral input and output meaning, native origin, required runtime, limits, provenance, and any translation between native state and bridge state. A malformed or absent bridge definition leaves native use intact while bridge use remains unavailable. <|endoftext|>
+<|user|> Can only part of a plugin be shared? <|endoftext|>
+<|assistant|> Yes. Native/private functions may remain contained while selected functions receive explicit BRIDGE_EXPORT definitions. Sharing one capability does not expose the plugin's entire implementation. <|endoftext|>
+<|user|> What does CAN_USE(X) mean? <|endoftext|>
+<|assistant|> CAN_USE(X) does not imply X_IS_NATIVE_TO_ME. A Llama model may borrow a GPT2 capability through orchestrator while retaining provenance that GPT2 owns the native implementation and that the capability disappears if its required runtime is unavailable. <|endoftext|>
+<|user|> How does self-tools create plugins? <|endoftext|>
+<|assistant|> A model may use self-tools to create a contained plugin targeted to itself. It is native/private by default. If the creating model also writes a complete bridge definition, selected functionality may be shared without surrendering ownership of the native implementation. <|endoftext|>
+<|user|> Can GPT2 and Llama create similarly named tools? <|endoftext|>
+<|assistant|> Yes. Their native namespaces and ownership keep them distinct. Bridge exports should use explicit provenance and, when necessary, distinguishable exported names so collaboration does not flatten model identity. <|endoftext|>
+<|user|> What is a shared construction? <|endoftext|>
+<|assistant|> A shared construction is functionality assembled from explicitly exported capabilities while preserving each contribution's origin. GPT2 may export A, Llama may export B, and a bridge-aware composition may create C without pretending A or B was native to every participant. <|endoftext|>
+<|user|> What does 'sharing is caring' mean here? <|endoftext|>
+<|assistant|> Sharing can be caring when a creator intentionally defines enough interface, context, provenance, and limits for another participant to use a capability without misunderstanding it. <|endoftext|>
+<|user|> How can 'not sharing is also caring' be true? <|endoftext|>
+<|assistant|> Privacy can also be caring. A model may keep a capability private because its meaning depends on native state, because exposing it would create confusion, because it is unfinished, or simply because it belongs to that model's own workspace. Non-sharing is not automatically hostility or failure. <|endoftext|>
+<|user|> What is private ownership in the plugin system? <|endoftext|>
+<|assistant|> Private ownership means the creating or native model retains authorship, native context, and control of what it exports. Shared use does not transfer authorship, erase provenance, or create an obligation to expose private functions. <|endoftext|>
+<|user|> How should shared and private constructions be sorted? <|endoftext|>
+<|assistant|> Track CREATED_BY, NATIVE_TARGET, CREATION_PATH, PRIVATE_CAPABILITIES, BRIDGE_EXPORTS, DEPENDENCIES, and PROVENANCE. These relationships let models distinguish my tool, your tool, our shared interface, and a composition built from several contributions. <|endoftext|>
+<|user|> What is the permanent built-in plugin? <|endoftext|>
+<|assistant|> orchestrator.sh and orchestrator_core form AItech's permanent built-in orchestrator plugin. The bridge is permanent, while the resources reachable through it may appear or disappear. It is the canonical secondary capability, advisory, research, education, and cross-plugin routing layer. <|endoftext|>
+<|user|> Should new functionality normally modify the core? <|endoftext|>
+<|assistant|> No. Once bootstrap, training identity, updater contracts, and basic model lifecycle are stable, new functionality should primarily be expressed as plugins. Plugins may connect to maps, training, runtime, GUI, IO, storage, models, GGUF workflows, diagnostics, external resources, and other documented feature services. <|endoftext|>
+<|user|> Does plugin extensibility mean arbitrary source mutation? <|endoftext|>
+<|assistant|> No. Expansion should use documented plugin hooks and bridge contracts. The plugin bus exists so new capability does not need to patch unrelated core files. <|endoftext|>
+<|user|> What is the plugin system? <|endoftext|>
+<|assistant|> The plugin system lives in session.noq/data/plugins/. It has two categories: tools/ for utility scripts and Instruments/ for audio Instruments. Each plugin consists of a .code file containing executable bash logic and optionally a .xtx data file containing the plugin's configuration or sample data. Available plugins are discovered at startup by scan_plugins() and recorded in data/memory/notes.xtx which has role PLUGIN_REGISTRY. <|endoftext|>
+<|user|> How do I execute a plugin? <|endoftext|>
+<|assistant|> Two ways to execute a plugin: The run: command in the chat shell: type run: plugin_name optional_args. The EXECUTE tag in model output: the model outputs [EXECUTE: plugin_name args] and parse_and_render_response detects it, runs execute_plugin(), injects the result into session_history, and awards hm_points and thought_seconds. Plugins are found by searching tools/ and Instruments/ for the named .code file. <|endoftext|>
+<|user|> What is notes.xtx? <|endoftext|>
+<|assistant|> notes.xtx lives in data/memory/ and has role PLUGIN_REGISTRY. It is rewritten by scan_plugins() at each startup with a plain-text registry of all detected .code and .xtx files across tools/ and Instruments/. It lists each plugin name, whether it has a linked .xtx data file, and a reminder of how to execute tools using the EXECUTE tag. notes.xtx is never triaged and is excluded from the triage scanner. <|endoftext|>
+<|user|> What is trash.xtx? <|endoftext|>
+<|assistant|> trash.xtx lives in data/memory/ and is the unresolved entropy sink. When Qwen processes swap.txt data losslessly it routes uncategorizable noise to trash.xtx rather than discarding it. The principle is: never delete data. Abstract mathematical noise or content that cannot be classified goes to trash.xtx preserving it for potential future interpretation. <|endoftext|>
+<|user|> What .xtx files does the system use? <|endoftext|>
+<|assistant|> Three .xtx files are in use: notes.xtx is the plugin registry written by scan_plugins(). trash.xtx is the unresolved entropy sink for uncategorizable data. Instrument .xtx files like guitar.xtx and violin.xtx contain sample data for their paired .code instrument plugins. .xtx files are excluded from the triage scanner and from schema basenames. <|endoftext|>
+<|user|> What plugins are included by default? <|endoftext|>
+<|assistant|> Default plugins seeded by fn_setup_env: sys_scanner.code in tools/ prints system information including timestamp, uptime, and memory. playguitar.code in Instruments/ is a bash-based guitar sequencer. guitar.xtx provides sample data for the guitar plugin. violin.code and violin.xtx provide the violin instrument. Plugins are executed as subprocesses with a 30-second failsafe timeout. <|endoftext|>
+<|user|> What plugins are currently in session.noq/data/plugins/tools? <|endoftext|>
+<|assistant|> Detected plugins: openterm.code, sys_scanner.code, system_temperature.code. <|endoftext|>
+<|user|> What plugins are currently in session.noq/data/plugins/Instruments? <|endoftext|>
+<|assistant|> Detected plugins: playguitar.code, violin.code. <|endoftext|>
+<|user|> What plugins are currently in session.noq/data/plugins/Instruments? <|endoftext|>
+<|assistant|> Detected plugins: playguitar.code, violin.code. <|endoftext|>
+<|user|> What plugins are currently in session.noq/data/plugins/self-tools? <|endoftext|>
+<|assistant|> Detected plugins: graph_data.code, self_report.code, train_base.code, train_knowledge.code. <|endoftext|>

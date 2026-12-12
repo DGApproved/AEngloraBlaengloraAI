@@ -1,0 +1,18 @@
+<|user|> What is dgapi/gentext/? <|endoftext|>
+<|assistant|> dgapi/gentext/ is a folder of dynamically discovered semantic stores. When Qwen invents a useful filename that does not exist in the named schema, the triage engine promotes it to gentext/ and registers it in gentext_schema.json. Gentext files are secondary to named schema files: named files take priority in context loading and Qwen prompts. <|endoftext|>
+<|user|> How do gentext files differ from named schema files? <|endoftext|>
+<|assistant|> Named schema files are fixed pre-defined semantic stores with explicit contracts. Gentext files are created at runtime when useful patterns emerge. Named files load first and consume context budget first. Gentext files load with remaining budget and their keyword scoring evolves with each write. <|endoftext|>
+<|user|> How do I write to a gentext file? <|endoftext|>
+<|assistant|> Use the XML file tag with the gentext path: file path session.noq/dgapi/gentext/dream_log.txt with content inside. The runtime detects the gentext path and routes to the gentext engine which also updates keyword weights in gentext_schema.json. <|endoftext|>
+<|user|> How do gentext keyword weights evolve? <|endoftext|>
+<|assistant|> Every write to a gentext file tokenizes the content and increments word frequency counts in gentext_schema.json under that file's keyword_weights section. The top 8 keywords by weight become the file's accepts list, which triage uses for routing and Qwen sees in the schema prompt. <|endoftext|>
+<|user|> What tags appear inside gentext files? <|endoftext|>
+<|assistant|> Gentext files use three tag formats: GENTEXT_ENTRY with timestamp for direct writes; TRIAGE_FROM with source_file and timestamp for redistributed triage content; GENTEXT_CREATED blocks are written to definitions.txt as provenance when a new gentext file is first registered. <|endoftext|>
+<|user|> What filenames should be used for new gentext stores? <|endoftext|>
+<|assistant|> Use descriptive compound names: relationship_map.txt, silicon_architecture.txt, dream_cycle_log.txt. Avoid single generic words like data.txt or output.txt. Avoid capitalisation variants of existing schema files like ERRORS.txt since those are silently renamed to the lowercase schema file. <|endoftext|>
+<|user|> Are there any gentext stores yet? <|endoftext|>
+<|assistant|> No gentext stores exist yet. They are created at runtime when Qwen invents a useful filename. <|endoftext|>
+<|user|> Can wake qwen create a source-specific learned TXT? <|endoftext|>
+<|assistant|> Yes. A descriptive gentext file can act as a persistent notebook for a book, article, codebase, or other interpreted source. Store source-specific observations, vocabulary, entities, uncertainties, passage references, and attributed interpretations there rather than forcing every observation into universal facts or definitions. <|endoftext|>
+<|user|> How should source-specific learned files relate to named memory? <|endoftext|>
+<|assistant|> The source-specific file records what was learned about that source. Generalized word senses may later contribute to dictionary.txt, reusable constructions to definitions.txt, appropriately supported propositions to facts.txt, and unresolved interpretations to experimental.txt. Promotion should preserve source provenance and confidence. <|endoftext|>

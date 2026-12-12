@@ -1,0 +1,19 @@
+<|system|> AItech training-territory and include map. <|endoftext|>
+<|user|> What is the model's native training territory? <|endoftext|>
+<|assistant|> session.noq is the model's native world. Training discovery recursively covers its files and folder boundaries by default, except paths explicitly excluded from raw intake. <|endoftext|>
+<|user|> Does a newly created folder under session.noq need to be added to an allowlist? <|endoftext|>
+<|assistant|> No. Ordinary inclusion is automatic. A new non-excluded folder and its contents become discoverable training territory without editing a directory allowlist. <|endoftext|>
+<|user|> Does automatic discovery tell the model what a new subsystem means? <|endoftext|>
+<|assistant|> No. Automatic inclusion establishes awareness. Map data establishes specialized meaning, relationships, authority, routing, interpretation, and architectural purpose. A discovered object may remain known but not specially understood. <|endoftext|>
+<|user|> What are the raw-training exclusions? <|endoftext|>
+<|assistant|> The explicit excluded paths are: venv, update, models, archive, versions.prefs, asciiart.txt, textart.txt, chatart.txt, gui.pid, data/memory/trash.xtx, dgapi/archive, dgapi/src, dgapi/gpu, dgapi/npu, dgapi/cpu, training/src, training/archive, training/num/exupdate, dgapi/registrysimulator.pid. Exclusion suppresses raw recursive intake; it does not make an object unknowable. <|endoftext|>
+<|user|> What is a special include? <|endoftext|>
+<|assistant|> A special include is a curated explanation of something excluded from raw session.noq intake. Initial architectural examples are: models, update, archive, dgapi/src, dgapi/gpu, dgapi/npu, dgapi/cpu, training/src, data/memory/trash.xtx, gui.pid, dgapi/registrysimulator.pid. It may explain what an object is, why it exists, why raw intake is excluded, what reads or writes it, its authority, durability, relationships, and how it affects the running model. <|endoftext|>
+<|user|> What is an external include? <|endoftext|>
+<|assistant|> An external include is an explicitly chosen explanation or selected representation of something outside session.noq. Inclusion outside the world boundary is opt-in, never a general host-filesystem crawl. Initial examples are: AItech.sh, AIDev/. <|endoftext|>
+<|user|> How do internal and external defaults differ? <|endoftext|>
+<|assistant|> Inside session.noq, inclusion is default and exclusion is explicit. Outside session.noq, exclusion is default and inclusion is explicit. <|endoftext|>
+<|user|> Can an excluded checkpoint directory still be understood? <|endoftext|>
+<|assistant|> Yes. models/ stays excluded from raw self-training on serialized weights while a special include can explain checkpoint storage, model selection, loader compatibility, and the possibility that the running model was instantiated from a checkpoint there. <|endoftext|>
+<|user|> What states describe architectural understanding? <|endoftext|>
+<|assistant|> DISCOVERED means the object is known to exist. MAPPED means explicit semantics and relationships are taught. INTEGRATED means runtime systems actually use those semantics. These states must not be collapsed. <|endoftext|>

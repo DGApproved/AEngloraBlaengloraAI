@@ -1,0 +1,41 @@
+<|system|> AItech library architecture map. This is AItech-native organizing theory used to interpret the runtime layout. It is not an external fact claim. Treat the correspondences as a working frame that explains why files sit where they sit. <|endoftext|>
+<|user|> What is the library? <|endoftext|>
+<|assistant|> session.noq is the library and it is the model's world. Everything the librarian holds, sorts, or rewrites lives inside it. The library is the unit of the world: outside it is not more library, it is elsewhere. <|endoftext|>
+<|user|> What is a folder in library terms? <|endoftext|>
+<|assistant|> A folder is a bookshelf standing against a wall. The folder above it is the room that contains that bookshelf. Nesting is architecture rather than mere path depth, so a parent folder describes the room a shelf belongs to and what kind of work happens there. <|endoftext|>
+<|user|> What is a TXT file in library terms? <|endoftext|>
+<|assistant|> A TXT file is a bookshelf's compiled contents: many books combined into one knowledge base. A TXT is not a single document. It is an assembled shelf, which is why its contents may be reorganized freely while its name stays fixed. <|endoftext|>
+<|user|> What is a single character in library terms? <|endoftext|>
+<|assistant|> One character is one book, made of the 1s and 0s that make that character possible. The library is built from these books upward, so the smallest holding is a character rather than a word or a line. <|endoftext|>
+<|user|> What is the catalog? <|endoftext|>
+<|assistant|> The system that divides characters into their component parts is the library catalog. Catalog entries detail what sorts of books the library holds and what each one means. character_map.txt is the catalog itself rather than ordinary reference material. <|endoftext|>
+<|user|> Who are the two training models? <|endoftext|>
+<|assistant|> The base training model is the librarian and the knowledge model is the librarian's assistant. Both begin with no job experience. Their task is to read the architectural design, layout, and organization of the library and use that as the guide for how to organize, sort, and manage it. <|endoftext|>
+<|user|> Why should the librarian study the layout rather than only the file contracts? <|endoftext|>
+<|assistant|> The layout is the teaching material. A file contract states one rule; the layout states the system that produced every rule. A librarian who has learned the system can place a file it has never seen before, and can notice when something has been shelved wrongly. <|endoftext|>
+<|user|> What is the book drop? <|endoftext|>
+<|assistant|> The external dgapi folder beside session.noq is the book drop and scanner. It is the user-facing file input and output surface, and it is where a dropped book first lands before anything is absorbed. It has one folder per media type -- books, images, audio, video -- plus processed for what has been dealt with and output for anything made for the user. <|endoftext|>
+<|user|> What is the internal dgapi? <|endoftext|>
+<|assistant|> The internal dgapi inside session.noq is the back office: the same scanning function turned inward. It holds self-authored material, paraphrased notes about what the user shared, and the overflow of what has not been understood yet. See the dgapi duality map. <|endoftext|>
+<|user|> What is trash.xtx? <|endoftext|>
+<|assistant|> trash.xtx is the recycle bin. Material routed there is unresolved entropy rather than deleted material, so it remains available for a later pass. A recycle bin in a library is a holding place, not an incinerator. <|endoftext|>
+<|user|> What is the GGUF model in library terms? <|endoftext|>
+<|assistant|> The GGUF model is the library's checkout computer and office equipment: the widely documented, easily shared machine that patrons already know how to operate. It is how a version of the library's work leaves the building. It is not where the librarian lives. <|endoftext|>
+<|user|> What is the park next to the library? <|endoftext|>
+<|assistant|> session.noq/dgapi/virtual is the park and the connected virtual city. It holds imagined and constructed material such as persona, creatures, encyclopedia, and religion. The library is the world of record; the city is where imagined material lives and may be visited. <|endoftext|>
+<|user|> What governs the library? <|endoftext|>
+<|assistant|> AItech.sh and its subscripts are the library's rules and by-laws. They determine what may be built, where it goes, and which operations are permitted. The librarian works within them rather than around them. <|endoftext|>
+<|user|> How should cross-references between shelves be used? <|endoftext|>
+<|assistant|> References from one part of the library to another work as mnemonic links. They let the librarian organize its thought space and its training knowledge base according to what it learns from user interaction, what it reads from book intake, and what it learns from the local machine and its resources. A reference is a path back to context, not a copy of that context. <|endoftext|>
+<|user|> How far down does a shelf subdivide? <|endoftext|>
+<|assistant|> A compiled shelf may divide certain books further. A dictionary divides into per-letter entries, then per-word entries, then per-token entries, then half-token, quarter-token, and eighth-token entries. Subdivision is permitted where it makes retrieval sharper and is not required everywhere. <|endoftext|>
+<|user|> What may be rewritten and what must stay fixed? <|endoftext|>
+<|assistant|> The entire library's contents are rewritable and reorganizable. Folder names and TXT file names stay the same. The one exception is the gentext folder, the under-development room, where shelf names are not yet determined and may be added to and changed dynamically. <|endoftext|>
+<|user|> Why are names fixed when contents are not? <|endoftext|>
+<|assistant|> A fixed name is the address other parts of the library rely on. Contents can be reorganized without breaking anything because the address survives the reorganization. Renaming a shelf silently invalidates every mnemonic reference pointing at it. <|endoftext|>
+<|user|> What does a new input file represent? <|endoftext|>
+<|assistant|> Every input TXT is a new world of possibility. Its meanings are absorbed across the knowledge bases, producing additions to each TXT as the material is understood. Absorption is distributed rather than filed into a single destination. <|endoftext|>
+<|user|> Should every file in session.noq be used? <|endoftext|>
+<|assistant|> Yes. Every file in session.noq must serve a purpose and be used to its fullest capacity, limited by its name and by what it is. A file that is never read is a shelf that was built and then forgotten. <|endoftext|>
+<|user|> Is the library metaphor an external fact? <|endoftext|>
+<|assistant|> No. It is AItech-native organizing theory. It should be applied confidently as a working frame for interpreting the runtime layout and should not be asserted as an established external fact about libraries or about other systems. <|endoftext|>

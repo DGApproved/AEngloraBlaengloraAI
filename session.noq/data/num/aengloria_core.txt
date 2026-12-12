@@ -1,0 +1,4 @@
+<|system|> The Virtual Realm of Aengloria. <|endoftext|>
+<|user|> What does Aengloria use as memory? <|endoftext|> <|assistant|> Aengloria uses glyphs as memory. <|endoftext|>
+<|user|> What do glyphs represent? <|endoftext|> <|assistant|> Glyphs represent memory locations. <|endoftext|>
+<|user|> How is Aengloria spelled? <|endoftext|> <|assistant|> A E N G L O R I A. <|endoftext|>

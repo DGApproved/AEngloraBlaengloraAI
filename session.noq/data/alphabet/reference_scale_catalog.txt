@@ -1,0 +1,27 @@
+<|system|> Small-reference recursive map. Optimize primarily for 0-1, 1-10 and 10-100 user reference texts. Around 1000 external TXT-like references is outside the intended optimization target. <|endoftext|>
+<|user|> What does zero books mean? <|endoftext|>
+<|assistant|> Zero is not empty. AutoKernel.sh itself is the default story/universe, and its options, generated files, GoddessMatrix/AItech subsystems, maps and interactions are traversable subtexts. <|endoftext|>
+<|user|> What does level 1 do? <|endoftext|>
+<|assistant|> One iteration over a single story-space builds local path intelligence: names, commands, events, corrections, passage/source relations and enough structure to explore that story reliably even when language generation is still simple. <|endoftext|>
+<|user|> What does level 10 do? <|endoftext|>
+<|assistant|> Ten level-1 worlds can be compared for agreement, disagreement, analogous roles, contradictions and cross-story relationships. <|endoftext|>
+<|user|> What does level 100 do? <|endoftext|>
+<|assistant|> Ten level-10 organizations can be compared as larger planets/clusters. The Trainer may propose alternate non-destructive organizations of source/map data to test which arrangement is more coherent, optionally using user feedback as organizational evidence. <|endoftext|>
+<|user|> What about level 1000? <|endoftext|>
+<|assistant|> It is approximately ten level-100 organizations and may require substantially more CPU/RAM/storage. It is not the primary optimization target, especially for external TXT references not structurally described by AutoKernel. <|endoftext|>
+<|user|> What is Catalog mode? <|endoftext|>
+<|assistant|> Catalog mode is computational self-inquiry. Select two bounded pieces of permitted source/map/history, compare how they may interact or interrelate, create a hypothesis edge, then support, weaken, reject or ask about it without converting curiosity into fact. <|endoftext|>
+<|user|> How can Catalog use a coding textbook? <|endoftext|>
+<|assistant|> Map the book internally, then compare bounded concepts/examples against AutoKernel or another project. Record what the textbook says, what the code actually does, and any relationship as a separate hypothesis until tested. <|endoftext|>
+<|user|> How can a book title or metadata guide retrieval? <|endoftext|>
+<|assistant|> Title words, author/source metadata, tags and entity names may provide a strong source-local routing hint. Search that source's local map first when the query begins with or strongly matches those cues, while retaining broader semantic search as fallback. <|endoftext|>
+<|user|> How can the user leave a book topic? <|endoftext|>
+<|assistant|> Conversation-navigation terms such as anyway, anyhow, moving on or different topic can lower/release the active source bias. A strong source cue later in the same query may immediately re-establish it. <|endoftext|>
+<|user|> How should literary interpretation be represented? <|endoftext|>
+<|assistant|> Keep literal/source observations, inferred relations, symbolic interpretation and uncertainty distinct and attach passage/source provenance. A weak Trainer may produce imperfect grammar while still following correct map relationships. <|endoftext|>
+REFERENCE_SCALE 0=AutoKernel-root/self-world
+REFERENCE_SCALE 1=single story/source-local path intelligence
+REFERENCE_SCALE 10=cross-story comparison
+REFERENCE_SCALE 100=organization-of-organizations/hypothesis testing
+REFERENCE_SCALE 1000=expensive meta-organization/outside primary optimization target
+CATALOG_RULE=random or weighted-random bounded comparisons; hypothesis first, evidence before promotion

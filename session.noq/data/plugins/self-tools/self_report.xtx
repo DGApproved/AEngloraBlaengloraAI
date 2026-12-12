@@ -1,0 +1,7 @@
+# AItech self-tool sidecar
+name = self_report
+mode = capture
+timeout = 30
+description = Report computation count, tracked and sheared keys, and the last admin pass.
+writes = nothing
+reads = session.noq/data/memory/weights.txt, session.noq/dgapi

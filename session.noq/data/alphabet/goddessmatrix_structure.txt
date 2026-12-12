@@ -1,0 +1,1203 @@
+<|system|> GoddessMatrix dedicated runtime/GUI map. <|endoftext|>
+<|user|> What does this map teach? <|endoftext|>
+<|assistant|> GUI hierarchy, events, focus, active capabilities, routing, Game mode, AI mode, ViewFinder, sessions/FN, process launching, I/O and chat readiness. <|endoftext|>
+<|user|> How does GUI mapping help? <|endoftext|>
+<|assistant|> A GUI element becomes visual role plus event role plus state transition plus focus/capability/routing relationships, giving the model project-specific GUI construction examples. <|endoftext|>
+GODDESSMATRIX_ROOT=/home/dgatech/AI/GoddessMatrix
+FILES:
+  GoddessMatrix.java
+  assets/ApiBridge.java
+  assets/CalculatorEngine.java
+  assets/MatrixConfig.java
+  assets/TerminalRunner.java
+  debug/FeedbackApp.java
+  modular/App.java
+  modular/Game.java
+  modular/LLMs.java
+  modular/Terminal.java
+  modular/Update.java
+  modular/game/CelestialClock.java
+  modular/game/EntropyResourceBridge.java
+  modular/game/FantasyStarmap.java
+  modular/game/GameFeatureHub.java
+  modular/game/GameGraphicsSettings.java
+  modular/game/GameHiberfile.java
+  modular/game/GameInteractionMenu.java
+  modular/game/GameInventorySystem.java
+  modular/game/GameProtocol.java
+  modular/game/GameWorldManager.java
+  modular/game/HtmlGameScanner.java
+  modular/game/IceSandbox.java
+  modular/game/InteractionContinuity.java
+  modular/game/KeyState.java
+  modular/game/MiniGameEngine.java
+  modular/game/OptimizeRender.java
+  modular/game/PeerMultiplayer.java
+  modular/game/PlanetScaler.java
+  modular/game/PlayerPhysics.java
+  modular/game/RefreshOverlay.java
+  modular/game/SidePanels.java
+  modular/game/SkyRenderer.java
+  modular/game/SolarSystemApproximator.java
+  modular/game/SphereRenderer.java
+  modular/game/SystemTemperatureMonitor.java
+  modular/game/TimingBridge.java
+  modular/game/VoidRenderer.java
+  modular/game/WeightTerrainMapper.java
+  modular/game/WorldState.java
+  system/ChatHistory.java
+  system/ImageViewer.java
+  system/Keyboard.java
+  system/LearningConfiguration.java
+  system/MatrixState.java
+  system/SessionProcess.java
+  system/UIWindow.java
+CLASSES:
+  file=GoddessMatrix.java line=299 class=GoddessMatrix
+  file=assets/ApiBridge.java line=20 class=ApiBridge
+  file=assets/CalculatorEngine.java line=36 class=CalculatorEngine
+  file=assets/CalculatorEngine.java line=237 class=Parser
+  file=assets/CalculatorEngine.java line=411 class=Graphing
+  file=assets/MatrixConfig.java line=22 class=MatrixConfig
+  file=assets/TerminalRunner.java line=32 class=TerminalRunner
+  file=debug/FeedbackApp.java line=24 class=FeedbackApp
+  file=modular/App.java line=10 class=App
+  file=modular/Game.java line=56 class=Game
+  file=modular/LLMs.java line=28 class=LLMs
+  file=modular/Terminal.java line=22 class=Terminal
+  file=modular/Terminal.java line=27 class=Slot
+  file=modular/Update.java line=41 class=Update
+  file=modular/game/CelestialClock.java line=58 class=CelestialClock
+  file=modular/game/EntropyResourceBridge.java line=7 class=EntropyResourceBridge
+  file=modular/game/FantasyStarmap.java line=22 class=FantasyStarmap
+  file=modular/game/FantasyStarmap.java line=24 class=Star
+  file=modular/game/GameFeatureHub.java line=8 class=keeps
+  file=modular/game/GameFeatureHub.java line=26 class=is
+  file=modular/game/GameFeatureHub.java line=46 class=GameFeatureHub
+  file=modular/game/GameFeatureHub.java line=99 class=EntityAction
+  file=modular/game/GameGraphicsSettings.java line=21 class=GameGraphicsSettings
+  file=modular/game/GameGraphicsSettings.java line=31 class=Device
+  file=modular/game/GameHiberfile.java line=29 class=GameHiberfile
+  file=modular/game/GameInteractionMenu.java line=12 class=GameInteractionMenu
+  file=modular/game/GameInventorySystem.java line=19 class=GameInventorySystem
+  file=modular/game/GameInventorySystem.java line=22 class=ItemDef
+  file=modular/game/GameInventorySystem.java line=31 class=PlacedItem
+  file=modular/game/GameProtocol.java line=35 class=GameProtocol
+  file=modular/game/GameWorldManager.java line=21 class=GameWorldManager
+  file=modular/game/HtmlGameScanner.java line=44 class=HtmlGameScanner
+  file=modular/game/IceSandbox.java line=22 class=IceSandbox
+  file=modular/game/InteractionContinuity.java line=52 class=records
+  file=modular/game/InteractionContinuity.java line=57 class=InteractionContinuity
+  file=modular/game/InteractionContinuity.java line=90 class=Relationship
+  file=modular/game/InteractionContinuity.java line=223 class=DeferredIntent
+  file=modular/game/InteractionContinuity.java line=247 class=GuestTask
+  file=modular/game/KeyState.java line=18 class=KeyState
+  file=modular/game/MiniGameEngine.java line=43 class=MiniGameEngine
+  file=modular/game/OptimizeRender.java line=53 class=OptimizeRender
+  file=modular/game/OptimizeRender.java line=65 class=FastMath
+  file=modular/game/OptimizeRender.java line=117 class=Materials
+  file=modular/game/OptimizeRender.java line=218 class=SphereList
+  file=modular/game/OptimizeRender.java line=308 class=Temporal
+  file=modular/game/OptimizeRender.java line=366 class=Governor
+  file=modular/game/OptimizeRender.java line=499 class=PBR
+  file=modular/game/PeerMultiplayer.java line=35 class=PeerMultiplayer
+  file=modular/game/PeerMultiplayer.java line=67 class=PeerStats
+  file=modular/game/PeerMultiplayer.java line=72 class=IncomingRequest
+  file=modular/game/PlanetScaler.java line=31 class=PlanetScaler
+  file=modular/game/PlayerPhysics.java line=20 class=PlayerPhysics
+  file=modular/game/RefreshOverlay.java line=22 class=RefreshOverlay
+  file=modular/game/SidePanels.java line=29 class=SidePanels
+  file=modular/game/SkyRenderer.java line=18 class=SkyRenderer
+  file=modular/game/SolarSystemApproximator.java line=23 class=SolarSystemApproximator
+  file=modular/game/SolarSystemApproximator.java line=26 class=Body
+  file=modular/game/SphereRenderer.java line=56 class=SphereRenderer
+  file=modular/game/SphereRenderer.java line=217 class=SDFResult
+  file=modular/game/SystemTemperatureMonitor.java line=14 class=SystemTemperatureMonitor
+  file=modular/game/TimingBridge.java line=48 class=TimingBridge
+  file=modular/game/VoidRenderer.java line=46 class=VoidRenderer
+  file=modular/game/WeightTerrainMapper.java line=9 class=only
+  file=modular/game/WeightTerrainMapper.java line=10 class=WeightTerrainMapper
+  file=modular/game/WorldState.java line=26 class=WorldState
+  file=modular/game/WorldState.java line=222 class=ChatMessage
+  file=modular/game/WorldState.java line=235 class=SystemPlanet
+  file=modular/game/WorldState.java line=252 class=TerrainSphere
+  file=modular/game/WorldState.java line=272 class=StarBody
+  file=modular/game/WorldState.java line=285 class=GameEntity
+  file=modular/game/WorldState.java line=309 class=GameNode
+  file=system/ChatHistory.java line=41 class=ChatHistory
+  file=system/ChatHistory.java line=892 class=RotatedRuntimeTab
+  file=system/ChatHistory.java line=942 class=MatrixTabbedPaneUI
+  file=system/ImageViewer.java line=40 class=ImageViewer
+  file=system/ImageViewer.java line=59 class=CalcButton
+  file=system/Keyboard.java line=37 class=Keyboard
+  file=system/LearningConfiguration.java line=54 class=LearningConfiguration
+  file=system/MatrixState.java line=52 class=MatrixState
+  file=system/SessionProcess.java line=17 class=SessionProcess
+  file=system/UIWindow.java line=32 class=UIWindow
+  file=system/UIWindow.java line=349 class=TemporalHeaderClock
+METHODS:
+  file=GoddessMatrix.java line=337 method=detectOperatingSystem
+  file=GoddessMatrix.java line=347 method=initializeRootPaths
+  file=GoddessMatrix.java line=370 method=cleanupRuntimeScratch
+  file=GoddessMatrix.java line=377 method=deleteContentsOnly
+  file=GoddessMatrix.java line=385 method=deleteTree
+  file=GoddessMatrix.java line=396 method=uninstallManagedRoot
+  file=GoddessMatrix.java line=431 method=initializeSandboxPaths
+  file=GoddessMatrix.java line=448 method=buildMatrixArchitecture
+  file=GoddessMatrix.java line=470 method=createCoreModules
+  file=GoddessMatrix.java line=480 method=wireCoreModules
+  file=GoddessMatrix.java line=502 method=shutdown
+  file=GoddessMatrix.java line=523 method=main
+  file=assets/ApiBridge.java line=28 method=startGoddessAPI
+  file=assets/ApiBridge.java line=53 method=runApiProcess
+  file=assets/ApiBridge.java line=147 method=resolveAPIBinary
+  file=assets/ApiBridge.java line=179 method=buildLaunchCommand
+  file=assets/ApiBridge.java line=200 method=stopGoddessAPI
+  file=assets/ApiBridge.java line=246 method=captureActiveModel
+  file=assets/ApiBridge.java line=268 method=startModelFromGame
+  file=assets/ApiBridge.java line=287 method=parseAPIOutput
+  file=assets/ApiBridge.java line=398 method=mirrorToGameChat
+  file=assets/ApiBridge.java line=409 method=simulateTyping
+  file=assets/ApiBridge.java line=430 method=getOSScriptFolderFile
+  file=assets/CalculatorEngine.java line=51 method=togglePower
+  file=assets/CalculatorEngine.java line=61 method=isPoweredOn
+  file=assets/CalculatorEngine.java line=67 method=executeBootSequence
+  file=assets/CalculatorEngine.java line=122 method=solveSegment
+  file=assets/CalculatorEngine.java line=141 method=solve
+  file=assets/CalculatorEngine.java line=179 method=cipherValue
+  file=assets/CalculatorEngine.java line=206 method=ci
+  file=assets/CalculatorEngine.java line=244 method=next
+  file=assets/CalculatorEngine.java line=249 method=eat
+  file=assets/CalculatorEngine.java line=266 method=expr
+  file=assets/CalculatorEngine.java line=277 method=term
+  file=assets/CalculatorEngine.java line=294 method=factor
+  file=assets/CalculatorEngine.java line=419 method=calculateSineY
+  file=assets/CalculatorEngine.java line=429 method=calculateParabolaY
+  file=assets/CalculatorEngine.java line=441 method=evaluateExpressionY
+  file=assets/TerminalRunner.java line=43 method=launchExternalTerminal
+  file=assets/TerminalRunner.java line=121 method=resolveTargetDirectory
+  file=assets/TerminalRunner.java line=131 method=executeShellCommand
+  file=assets/TerminalRunner.java line=238 method=executeDirectScript
+  file=assets/TerminalRunner.java line=261 method=launchScript
+  file=assets/TerminalRunner.java line=292 method=blockedGameWriteToAutoKernel
+  file=assets/TerminalRunner.java line=315 method=setStatus
+  file=debug/FeedbackApp.java line=29 method=main
+  file=debug/FeedbackApp.java line=35 method=launch
+  file=debug/FeedbackApp.java line=40 method=show
+  file=debug/FeedbackApp.java line=125 method=readLines
+  file=debug/FeedbackApp.java line=133 method=describe
+  file=modular/App.java line=14 method=launch
+  file=modular/App.java line=23 method=isRunning
+  file=modular/App.java line=24 method=isFocused
+  file=modular/App.java line=25 method=focus
+  file=modular/App.java line=26 method=stop
+  file=modular/App.java line=28 method=launchGenerator
+  file=modular/App.java line=41 method=callBool
+  file=modular/App.java line=48 method=callVoid
+  file=modular/App.java line=54 method=rootMessage
+  file=modular/App.java line=59 method=find
+  file=modular/App.java line=69 method=status
+  file=modular/Game.java line=65 method=launch
+  file=modular/Game.java line=238 method=isRunning
+  file=modular/Game.java line=247 method=focus
+  file=modular/Game.java line=265 method=stopGame
+  file=modular/Game.java line=295 method=launchStandaloneWindow
+  file=modular/Game.java line=304 method=windowClosed
+  file=modular/LLMs.java line=39 method=launch
+  file=modular/LLMs.java line=40 method=isRunning
+  file=modular/LLMs.java line=41 method=isFocused
+  file=modular/LLMs.java line=42 method=focus
+  file=modular/LLMs.java line=43 method=stop
+  file=modular/LLMs.java line=45 method=load
+  file=modular/LLMs.java line=54 method=seed
+  file=modular/LLMs.java line=75 method=provider
+  file=modular/LLMs.java line=76 method=put
+  file=modular/LLMs.java line=77 method=save
+  file=modular/LLMs.java line=79 method=build
+  file=modular/LLMs.java line=100 method=card
+  file=modular/LLMs.java line=110 method=baseCard
+  file=modular/LLMs.java line=112 method=localGGUFCard
+  file=modular/LLMs.java line=128 method=link
+  file=modular/LLMs.java line=129 method=browse
+  file=modular/LLMs.java line=131 method=overall
+  file=modular/LLMs.java line=137 method=localOverall
+  file=modular/LLMs.java line=142 method=refresh
+  file=modular/LLMs.java line=148 method=key
+  file=modular/LLMs.java line=149 method=configure
+  file=modular/LLMs.java line=150 method=testChat
+  file=modular/LLMs.java line=151 method=isAuth
+  file=modular/LLMs.java line=152 method=showCaps
+  file=modular/LLMs.java line=153 method=isCapabilityReady
+  file=modular/LLMs.java line=155 method=sendCloudPrompt
+  file=modular/LLMs.java line=164 method=requestForGame
+  file=modular/LLMs.java line=182 method=requestLocalGuide
+  file=modular/LLMs.java line=194 method=call
+  file=modular/LLMs.java line=198 method=openai
+  file=modular/LLMs.java line=199 method=claude
+  file=modular/LLMs.java line=200 method=gemini
+  file=modular/LLMs.java line=201 method=generic
+  file=modular/LLMs.java line=202 method=request
+  file=modular/LLMs.java line=203 method=request2
+  file=modular/LLMs.java line=204 method=j
+  file=modular/LLMs.java line=205 method=extract
+  file=modular/LLMs.java line=207 method=rebuildOtherProviders
+  file=modular/LLMs.java line=215 method=addProvider
+  file=modular/LLMs.java line=218 method=resolveAIDevRoot
+  file=modular/LLMs.java line=226 method=orchestratorPrefs
+  file=modular/LLMs.java line=227 method=importOrchestratorPrefs
+  file=modular/LLMs.java line=238 method=mirrorOrchestratorPrefs
+  file=modular/LLMs.java line=252 method=configureLocalGGUF
+  file=modular/LLMs.java line=262 method=ggufModels
+  file=modular/LLMs.java line=265 method=selectAndLaunchLocalGGUF
+  file=modular/LLMs.java line=270 method=launchLocalGGUF
+  file=modular/LLMs.java line=285 method=readLocalOutput
+  file=modular/LLMs.java line=286 method=localEndpointReady
+  file=modular/LLMs.java line=289 method=localGenerate
+  file=modular/LLMs.java line=292 method=findKoboldCpp
+  file=modular/LLMs.java line=297 method=stopLocalGGUF
+  file=modular/LLMs.java line=298 method=stopLocalGGUFProcessOnly
+  file=modular/LLMs.java line=300 method=msg
+  file=modular/Terminal.java line=39 method=launch
+  file=modular/Terminal.java line=50 method=focus
+  file=modular/Terminal.java line=55 method=isRunning
+  file=modular/Terminal.java line=56 method=isFocused
+  file=modular/Terminal.java line=57 method=stop
+  file=modular/Terminal.java line=59 method=hasRunningSlot
+  file=modular/Terminal.java line=68 method=sendToSlot
+  file=modular/Terminal.java line=85 method=focusSlot
+  file=modular/Terminal.java line=90 method=stopManagedSlot
+  file=modular/Terminal.java line=95 method=isManagedSlotFocused
+  file=modular/Terminal.java line=106 method=toggleAutoKernel
+  file=modular/Terminal.java line=123 method=slot
+  file=modular/Terminal.java line=127 method=ensureSurface
+  file=modular/Terminal.java line=146 method=show
+  file=modular/Terminal.java line=166 method=startAItech
+  file=modular/Terminal.java line=173 method=resolveAItech
+  file=modular/Terminal.java line=191 method=startManaged
+  file=modular/Terminal.java line=203 method=startManagedProcess
+  file=modular/Terminal.java line=228 method=read
+  file=modular/Terminal.java line=254 method=readFilteredLines
+  file=modular/Terminal.java line=278 method=readExecStream
+  file=modular/Terminal.java line=367 method=emitOrConsumeExecProbe
+  file=modular/Terminal.java line=377 method=handleStateMarker
+  file=modular/Terminal.java line=392 method=handleMarker
+  file=modular/Terminal.java line=407 method=stopSlot
+  file=modular/Terminal.java line=422 method=startExternalSlot
+  file=modular/Terminal.java line=430 method=report
+  file=modular/Terminal.java line=438 method=strip
+  file=modular/Terminal.java line=441 method=append
+  file=modular/Update.java line=60 method=launch
+  file=modular/Update.java line=91 method=selectLocalUpdate
+  file=modular/Update.java line=125 method=submit
+  file=modular/Update.java line=166 method=stageLocalFile
+  file=modular/Update.java line=179 method=downloadToInbox
+  file=modular/Update.java line=234 method=filenameFromConnection
+  file=modular/Update.java line=256 method=uniqueTarget
+  file=modular/Update.java line=272 method=sanitizeFilename
+  file=modular/Update.java line=279 method=openInbox
+  file=modular/Update.java line=296 method=closeUpdateMode
+  file=modular/Update.java line=304 method=reportSuccess
+  file=modular/Update.java line=315 method=reportError
+  file=modular/Update.java line=324 method=status
+  file=modular/game/CelestialClock.java line=112 method=update
+  file=modular/game/CelestialClock.java line=167 method=updateCalendar
+  file=modular/game/CelestialClock.java line=193 method=isLeap
+  file=modular/game/CelestialClock.java line=199 method=jan1Wday
+  file=modular/game/CelestialClock.java line=211 method=getMonthInfo
+  file=modular/game/CelestialClock.java line=245 method=ydayToDate
+  file=modular/game/CelestialClock.java line=261 method=maxMonths
+  file=modular/game/CelestialClock.java line=270 method=calNextMonth
+  file=modular/game/CelestialClock.java line=277 method=calPrevMonth
+  file=modular/game/CelestialClock.java line=288 method=calCycleMode
+  file=modular/game/CelestialClock.java line=297 method=refreshCalendar
+  file=modular/game/CelestialClock.java line=320 method=monthName
+  file=modular/game/CelestialClock.java line=327 method=calModeName
+  file=modular/game/CelestialClock.java line=345 method=physicsUnitMs
+  file=modular/game/CelestialClock.java line=359 method=dayFraction
+  file=modular/game/EntropyResourceBridge.java line=20 method=poll
+  file=modular/game/FantasyStarmap.java line=36 method=stars
+  file=modular/game/FantasyStarmap.java line=44 method=scan
+  file=modular/game/FantasyStarmap.java line=59 method=signature
+  file=modular/game/GameFeatureHub.java line=139 method=initialize
+  file=modular/game/GameFeatureHub.java line=165 method=seedDefaults
+  file=modular/game/GameFeatureHub.java line=182 method=loadSettings
+  file=modular/game/GameFeatureHub.java line=195 method=saveSettings
+  file=modular/game/GameFeatureHub.java line=206 method=loadLookupCache
+  file=modular/game/GameFeatureHub.java line=218 method=saveLookupCache
+  file=modular/game/GameFeatureHub.java line=230 method=seedLore
+  file=modular/game/GameFeatureHub.java line=245 method=seedExperimentalReadme
+  file=modular/game/GameFeatureHub.java line=258 method=getGoddessRoot
+  file=modular/game/GameFeatureHub.java line=259 method=getDebugDir
+  file=modular/game/GameFeatureHub.java line=260 method=getWorldDir
+  file=modular/game/GameFeatureHub.java line=261 method=getWorldPluginsDir
+  file=modular/game/GameFeatureHub.java line=263 method=localAIName
+  file=modular/game/GameFeatureHub.java line=264 method=npcHonorific
+  file=modular/game/GameFeatureHub.java line=265 method=isTelemetryEnabled
+  file=modular/game/GameFeatureHub.java line=266 method=isAutoExternalLookupEnabled
+  file=modular/game/GameFeatureHub.java line=267 method=isHybridGuideEnabled
+  file=modular/game/GameFeatureHub.java line=268 method=isExperimentalResidualOverrideEnabled
+  file=modular/game/GameFeatureHub.java line=270 method=boolSetting
+  file=modular/game/GameFeatureHub.java line=275 method=setExternalLookupHook
+  file=modular/game/GameFeatureHub.java line=276 method=setHybridGuideHook
+  file=modular/game/GameFeatureHub.java line=277 method=setProviderConfigHook
+  file=modular/game/GameFeatureHub.java line=278 method=setGraphicsSettingsHook
+  file=modular/game/GameFeatureHub.java line=280 method=showSettingsDialog
+  file=modular/game/GameFeatureHub.java line=340 method=renderWatermark
+  file=modular/game/GameFeatureHub.java line=356 method=recordScene
+  file=modular/game/GameFeatureHub.java line=378 method=recordAdaptation
+  file=modular/game/GameFeatureHub.java line=391 method=snapshotAdaptation
+  file=modular/game/GameFeatureHub.java line=407 method=requestHybridGuide
+  file=modular/game/GameFeatureHub.java line=424 method=handleLocalChat
+  file=modular/game/GameFeatureHub.java line=499 method=requestExternal
+  file=modular/game/GameFeatureHub.java line=524 method=inferSubject
+  file=modular/game/GameFeatureHub.java line=534 method=projectStatus
+  file=modular/game/GameFeatureHub.java line=556 method=createEntityFromLookup
+  file=modular/game/GameFeatureHub.java line=575 method=createEntityPackage
+  file=modular/game/GameFeatureHub.java line=618 method=writePlaceholderPng
+  file=modular/game/GameFeatureHub.java line=632 method=saveDescriptor
+  file=modular/game/GameFeatureHub.java line=640 method=loadDescriptor
+  file=modular/game/GameFeatureHub.java line=650 method=reconcileEntityPackages
+  file=modular/game/GameFeatureHub.java line=675 method=sectionFor
+  file=modular/game/GameFeatureHub.java line=683 method=unloadToSaved
+  file=modular/game/GameFeatureHub.java line=696 method=confirmTrash
+  file=modular/game/GameFeatureHub.java line=710 method=undoLast
+  file=modular/game/GameFeatureHub.java line=725 method=redoLast
+  file=modular/game/GameFeatureHub.java line=742 method=createBoundaryMarker
+  file=modular/game/GameFeatureHub.java line=760 method=createResidualContainer
+  file=modular/game/GameFeatureHub.java line=765 method=createResidualContainer
+  file=modular/game/GameFeatureHub.java line=785 method=pluginSignature
+  file=modular/game/GameFeatureHub.java line=802 method=maybeSurfaceLore
+  file=modular/game/GameFeatureHub.java line=819 method=launchDebugApp
+  file=modular/game/GameFeatureHub.java line=831 method=chooseEditedEntity
+  file=modular/game/GameFeatureHub.java line=848 method=findLiveEntityPackage
+  file=modular/game/GameFeatureHub.java line=857 method=resolveConflict
+  file=modular/game/GameFeatureHub.java line=907 method=showFileList
+  file=modular/game/GameFeatureHub.java line=916 method=safeNameForOS
+  file=modular/game/GameFeatureHub.java line=925 method=chooseFabricationExport
+  file=modular/game/GameFeatureHub.java line=936 method=exportFabrication
+  file=modular/game/GameFeatureHub.java line=968 method=openFolder
+  file=modular/game/GameFeatureHub.java line=976 method=uniqueDirectory
+  file=modular/game/GameFeatureHub.java line=984 method=copyDirectory
+  file=modular/game/GameFeatureHub.java line=995 method=sameFile
+  file=modular/game/GameFeatureHub.java line=1001 method=canonicalOrAbsolute
+  file=modular/game/GameFeatureHub.java line=1006 method=safeName
+  file=modular/game/GameFeatureHub.java line=1014 method=clean
+  file=modular/game/GameGraphicsSettings.java line=34 method=toString
+  file=modular/game/GameGraphicsSettings.java line=44 method=seedDefaults
+  file=modular/game/GameGraphicsSettings.java line=51 method=load
+  file=modular/game/GameGraphicsSettings.java line=56 method=loadProps
+  file=modular/game/GameGraphicsSettings.java line=57 method=save
+  file=modular/game/GameGraphicsSettings.java line=58 method=saveProps
+  file=modular/game/GameGraphicsSettings.java line=60 method=run
+  file=modular/game/GameGraphicsSettings.java line=61 method=detectDevices
+  file=modular/game/GameGraphicsSettings.java line=73 method=ensureSelections
+  file=modular/game/GameGraphicsSettings.java line=74 method=selected
+  file=modular/game/GameGraphicsSettings.java line=75 method=setSelected
+  file=modular/game/GameGraphicsSettings.java line=77 method=ensureProfiles
+  file=modular/game/GameGraphicsSettings.java line=86 method=saveCurrentToSlot
+  file=modular/game/GameGraphicsSettings.java line=87 method=loadSlot
+  file=modular/game/GameGraphicsSettings.java line=88 method=markModified
+  file=modular/game/GameGraphicsSettings.java line=90 method=applyGraphicsHints
+  file=modular/game/GameGraphicsSettings.java line=96 method=applyRuntime
+  file=modular/game/GameGraphicsSettings.java line=101 method=noteFrame
+  file=modular/game/GameGraphicsSettings.java line=105 method=triangle
+  file=modular/game/GameGraphicsSettings.java line=106 method=renderRecoveryTriangle
+  file=modular/game/GameGraphicsSettings.java line=107 method=updateRecoveryHover
+  file=modular/game/GameGraphicsSettings.java line=108 method=handleRecoveryClick
+  file=modular/game/GameGraphicsSettings.java line=110 method=capacityScore
+  file=modular/game/GameGraphicsSettings.java line=111 method=autoOptimize
+  file=modular/game/GameGraphicsSettings.java line=130 method=parseDouble
+  file=modular/game/GameGraphicsSettings.java line=131 method=getRecoveryTargetFPS
+  file=modular/game/GameGraphicsSettings.java line=132 method=getInternalRenderScale
+  file=modular/game/GameGraphicsSettings.java line=133 method=getRaySampleScale
+  file=modular/game/GameGraphicsSettings.java line=135 method=deviceLabel
+  file=modular/game/GameGraphicsSettings.java line=136 method=renderDevice
+  file=modular/game/GameGraphicsSettings.java line=137 method=profileLabel
+  file=modular/game/GameGraphicsSettings.java line=139 method=showDialog
+  file=modular/game/GameGraphicsSettings.java line=185 method=cap
+  file=modular/game/GameHiberfile.java line=42 method=save
+  file=modular/game/GameHiberfile.java line=120 method=load
+  file=modular/game/GameHiberfile.java line=185 method=buildCacheHash
+  file=modular/game/GameHiberfile.java line=208 method=appendFileHash
+  file=modular/game/GameHiberfile.java line=245 method=parseFloat
+  file=modular/game/GameHiberfile.java line=251 method=parseInt
+  file=modular/game/GameHiberfile.java line=257 method=parseVec3
+  file=modular/game/GameHiberfile.java line=280 method=exists
+  file=modular/game/GameInteractionMenu.java line=16 method=defaults
+  file=modular/game/GameInteractionMenu.java line=17 method=key
+  file=modular/game/GameInteractionMenu.java line=18 method=load
+  file=modular/game/GameInteractionMenu.java line=19 method=save
+  file=modular/game/GameInteractionMenu.java line=20 method=render
+  file=modular/game/GameInteractionMenu.java line=21 method=drawTooltip
+  file=modular/game/GameInteractionMenu.java line=22 method=drawFlyout
+  file=modular/game/GameInteractionMenu.java line=23 method=mouseMove
+  file=modular/game/GameInteractionMenu.java line=24 method=mouseClick
+  file=modular/game/GameInteractionMenu.java line=25 method=cycleLearnMode
+  file=modular/game/GameInteractionMenu.java line=26 method=wrap
+  file=modular/game/GameInventorySystem.java line=55 method=isPlacementActive
+  file=modular/game/GameInventorySystem.java line=56 method=selectedName
+  file=modular/game/GameInventorySystem.java line=57 method=getPlacementScale
+  file=modular/game/GameInventorySystem.java line=58 method=cancelPlacement
+  file=modular/game/GameInventorySystem.java line=60 method=updatePointer
+  file=modular/game/GameInventorySystem.java line=65 method=handleClick
+  file=modular/game/GameInventorySystem.java line=81 method=handleWheel
+  file=modular/game/GameInventorySystem.java line=88 method=render
+  file=modular/game/GameInventorySystem.java line=102 method=renderHotbar
+  file=modular/game/GameInventorySystem.java line=123 method=hotbarSlotAt
+  file=modular/game/GameInventorySystem.java line=130 method=systemEmoji
+  file=modular/game/GameInventorySystem.java line=137 method=drawItemIcon
+  file=modular/game/GameInventorySystem.java line=146 method=ensureGeneratedIcon
+  file=modular/game/GameInventorySystem.java line=161 method=pickSphere
+  file=modular/game/GameInventorySystem.java line=175 method=drawTable
+  file=modular/game/GameInventorySystem.java line=191 method=project
+  file=modular/game/GameInventorySystem.java line=195 method=add
+  file=modular/game/GameInventorySystem.java line=196 method=sub
+  file=modular/game/GameInventorySystem.java line=197 method=scale
+  file=modular/game/GameInventorySystem.java line=198 method=dot
+  file=modular/game/GameInventorySystem.java line=199 method=cross
+  file=modular/game/GameInventorySystem.java line=200 method=norm
+  file=modular/game/GameProtocol.java line=138 method=setAISendHook
+  file=modular/game/GameProtocol.java line=139 method=setErrorHook
+  file=modular/game/GameProtocol.java line=140 method=setChatHook
+  file=modular/game/GameProtocol.java line=141 method=setFeatureHub
+  file=modular/game/GameProtocol.java line=143 method=setDefaultModelSupplier
+  file=modular/game/GameProtocol.java line=145 method=setModelActiveSupplier
+  file=modular/game/GameProtocol.java line=147 method=setModelStartHook
+  file=modular/game/GameProtocol.java line=150 method=modelIsActive
+  file=modular/game/GameProtocol.java line=160 method=handleModelStartCommand
+  file=modular/game/GameProtocol.java line=178 method=defaultModelLabel
+  file=modular/game/GameProtocol.java line=191 method=isAwaitingModelResponse
+  file=modular/game/GameProtocol.java line=205 method=acceptModelResponse
+  file=modular/game/GameProtocol.java line=222 method=setPythonStdin
+  file=modular/game/GameProtocol.java line=227 method=sendToPython
+  file=modular/game/GameProtocol.java line=330 method=sendRawToPython
+  file=modular/game/GameProtocol.java line=343 method=activeGameRelationship
+  file=modular/game/GameProtocol.java line=349 method=isEmergencyUtterance
+  file=modular/game/GameProtocol.java line=356 method=featureAllowedForText
+  file=modular/game/GameProtocol.java line=367 method=canUseFeature
+  file=modular/game/GameProtocol.java line=381 method=temperatureForRelationship
+  file=modular/game/GameProtocol.java line=394 method=processRememberedLevel6Context
+  file=modular/game/GameProtocol.java line=404 method=relationship
+  file=modular/game/GameProtocol.java line=409 method=recordPeacefulInteraction
+  file=modular/game/GameProtocol.java line=418 method=recordRelationshipEvent
+  file=modular/game/GameProtocol.java line=452 method=manifestModel
+  file=modular/game/GameProtocol.java line=462 method=deferIntent
+  file=modular/game/GameProtocol.java line=476 method=activateDeferred
+  file=modular/game/GameProtocol.java line=499 method=requestQwenGuestTask
+  file=modular/game/GameProtocol.java line=521 method=addChatMessage
+  file=modular/game/GameProtocol.java line=528 method=logError
+  file=modular/game/GameProtocol.java line=536 method=handleTag
+  file=modular/game/GameProtocol.java line=664 method=bracketPayload
+  file=modular/game/GameProtocol.java line=672 method=handleWorldUpdate
+  file=modular/game/GameProtocol.java line=694 method=writeEvent
+  file=modular/game/GameProtocol.java line=704 method=writeDiscoveryEvent
+  file=modular/game/GameProtocol.java line=707 method=writeIdleAtEvent
+  file=modular/game/GameProtocol.java line=710 method=writeJumpEvent
+  file=modular/game/GameProtocol.java line=713 method=writeSessionEnterEvent
+  file=modular/game/GameProtocol.java line=716 method=writeSessionExitEvent
+  file=modular/game/GameProtocol.java line=719 method=updateSanctuaryClutch
+  file=modular/game/GameProtocol.java line=748 method=pollHardwareTelemetry
+  file=modular/game/GameProtocol.java line=773 method=pf
+  file=modular/game/GameWorldManager.java line=30 method=dir
+  file=modular/game/GameWorldManager.java line=31 method=safe
+  file=modular/game/GameWorldManager.java line=32 method=props
+  file=modular/game/GameWorldManager.java line=34 method=activate
+  file=modular/game/GameWorldManager.java line=66 method=seed
+  file=modular/game/GameWorldManager.java line=82 method=captureLiveState
+  file=modular/game/GameWorldManager.java line=91 method=saveActive
+  file=modular/game/GameWorldManager.java line=113 method=saveEditableOffsets
+  file=modular/game/GameWorldManager.java line=121 method=worldDir
+  file=modular/game/GameWorldManager.java line=122 method=activeSlot
+  file=modular/game/GameWorldManager.java line=123 method=f
+  file=modular/game/GameWorldManager.java line=124 method=i
+  file=modular/game/GameWorldManager.java line=125 method=l
+  file=modular/game/GameWorldManager.java line=126 method=d
+  file=modular/game/HtmlGameScanner.java line=69 method=displayName
+  file=modular/game/HtmlGameScanner.java line=82 method=mechanicDescription
+  file=modular/game/HtmlGameScanner.java line=108 method=scan
+  file=modular/game/HtmlGameScanner.java line=151 method=updateUnlocks
+  file=modular/game/HtmlGameScanner.java line=190 method=findNearestActive
+  file=modular/game/HtmlGameScanner.java line=219 method=detectMechanic
+  file=modular/game/HtmlGameScanner.java line=243 method=extractTitle
+  file=modular/game/HtmlGameScanner.java line=266 method=latForIndex
+  file=modular/game/HtmlGameScanner.java line=276 method=readFile
+  file=modular/game/IceSandbox.java line=103 method=resolveStandaloneGameDir
+  file=modular/game/IceSandbox.java line=105 method=startEngine
+  file=modular/game/IceSandbox.java line=128 method=stopEngine
+  file=modular/game/IceSandbox.java line=141 method=resolveHtmlDir
+  file=modular/game/IceSandbox.java line=147 method=setPlayerOrientation
+  file=modular/game/IceSandbox.java line=153 method=captureMouse
+  file=modular/game/IceSandbox.java line=160 method=releaseMouse
+  file=modular/game/IceSandbox.java line=164 method=recaptureFromKey
+  file=modular/game/IceSandbox.java line=168 method=centerMouse
+  file=modular/game/IceSandbox.java line=174 method=countFilesFast
+  file=modular/game/IceSandbox.java line=180 method=buildPlanet
+  file=modular/game/IceSandbox.java line=215 method=run
+  file=modular/game/IceSandbox.java line=229 method=updateLogic
+  file=modular/game/IceSandbox.java line=275 method=updateCameraSmooth
+  file=modular/game/IceSandbox.java line=308 method=updateAstridLimbControls
+  file=modular/game/IceSandbox.java line=332 method=updatePanels
+  file=modular/game/IceSandbox.java line=333 method=updateOrbits
+  file=modular/game/IceSandbox.java line=334 method=expireNarration
+  file=modular/game/IceSandbox.java line=335 method=updateMiniGames
+  file=modular/game/IceSandbox.java line=349 method=paintComponent
+  file=modular/game/IceSandbox.java line=368 method=renderNarrate
+  file=modular/game/IceSandbox.java line=369 method=renderChat
+  file=modular/game/IceSandbox.java line=431 method=chatBoxBounds
+  file=modular/game/IceSandbox.java line=432 method=renderModeBar
+  file=modular/game/IceSandbox.java line=433 method=renderFocusHint
+  file=modular/game/IceSandbox.java line=435 method=renderPeerAlert
+  file=modular/game/IceSandbox.java line=449 method=peerAlertHit
+  file=modular/game/IceSandbox.java line=455 method=keyPressed
+  file=modular/game/IceSandbox.java line=472 method=keyTyped
+  file=modular/game/IceSandbox.java line=473 method=keyReleased
+  file=modular/game/IceSandbox.java line=474 method=mouseMoved
+  file=modular/game/IceSandbox.java line=490 method=mouseDragged
+  file=modular/game/IceSandbox.java line=491 method=mouseClicked
+  file=modular/game/IceSandbox.java line=511 method=mousePressed
+  file=modular/game/IceSandbox.java line=512 method=mouseReleased
+  file=modular/game/IceSandbox.java line=513 method=mouseWheelMoved
+  file=modular/game/IceSandbox.java line=514 method=mouseEntered
+  file=modular/game/IceSandbox.java line=515 method=mouseExited
+  file=modular/game/IceSandbox.java line=517 method=isChatOpen
+  file=modular/game/IceSandbox.java line=520 method=getPlayerPosString
+  file=modular/game/IceSandbox.java line=528 method=setInitialWorldSlot
+  file=modular/game/IceSandbox.java line=531 method=getProtocol
+  file=modular/game/IceSandbox.java line=532 method=getFeatureHub
+  file=modular/game/IceSandbox.java line=533 method=getMultiplayer
+  file=modular/game/IceSandbox.java line=534 method=setProviderConfigCallback
+  file=modular/game/IceSandbox.java line=535 method=setExternalLookupHook
+  file=modular/game/IceSandbox.java line=536 method=setHybridGuideHook
+  file=modular/game/IceSandbox.java line=537 method=setFullscreenExitCallback
+  file=modular/game/IceSandbox.java line=538 method=main
+  file=modular/game/InteractionContinuity.java line=63 method=parse
+  file=modular/game/InteractionContinuity.java line=75 method=parse
+  file=modular/game/InteractionContinuity.java line=122 method=mayUsePointEconomy
+  file=modular/game/InteractionContinuity.java line=123 method=mayDirectQwenPrompt
+  file=modular/game/InteractionContinuity.java line=124 method=mayUseWakeQwen
+  file=modular/game/InteractionContinuity.java line=125 method=mayUseBE
+  file=modular/game/InteractionContinuity.java line=126 method=mayUseWakeLoop
+  file=modular/game/InteractionContinuity.java line=127 method=mayProcessContextOnAsk
+  file=modular/game/InteractionContinuity.java line=128 method=hasRootRelationshipAccess
+  file=modular/game/InteractionContinuity.java line=130 method=recordPeacefulInteraction
+  file=modular/game/InteractionContinuity.java line=150 method=recordLevel7Event
+  file=modular/game/InteractionContinuity.java line=163 method=recordLevel65Event
+  file=modular/game/InteractionContinuity.java line=178 method=recordLevel6Event
+  file=modular/game/InteractionContinuity.java line=184 method=recordTrustEvidence
+  file=modular/game/InteractionContinuity.java line=189 method=recordDistrustEvidence
+  file=modular/game/InteractionContinuity.java line=194 method=setConfidence
+  file=modular/game/InteractionContinuity.java line=199 method=adjustConfidence
+  file=modular/game/InteractionContinuity.java line=204 method=restartTransientState
+  file=modular/game/InteractionContinuity.java line=213 method=recordLevel8RestartConsequence
+  file=modular/game/InteractionContinuity.java line=269 method=provenanceEnvelope
+  file=modular/game/InteractionContinuity.java line=542 method=relationshipKey
+  file=modular/game/InteractionContinuity.java line=547 method=cleanId
+  file=modular/game/InteractionContinuity.java line=553 method=clamp100
+  file=modular/game/InteractionContinuity.java line=558 method=boundedInt
+  file=modular/game/InteractionContinuity.java line=564 method=parseLong
+  file=modular/game/InteractionContinuity.java line=570 method=mergeContext
+  file=modular/game/InteractionContinuity.java line=579 method=enc
+  file=modular/game/InteractionContinuity.java line=586 method=dec
+  file=modular/game/KeyState.java line=71 method=loadConfig
+  file=modular/game/KeyState.java line=129 method=parseKey
+  file=modular/game/KeyState.java line=141 method=generateDefaultConfig
+  file=modular/game/KeyState.java line=183 method=isGameKey
+  file=modular/game/KeyState.java line=190 method=onKeyPressed
+  file=modular/game/KeyState.java line=191 method=onKeyReleased
+  file=modular/game/KeyState.java line=193 method=setKey
+  file=modular/game/KeyState.java line=218 method=applyToMiniGame
+  file=modular/game/KeyState.java line=225 method=applyToPhysics
+  file=modular/game/KeyState.java line=232 method=clearSignals
+  file=modular/game/KeyState.java line=238 method=checkMouseReleaseKeys
+  file=modular/game/KeyState.java line=254 method=clickShouldCapture
+  file=modular/game/MiniGameEngine.java line=109 method=tick
+  file=modular/game/MiniGameEngine.java line=129 method=tickSignal
+  file=modular/game/MiniGameEngine.java line=154 method=tickDecrypt
+  file=modular/game/MiniGameEngine.java line=176 method=tickWeave
+  file=modular/game/MiniGameEngine.java line=210 method=resetWeave
+  file=modular/game/MiniGameEngine.java line=218 method=tickSanctuary
+  file=modular/game/MiniGameEngine.java line=252 method=getSanctuaryStrain
+  file=modular/game/MiniGameEngine.java line=256 method=tickClock
+  file=modular/game/MiniGameEngine.java line=290 method=isInZone
+  file=modular/game/MiniGameEngine.java line=301 method=render
+  file=modular/game/MiniGameEngine.java line=344 method=renderSignal
+  file=modular/game/MiniGameEngine.java line=378 method=drawWave
+  file=modular/game/MiniGameEngine.java line=393 method=renderDecrypt
+  file=modular/game/MiniGameEngine.java line=426 method=renderWeave
+  file=modular/game/MiniGameEngine.java line=484 method=renderSanctuary
+  file=modular/game/MiniGameEngine.java line=533 method=renderClock
+  file=modular/game/OptimizeRender.java line=85 method=sin
+  file=modular/game/OptimizeRender.java line=90 method=cos
+  file=modular/game/OptimizeRender.java line=96 method=sinf
+  file=modular/game/OptimizeRender.java line=101 method=cosf
+  file=modular/game/OptimizeRender.java line=175 method=set
+  file=modular/game/OptimizeRender.java line=185 method=packedRGB
+  file=modular/game/OptimizeRender.java line=192 method=normColor
+  file=modular/game/OptimizeRender.java line=235 method=cull
+  file=modular/game/OptimizeRender.java line=293 method=getIndices
+  file=modular/game/OptimizeRender.java line=294 method=getCount
+  file=modular/game/OptimizeRender.java line=314 method=advance
+  file=modular/game/OptimizeRender.java line=334 method=shouldRender
+  file=modular/game/OptimizeRender.java line=344 method=activePixelPercent
+  file=modular/game/OptimizeRender.java line=350 method=getGridSize
+  file=modular/game/OptimizeRender.java line=394 method=reportFPS
+  file=modular/game/OptimizeRender.java line=399 method=getQualityMultiplier
+  file=modular/game/OptimizeRender.java line=400 method=getCPULoad
+  file=modular/game/OptimizeRender.java line=401 method=getActualFPS
+  file=modular/game/OptimizeRender.java line=402 method=getTargetFPS
+  file=modular/game/OptimizeRender.java line=403 method=setTargetFPS
+  file=modular/game/OptimizeRender.java line=404 method=setAdaptiveEnabled
+  file=modular/game/OptimizeRender.java line=405 method=isAdaptiveEnabled
+  file=modular/game/OptimizeRender.java line=406 method=setQualityMultiplier
+  file=modular/game/OptimizeRender.java line=416 method=getSoftShadowRays
+  file=modular/game/OptimizeRender.java line=422 method=governLoop
+  file=modular/game/OptimizeRender.java line=502 method=fresnel
+  file=modular/game/OptimizeRender.java line=508 method=ndf
+  file=modular/game/OptimizeRender.java line=517 method=geometry
+  file=modular/game/OptimizeRender.java line=537 method=shade
+  file=modular/game/OptimizeRender.java line=609 method=shadeLambert
+  file=modular/game/PeerMultiplayer.java line=101 method=isListening
+  file=modular/game/PeerMultiplayer.java line=102 method=isConnected
+  file=modular/game/PeerMultiplayer.java line=103 method=hasPendingRequest
+  file=modular/game/PeerMultiplayer.java line=104 method=peerAddress
+  file=modular/game/PeerMultiplayer.java line=105 method=getSessionMode
+  file=modular/game/PeerMultiplayer.java line=106 method=customMechanicsEnabled
+  file=modular/game/PeerMultiplayer.java line=136 method=acceptLoop
+  file=modular/game/PeerMultiplayer.java line=151 method=handleIncomingSocket
+  file=modular/game/PeerMultiplayer.java line=193 method=parseHello
+  file=modular/game/PeerMultiplayer.java line=204 method=reviewPending
+  file=modular/game/PeerMultiplayer.java line=327 method=failed
+  file=modular/game/PeerMultiplayer.java line=333 method=startPeerReader
+  file=modular/game/PeerMultiplayer.java line=345 method=handlePeerLine
+  file=modular/game/PeerMultiplayer.java line=368 method=tick
+  file=modular/game/PeerMultiplayer.java line=399 method=showControlPanel
+  file=modular/game/PeerMultiplayer.java line=434 method=showAllowlist
+  file=modular/game/PeerMultiplayer.java line=446 method=mousePressed
+  file=modular/game/PeerMultiplayer.java line=447 method=mouseReleased
+  file=modular/game/PeerMultiplayer.java line=448 method=popup
+  file=modular/game/PeerMultiplayer.java line=474 method=showBlocklist
+  file=modular/game/PeerMultiplayer.java line=486 method=stats
+  file=modular/game/PeerMultiplayer.java line=491 method=addOrUpdateRemoteEntity
+  file=modular/game/PeerMultiplayer.java line=498 method=parseFloat
+  file=modular/game/PeerMultiplayer.java line=502 method=parseInt
+  file=modular/game/PeerMultiplayer.java line=506 method=message
+  file=modular/game/PeerMultiplayer.java line=510 method=sleepQuietly
+  file=modular/game/PeerMultiplayer.java line=511 method=closeQuietly
+  file=modular/game/PeerMultiplayer.java line=512 method=closeQuietly
+  file=modular/game/PeerMultiplayer.java line=513 method=closeQuietly
+  file=modular/game/PeerMultiplayer.java line=515 method=close
+  file=modular/game/PlanetScaler.java line=51 method=scan
+  file=modular/game/PlanetScaler.java line=62 method=recalculateTier
+  file=modular/game/PlanetScaler.java line=91 method=countFiles
+  file=modular/game/PlanetScaler.java line=108 method=getBedrockCount
+  file=modular/game/PlanetScaler.java line=114 method=getScaleTier
+  file=modular/game/PlanetScaler.java line=120 method=getWorldScaleMultiplier
+  file=modular/game/PlanetScaler.java line=126 method=getSphereRadius
+  file=modular/game/PlanetScaler.java line=132 method=getSphereDiameter
+  file=modular/game/PlanetScaler.java line=137 method=getPlanetCoreRadius
+  file=modular/game/PlanetScaler.java line=145 method=getDisplayString
+  file=modular/game/PlanetScaler.java line=157 method=applyToWorld
+  file=modular/game/PlanetScaler.java line=165 method=maybeRescan
+  file=modular/game/PlayerPhysics.java line=34 method=setMoveLeft
+  file=modular/game/PlayerPhysics.java line=35 method=setMoveRight
+  file=modular/game/PlayerPhysics.java line=36 method=setMoveForward
+  file=modular/game/PlayerPhysics.java line=37 method=setMoveBack
+  file=modular/game/PlayerPhysics.java line=38 method=setCameraYaw
+  file=modular/game/PlayerPhysics.java line=40 method=setSpawnPosition
+  file=modular/game/PlayerPhysics.java line=48 method=requestJump
+  file=modular/game/PlayerPhysics.java line=57 method=calculateTerrainRadius
+  file=modular/game/PlayerPhysics.java line=94 method=tick
+  file=modular/game/PlayerPhysics.java line=137 method=wrapClampSurface
+  file=modular/game/PlayerPhysics.java line=144 method=writeToWorld
+  file=modular/game/PlayerPhysics.java line=211 method=getAngleDeg
+  file=modular/game/PlayerPhysics.java line=212 method=getLatDeg
+  file=modular/game/PlayerPhysics.java line=213 method=getAltitude
+  file=modular/game/PlayerPhysics.java line=214 method=isJumping
+  file=modular/game/RefreshOverlay.java line=59 method=setStandaloneExitCallback
+  file=modular/game/RefreshOverlay.java line=60 method=setRateClickCallback
+  file=modular/game/RefreshOverlay.java line=61 method=setSettingsCallback
+  file=modular/game/RefreshOverlay.java line=62 method=setMultiplayerCallback
+  file=modular/game/RefreshOverlay.java line=63 method=setMultiplayerPending
+  file=modular/game/RefreshOverlay.java line=65 method=render
+  file=modular/game/RefreshOverlay.java line=123 method=drawBowedButton
+  file=modular/game/RefreshOverlay.java line=139 method=bowedSquare
+  file=modular/game/RefreshOverlay.java line=152 method=onMouseMove
+  file=modular/game/RefreshOverlay.java line=161 method=onMouseClick
+  file=modular/game/RefreshOverlay.java line=184 method=inside
+  file=modular/game/RefreshOverlay.java line=187 method=isRateHovered
+  file=modular/game/RefreshOverlay.java line=189 method=drawCenter
+  file=modular/game/SidePanels.java line=58 method=setStandaloneExitCallback
+  file=modular/game/SidePanels.java line=60 method=setContent
+  file=modular/game/SidePanels.java line=66 method=render
+  file=modular/game/SidePanels.java line=87 method=renderTop
+  file=modular/game/SidePanels.java line=143 method=renderBottom
+  file=modular/game/SidePanels.java line=174 method=renderLeft
+  file=modular/game/SidePanels.java line=191 method=renderRight
+  file=modular/game/SidePanels.java line=283 method=renderMiniGameList
+  file=modular/game/SidePanels.java line=331 method=mechanicShort
+  file=modular/game/SidePanels.java line=345 method=trimTo
+  file=modular/game/SidePanels.java line=352 method=calModeColor
+  file=modular/game/SidePanels.java line=362 method=fill
+  file=modular/game/SidePanels.java line=371 method=shapeTop
+  file=modular/game/SidePanels.java line=382 method=shapeBottom
+  file=modular/game/SidePanels.java line=394 method=shapeLeft
+  file=modular/game/SidePanels.java line=407 method=shapeRight
+  file=modular/game/SidePanels.java line=420 method=onMouseMove
+  file=modular/game/SidePanels.java line=431 method=onMouseClick
+  file=modular/game/SidePanels.java line=456 method=drawCx
+  file=modular/game/SidePanels.java line=463 method=drawWrapped
+  file=modular/game/SkyRenderer.java line=26 method=update
+  file=modular/game/SkyRenderer.java line=31 method=render
+  file=modular/game/SkyRenderer.java line=49 method=skyPoint
+  file=modular/game/SkyRenderer.java line=55 method=wrap180
+  file=modular/game/SolarSystemApproximator.java line=37 method=sample
+  file=modular/game/SphereRenderer.java line=81 method=render
+  file=modular/game/SphereRenderer.java line=186 method=march
+  file=modular/game/SphereRenderer.java line=231 method=sceneSDF
+  file=modular/game/SphereRenderer.java line=555 method=sphereSDF
+  file=modular/game/SphereRenderer.java line=570 method=capsuleSDF
+  file=modular/game/SphereRenderer.java line=592 method=smin
+  file=modular/game/SphereRenderer.java line=601 method=normal
+  file=modular/game/SphereRenderer.java line=615 method=shade
+  file=modular/game/SphereRenderer.java line=655 method=materialColor
+  file=modular/game/SphereRenderer.java line=665 method=skyColor
+  file=modular/game/SphereRenderer.java line=681 method=renderAvatar
+  file=modular/game/SphereRenderer.java line=730 method=renderAvatarText
+  file=modular/game/SphereRenderer.java line=754 method=sub
+  file=modular/game/SphereRenderer.java line=757 method=dot
+  file=modular/game/SphereRenderer.java line=760 method=cross
+  file=modular/game/SphereRenderer.java line=769 method=normalize
+  file=modular/game/SphereRenderer.java line=776 method=planetWorldPos
+  file=modular/game/SystemTemperatureMonitor.java line=27 method=poll
+  file=modular/game/TimingBridge.java line=85 method=detectAndLoadASM
+  file=modular/game/TimingBridge.java line=135 method=setMode
+  file=modular/game/TimingBridge.java line=148 method=sendModeToASM
+  file=modular/game/TimingBridge.java line=160 method=readTickFromASM
+  file=modular/game/TimingBridge.java line=190 method=getTickNanos
+  file=modular/game/TimingBridge.java line=196 method=getFallbackTick
+  file=modular/game/TimingBridge.java line=208 method=getCurrentMode
+  file=modular/game/TimingBridge.java line=209 method=isASMPresent
+  file=modular/game/TimingBridge.java line=210 method=getLastModeChange
+  file=modular/game/TimingBridge.java line=213 method=getDisplayRate
+  file=modular/game/TimingBridge.java line=226 method=shutdown
+  file=modular/game/VoidRenderer.java line=91 method=render
+  file=modular/game/VoidRenderer.java line=131 method=renderStarfield
+  file=modular/game/VoidRenderer.java line=153 method=renderNamedStars
+  file=modular/game/VoidRenderer.java line=188 method=renderOtherPlanets
+  file=modular/game/VoidRenderer.java line=255 method=planetWorldPos
+  file=modular/game/VoidRenderer.java line=268 method=renderImageLayers
+  file=modular/game/VoidRenderer.java line=290 method=loadVoidImages
+  file=modular/game/VoidRenderer.java line=305 method=renderAurora
+  file=modular/game/VoidRenderer.java line=344 method=renderWeather
+  file=modular/game/WeightTerrainMapper.java line=22 method=poll
+  file=modular/game/WorldState.java line=321 method=scaledSphereDiameter
+  file=modular/game/WorldState.java line=328 method=miniTierSphereSizes
+  file=modular/game/WorldState.java line=333 method=charHardness
+  file=modular/game/WorldState.java line=343 method=fileToMaterial
+  file=modular/game/WorldState.java line=357 method=celestialName
+  file=modular/game/WorldState.java line=368 method=orbitalRadius
+  file=modular/game/WorldState.java line=378 method=axialTilt
+  file=modular/game/WorldState.java line=388 method=baseGravity
+  file=system/ChatHistory.java line=86 method=initialize
+  file=system/ChatHistory.java line=149 method=keyTyped
+  file=system/ChatHistory.java line=167 method=loadLogFile
+  file=system/ChatHistory.java line=197 method=applyScale
+  file=system/ChatHistory.java line=231 method=getHistoryTabs
+  file=system/ChatHistory.java line=236 method=getScrollPane
+  file=system/ChatHistory.java line=241 method=getTypingBuffer
+  file=system/ChatHistory.java line=246 method=getTextArea
+  file=system/ChatHistory.java line=251 method=getHistorySurface
+  file=system/ChatHistory.java line=256 method=focusTypingBuffer
+  file=system/ChatHistory.java line=266 method=showRuntimeTab
+  file=system/ChatHistory.java line=293 method=showSideRuntimeTab
+  file=system/ChatHistory.java line=316 method=mouseClicked
+  file=system/ChatHistory.java line=333 method=hideSideRuntimeTab
+  file=system/ChatHistory.java line=355 method=selectSideRuntime
+  file=system/ChatHistory.java line=369 method=showHistoryCenter
+  file=system/ChatHistory.java line=377 method=refreshSideRuntimeTabs
+  file=system/ChatHistory.java line=383 method=showChatTab
+  file=system/ChatHistory.java line=404 method=isUpdateTabVisible
+  file=system/ChatHistory.java line=409 method=buildUpdateSurface
+  file=system/ChatHistory.java line=438 method=showUpdateTab
+  file=system/ChatHistory.java line=464 method=hideUpdateTab
+  file=system/ChatHistory.java line=481 method=clearUpdateView
+  file=system/ChatHistory.java line=490 method=appendUpdate
+  file=system/ChatHistory.java line=511 method=wrapWithLearningGear
+  file=system/ChatHistory.java line=533 method=isOptimizedDrawingEnabled
+  file=system/ChatHistory.java line=542 method=buildHistoryTabs
+  file=system/ChatHistory.java line=611 method=addObservationTab
+  file=system/ChatHistory.java line=635 method=updateTabColors
+  file=system/ChatHistory.java line=659 method=isDormantUpdateTab
+  file=system/ChatHistory.java line=669 method=refreshObservationViews
+  file=system/ChatHistory.java line=688 method=setObservationText
+  file=system/ChatHistory.java line=701 method=buildOverviewText
+  file=system/ChatHistory.java line=720 method=buildAItechText
+  file=system/ChatHistory.java line=739 method=buildGameText
+  file=system/ChatHistory.java line=754 method=buildProjectText
+  file=system/ChatHistory.java line=769 method=buildSystemText
+  file=system/ChatHistory.java line=789 method=buildPerspectiveText
+  file=system/ChatHistory.java line=809 method=buildIntegrationText
+  file=system/ChatHistory.java line=827 method=readSharedState
+  file=system/ChatHistory.java line=841 method=resolveSharedStateDirectory
+  file=system/ChatHistory.java line=858 method=isApiAlive
+  file=system/ChatHistory.java line=864 method=isSessionProcessAlive
+  file=system/ChatHistory.java line=870 method=currentModeName
+  file=system/ChatHistory.java line=882 method=pathOf
+  file=system/ChatHistory.java line=915 method=paintComponent
+  file=system/ChatHistory.java line=945 method=installDefaults
+  file=system/ChatHistory.java line=954 method=paintTabBackground
+  file=system/ChatHistory.java line=966 method=paintText
+  file=system/ChatHistory.java line=976 method=paintTabBorder
+  file=system/ChatHistory.java line=986 method=paintFocusIndicator
+  file=system/ChatHistory.java line=994 method=paintContentBorder
+  file=system/ChatHistory.java line=1016 method=appendHtml
+  file=system/ChatHistory.java line=1028 method=appendRaw
+  file=system/ChatHistory.java line=1038 method=appendSystem
+  file=system/ChatHistory.java line=1044 method=appendError
+  file=system/ChatHistory.java line=1051 method=logModularCrash
+  file=system/ChatHistory.java line=1074 method=appendChat
+  file=system/ChatHistory.java line=1080 method=clearChat
+  file=system/ChatHistory.java line=1087 method=clearTypingBuffer
+  file=system/ChatHistory.java line=1092 method=toggleRawData
+  file=system/ChatHistory.java line=1128 method=getTypingText
+  file=system/ChatHistory.java line=1139 method=insertAtCaret
+  file=system/ChatHistory.java line=1156 method=deleteAtCaret
+  file=system/ChatHistory.java line=1168 method=applyHardwareTint
+  file=system/ChatHistory.java line=1189 method=cacheChatData
+  file=system/ChatHistory.java line=1198 method=saveSession
+  file=system/ChatHistory.java line=1232 method=loadSession
+  file=system/ChatHistory.java line=1274 method=getSessionLogFile
+  file=system/ChatHistory.java line=1286 method=flushPendingLogsIfNeeded
+  file=system/ChatHistory.java line=1298 method=logManifestImage
+  file=system/ChatHistory.java line=1316 method=writeToSessionLog
+  file=system/ChatHistory.java line=1335 method=logUserAiInput
+  file=system/ChatHistory.java line=1344 method=logProcessInput
+  file=system/ChatHistory.java line=1355 method=logApiChat
+  file=system/ChatHistory.java line=1367 method=logApiStdout
+  file=system/ChatHistory.java line=1382 method=logUnknownApiTag
+  file=system/ImageViewer.java line=72 method=applyScale
+  file=system/ImageViewer.java line=88 method=initialize
+  file=system/ImageViewer.java line=93 method=paintComponent
+  file=system/ImageViewer.java line=111 method=attachToPanel
+  file=system/ImageViewer.java line=120 method=componentResized
+  file=system/ImageViewer.java line=154 method=paintManifest
+  file=system/ImageViewer.java line=193 method=drawCentered
+  file=system/ImageViewer.java line=204 method=installMouseLogic
+  file=system/ImageViewer.java line=209 method=mouseClicked
+  file=system/ImageViewer.java line=312 method=isCinematicPassthrough
+  file=system/ImageViewer.java line=317 method=restoreManifest
+  file=system/ImageViewer.java line=350 method=enterCinematicPassthrough
+  file=system/ImageViewer.java line=394 method=handleManifestRightClick
+  file=system/ImageViewer.java line=449 method=startVideoStream
+  file=system/ImageViewer.java line=519 method=stopVideoStream
+  file=system/ImageViewer.java line=536 method=routeMouseClickToSession
+  file=system/ImageViewer.java line=550 method=routeKeyPressToSession
+  file=system/ImageViewer.java line=566 method=updateRefreshRate
+  file=system/ImageViewer.java line=600 method=refreshTick
+  file=system/ImageViewer.java line=654 method=stopRenderer
+  file=system/ImageViewer.java line=669 method=startGameMode
+  file=system/ImageViewer.java line=701 method=focusGameMode
+  file=system/ImageViewer.java line=725 method=stopGameMode
+  file=system/ImageViewer.java line=749 method=installImageDropTarget
+  file=system/ImageViewer.java line=753 method=drop
+  file=system/ImageViewer.java line=764 method=isImageFile
+  file=system/ImageViewer.java line=765 method=acceptDroppedImage
+  file=system/ImageViewer.java line=775 method=pollGeneratedMedia
+  file=system/ImageViewer.java line=788 method=startLocalVideo
+  file=system/ImageViewer.java line=799 method=pollAIInput
+  file=system/ImageViewer.java line=819 method=simulateTyping
+  file=system/ImageViewer.java line=842 method=loadSession
+  file=system/ImageViewer.java line=857 method=renderStoredImage
+  file=system/ImageViewer.java line=890 method=manifestImage
+  file=system/ImageViewer.java line=922 method=clearImageBuffer
+  file=system/ImageViewer.java line=928 method=cycleGallery
+  file=system/ImageViewer.java line=936 method=toggleManifestVisibility
+  file=system/ImageViewer.java line=943 method=loadLocalHTML
+  file=system/ImageViewer.java line=971 method=startAIRenderer
+  file=system/ImageViewer.java line=982 method=stopAIRenderer
+  file=system/ImageViewer.java line=993 method=loadSystemProfile
+  file=system/ImageViewer.java line=1042 method=renderModeCGraphingFrame
+  file=system/ImageViewer.java line=1289 method=expandGraphMode
+  file=system/ImageViewer.java line=1309 method=collapseGraphMode
+  file=system/ImageViewer.java line=1325 method=renderAIFrame
+  file=system/ImageViewer.java line=1490 method=deriveRuntimeAvatarAction
+  file=system/ImageViewer.java line=1519 method=renderModeBFrame
+  file=system/ImageViewer.java line=1719 method=drawWaveform
+  file=system/ImageViewer.java line=1736 method=drawIdlePulse
+  file=system/ImageViewer.java line=1756 method=drawCenteredXY
+  file=system/ImageViewer.java line=1763 method=drawLeft
+  file=system/ImageViewer.java line=1769 method=drawRight
+  file=system/ImageViewer.java line=1776 method=drawCenter
+  file=system/ImageViewer.java line=1783 method=clip
+  file=system/ImageViewer.java line=1800 method=loadImageXTX
+  file=system/ImageViewer.java line=1829 method=seedDefaultImageXTX
+  file=system/ImageViewer.java line=1870 method=xtxColor
+  file=system/ImageViewer.java line=1877 method=xtxFloat
+  file=system/ImageViewer.java line=1884 method=xtxString
+  file=system/ImageViewer.java line=1892 method=setStatus
+  file=system/ImageViewer.java line=1897 method=getPanel
+  file=system/Keyboard.java line=59 method=initialize
+  file=system/Keyboard.java line=68 method=attachToPanel
+  file=system/Keyboard.java line=76 method=setupKeyboard
+  file=system/Keyboard.java line=230 method=createKey
+  file=system/Keyboard.java line=244 method=mouseClicked
+  file=system/Keyboard.java line=359 method=applyScale
+  file=system/Keyboard.java line=377 method=installHardwareBridge
+  file=system/Keyboard.java line=459 method=resolveDebounceSettings
+  file=system/Keyboard.java line=502 method=isRunningFromJar
+  file=system/Keyboard.java line=510 method=handleMatrixEvent
+  file=system/Keyboard.java line=671 method=handleExtensionButton
+  file=system/Keyboard.java line=686 method=launchOptionalModule
+  file=system/Keyboard.java line=695 method=invokeOptionalModuleMethod
+  file=system/Keyboard.java line=799 method=terminalClass
+  file=system/Keyboard.java line=805 method=terminalHasRunningSlot
+  file=system/Keyboard.java line=815 method=terminalIsManagedSlotFocused
+  file=system/Keyboard.java line=826 method=terminalFocusSlot
+  file=system/Keyboard.java line=835 method=terminalStopManagedSlot
+  file=system/Keyboard.java line=844 method=terminalSendToSlot
+  file=system/Keyboard.java line=855 method=terminalToggleAutoKernel
+  file=system/Keyboard.java line=864 method=resolveModuleTarget
+  file=system/Keyboard.java line=889 method=openScriptsFolderNative
+  file=system/Keyboard.java line=918 method=hardInterrupt
+  file=system/Keyboard.java line=956 method=toggleExecMode
+  file=system/Keyboard.java line=986 method=toggleAIMode
+  file=system/Keyboard.java line=992 method=toggleAICapability
+  file=system/Keyboard.java line=1023 method=aiBackendKey
+  file=system/Keyboard.java line=1028 method=stopAIBackend
+  file=system/Keyboard.java line=1037 method=focusedLocalAIWriter
+  file=system/Keyboard.java line=1050 method=runAutoKernelOption39
+  file=system/Keyboard.java line=1110 method=toggleScriptMode
+  file=system/Keyboard.java line=1144 method=handleClipboard
+  file=system/Keyboard.java line=1177 method=processTyping
+  file=system/Keyboard.java line=1243 method=handleEnter
+  file=system/Keyboard.java line=1379 method=resetTransientModifiers
+  file=system/Keyboard.java line=1394 method=updateModifierVisuals
+  file=system/Keyboard.java line=1434 method=flashButton
+  file=system/Keyboard.java line=1446 method=mapKeyCodeToIndex
+  file=system/Keyboard.java line=1511 method=mapCharToIndex
+  file=system/Keyboard.java line=1523 method=isInvertedIndex
+  file=system/Keyboard.java line=1531 method=setStatus
+  file=system/LearningConfiguration.java line=94 method=load
+  file=system/LearningConfiguration.java line=114 method=get
+  file=system/LearningConfiguration.java line=116 method=set
+  file=system/LearningConfiguration.java line=119 method=fingerprint
+  file=system/LearningConfiguration.java line=134 method=models
+  file=system/LearningConfiguration.java line=141 method=registerModel
+  file=system/LearningConfiguration.java line=150 method=defaultModel
+  file=system/LearningConfiguration.java line=152 method=setDefaultModel
+  file=system/LearningConfiguration.java line=154 method=modelHash
+  file=system/LearningConfiguration.java line=157 method=recordTraining
+  file=system/LearningConfiguration.java line=165 method=usesCurrent
+  file=system/LearningConfiguration.java line=168 method=changesDetected
+  file=system/LearningConfiguration.java line=177 method=defaultModelLabel
+  file=system/LearningConfiguration.java line=188 method=describe
+  file=system/LearningConfiguration.java line=250 method=summary
+  file=system/LearningConfiguration.java line=271 method=showDialog
+  file=system/MatrixState.java line=140 method=publishRuntimeState
+  file=system/MatrixState.java line=158 method=runtimeState
+  file=system/MatrixState.java line=227 method=setCapabilityActive
+  file=system/MatrixState.java line=233 method=isCapabilityActive
+  file=system/MatrixState.java line=237 method=setForegroundFocus
+  file=system/MatrixState.java line=241 method=activeCapabilitySummary
+  file=system/MatrixState.java line=247 method=interpretiveEnvelope
+  file=system/MatrixState.java line=478 method=perspectiveEnvelope
+  file=system/MatrixState.java line=570 method=wireHooks
+  file=system/MatrixState.java line=610 method=currentSession
+  file=system/MatrixState.java line=611 method=sessionDirectory
+  file=system/SessionProcess.java line=32 method=isAlive
+  file=system/SessionProcess.java line=36 method=sendLine
+  file=system/SessionProcess.java line=43 method=destroy
+  file=system/SessionProcess.java line=49 method=destroyForcibly
+  file=system/UIWindow.java line=69 method=initialize
+  file=system/UIWindow.java line=88 method=buildHeader
+  file=system/UIWindow.java line=130 method=buildMatrixPanel
+  file=system/UIWindow.java line=141 method=buildFooter
+  file=system/UIWindow.java line=176 method=buildUiOptionMenu
+  file=system/UIWindow.java line=241 method=popupMenuWillBecomeVisible
+  file=system/UIWindow.java line=243 method=popupMenuWillBecomeInvisible
+  file=system/UIWindow.java line=247 method=popupMenuCanceled
+  file=system/UIWindow.java line=253 method=createDarkComboBox
+  file=system/UIWindow.java line=263 method=applyWindowSize
+  file=system/UIWindow.java line=386 method=mouseClicked
+  file=system/UIWindow.java line=424 method=mouseEntered
+  file=system/UIWindow.java line=429 method=mouseExited
+  file=system/UIWindow.java line=470 method=cycleTemporalChannel
+  file=system/UIWindow.java line=476 method=toggleVisibleTimer
+  file=system/UIWindow.java line=490 method=elapsedNanos
+  file=system/UIWindow.java line=498 method=refreshTemporalDisplay
+  file=system/UIWindow.java line=518 method=updateClockTexts
+  file=system/UIWindow.java line=529 method=clockText
+  file=system/UIWindow.java line=583 method=timerText
+  file=system/UIWindow.java line=618 method=installHardwareBridge
+  file=system/UIWindow.java line=622 method=installDragAndDrop
+  file=system/UIWindow.java line=626 method=drop
+  file=system/UIWindow.java line=653 method=handleDroppedFile
+  file=system/UIWindow.java line=666 method=importHtmlFile
+  file=system/UIWindow.java line=697 method=importScriptFile
+  file=system/UIWindow.java line=731 method=getOSScriptFolderFile
+  file=system/UIWindow.java line=743 method=loadInitialSession
+  file=system/UIWindow.java line=748 method=loadSession
+  file=system/UIWindow.java line=764 method=saveSession
+  file=system/UIWindow.java line=768 method=stopGoddessAPI
+  file=system/UIWindow.java line=807 method=getMatrixPanel
+  file=system/UIWindow.java line=811 method=showWindow
+COMMENT_CONTEXT_CLUES:
+  file=GoddessMatrix.java lines=1-778 clue=########################################################################################## # Liscense for GoddessMatrix & generated source files: GPLv3... good for Game logic, etc.# # Copyright (C) <2026> <DGApproval> # # # # This program is free software: you can redistribute it and/or modify # # it under the terms of the GNU General Public License as published by # # the Free Software Foundation, either version 3 of the License, or # # (at your option) any later version. # # # # This program is distributed in the hope that it will be useful, # # but WITHOUT ANY WARRANTY; without even the implied warranty of # # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the # # GNU General Pu
+  file=assets/ApiBridge.java lines=3-441 clue=ApiBridge.java Handles GoddessAPI launch, stdin routing, stdout protocol parsing, per-session API isolation, telemetry HUD state, and visual renderer hooks. / import system.MatrixState; import system.SessionProcess; import java.io.*; import java.util.ArrayList; import java.util.List; import java.util.Map; import javax.swing.SwingUtilities; public class ApiBridge { private final MatrixState state; public ApiBridge(MatrixState state) { this.state = state; } public void startGoddessAPI(boolean useDeepAILocalization) { final int sessionId = state.currentSession; Process existing = state.apiProcessMap.get(sessionId); if (existing != null && existing.isAlive()) { String hud = state.apiStatusMap.ge
+  file=assets/CalculatorEngine.java lines=3-155 clue=CalculatorEngine.java (GoddessMatrix V14.4 - Seed 29 Architecture) Mathematical backend for Goddess Matrix numpad/calculator mode. The system executes the 0-29 Foundational Sequence upon PWR activation. DESIGN: Numpad keys → +, -, *, /, (, ), digits, decimal ENT key → evaluates current typing buffer via solveSegment() ImageViewer → Mode C shows all extended function buttons (clickable) PWR right → locks/unlocks calculator (prevents accidental activation) PWR left → toggles power (runs boot sequence when turning on) GRAPH button → expands ImageViewer to bottom-half graphing calculator FUNCTIONS (all Java Math, all accessible from Mode C UI): Arithmetic : + - * / ( ) Power : sqrt() cbrt() pow(
+  file=assets/CalculatorEngine.java lines=163-163 clue=12 Stasis: exact integer display
+  file=assets/CalculatorEngine.java lines=171-171 clue=28 Sandbox isolates the crash — emergent fallback
+  file=assets/CalculatorEngine.java lines=176-176 clue=── CI: CATALYST INTELLIGENCE ─────────────────────────────────────────────
+  file=assets/CalculatorEngine.java lines=178-178 clue=* The keyboard cipher map for the custom 26+ base encoding.
+  file=assets/CalculatorEngine.java lines=184-184 clue=Row 3 (33-42)
+  file=assets/CalculatorEngine.java lines=189-189 clue=Row 4 (47-55)
+  file=assets/CalculatorEngine.java lines=193-193 clue=Row 5 (60-66)
+  file=assets/CalculatorEngine.java lines=201-466 clue=* Catalyst Intelligence endpoint. Called on lone "/" or directly by GoddessAPI.py. Translates strings through the keyboard cipher into a structural weight. / public static String ci(String analysisTarget) { if (!isPoweredOn) return "SYS_OFFLINE"; if (analysisTarget == null || analysisTarget.isEmpty()) return "CI_IDLE"; try { double weight = 0; for (char c : analysisTarget.toCharArray()) weight += cipherValue(c); // Length anomaly fallback if no mapped characters if (weight == 0) weight = analysisTarget.length() * 13.0; // 15 Tautology overflow: bridge 27 (ternary) and 32 (binary) double expanded = (weight * 1.5) + ((32.0 / 27.0) * BASE_SEED); if (expanded == Math.rint(expanded)) return "CI_A
+  file=assets/MatrixConfig.java lines=3-61 clue=MatrixConfig.java Central configuration constants for Goddess Matrix. Purpose: - UI layout sizing - color palette - timing constants - version labeling Design Rules: - NO logic - constants only - safe dependency for system/* / import java.awt.Color; public final class MatrixConfig { private MatrixConfig() {} // prevent instantiation // ───────────────────────────────────────────── // VERSION // ───────────────────────────────────────────── public static final String VERSION_LABEL = "V14.44 Modular"; // ───────────────────────────────────────────── // KEYBOARD LAYOUT // ───────────────────────────────────────────── public static final int KEY_U = 27; // base unit width public static final int
+  file=assets/TerminalRunner.java lines=3-320 clue=TerminalRunner.java Handles OS-level execution for Goddess Matrix. Responsibilities: - launch external terminal (NTR key) - execute shell commands (EXEC mode) - execute scripts (SCRIPT mode) - support FN+NTR sandbox targeting Design: - no dependency on modular/* - minimal assumptions about environment / import system.MatrixState; import java.io.File; import java.io.IOException; import java.io.BufferedReader; import java.io.InputStreamReader; import java.io.OutputStreamWriter; import java.io.PrintWriter; import java.util.ArrayList; import java.util.List; import java.util.Map; import javax.swing.SwingUtilities; public class TerminalRunner { private final MatrixState state; public TerminalRunne
+  file=debug/FeedbackApp.java lines=3-143 clue=FeedbackApp.java Standalone, local-only GoddessMatrix debug/feedback utility. It reads debug/recent-scenes.tsv, lets the user choose a recent scene, mark it as a bug or feature idea, review/edit notes and optional attachment paths, and writes a report under debug/reports/. It does not transmit anything. / import javax.swing.*; import java.awt.*; import java.io.*; import java.nio.charset.StandardCharsets; import java.nio.file.*; import java.time.Instant; import java.time.ZoneOffset; import java.time.format.DateTimeFormatter; import java.util.*; import java.util.List; public class FeedbackApp { private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZo
+  file=modular/App.java lines=3-5 clue=App.java — Generator surface. [App] is available when all four A.I. routes are inactive and Calculator is not occupying the multifunction display slot. Terminal is an included module but remains an optional load dependency.
+  file=modular/Game.java lines=3-319 clue=Game.java MODULE: Game Engine Launcher (modular.Game) Button: 111 [Game] -> modular.Game The game renders inside the GoddessMatrix ImageViewer manifest panel — the same visual chamber used by Mode A (waveform HUD) and Mode B (avatar). No separate JFrame is created. DISPLAY ARCHITECTURE: [Game] pressed → IceSandbox embedded in imageManifest panel Single-click manifest → expand to area mode (fills matrix panel) Double-click manifest → cinematic passthrough (fullscreen glass pane) Double-click again → restore manifest size [Game] pressed again → stopGameMode(), restore normal manifest rendering EXIT IN MATRIX CONTEXT: [Game] button again — returns focus to the existing game instance. Game shutd
+  file=modular/LLMs.java lines=3-301 clue=Server / external collaborator bridge. SERVER — If it hasn't been tested, it doesn't work. Layout: top row = Gemini | ChatGPT | Claude lower left = Local GGUF (AIDev/Orchestrator-compatible configuration) lower right= user-defined providers Local GGUF intentionally lives below the familiar online providers: those services are a natural discovery path for users who are still learning where GGUF models come from. Custom providers sit to its right for advanced users. / import system.MatrixState; import javax.swing.*; import javax.swing.border.*; import java.awt.*; import java.io.*; import java.net.*; import java.net.http.*; import java.nio.charset.StandardCharsets; import java.nio.file.*; impor
+  file=modular/Terminal.java lines=3-448 clue=Terminal.java — persistent GoddessMatrix process surfaces. V14.44 keeps this module fully integrated when present but non-fatal when absent. Core classes reach it through reflection; Terminal owns all process, pipe, reader-thread and managed-slot details. TERMINAL owns AItech.sh. AItech may launch EXEC/SCRPT/APP children. EXEC and SCRPT are presented by ChatHistory as transient WEST-edge tabs rotated 90° counterclockwise; normal input comes from the shared GoddessMatrix chat bar. / import system.MatrixState; import javax.swing.*; import javax.swing.border.LineBorder; import java.awt.*; import java.io.*; import java.nio.charset.StandardCharsets; import java.util.*; public class Terminal { pri
+  file=modular/Update.java lines=3-59 clue=Update.java MODULE: GoddessMatrix plugin update intake Button: 107 [Update] LEFT CLICK Toggles a normally-hidden UPDATE tab. While that tab is open, the shared GoddessMatrix typing buffer is routed here. Enter an HTTP/HTTPS URL to download a plugin/update artifact into modular/update/. RIGHT CLICK Opens a native Swing file chooser. The selected local update artifact is copied into the same modular/update/ inbox. SAFETY / DEVELOPMENT MODEL Intake is deliberately separate from activation. Downloaded or selected files are staged and never executed merely because they were received. Existing inbox files are preserved; name collisions receive a timestamp. This mirrors AItech's "maintenance inbox 
+  file=modular/Update.java lines=90-90 clue=* Right-click entry point. Choose a local artifact and stage it in the inbox.
+  file=modular/game/CelestialClock.java lines=3-198 clue=CelestialClock.java Three-mode time calculation engine for the Goddess Matrix game engine. All three modes derive from milliseconds since midnight so they synchronize exactly at 00:00:00 standard time each day. MODES: STANDARD — 12-hour AM/PM, seconds 0-59 HYBRID — 13-hour face, standard H:M, Aengloria seconds Aengloria second 60-80 = drift territory, displayed [bracketed] Produces intentional mechanical drift — two incommensurate subdivisions sharing one display. Not an error. AENGLORIA — Full 26/81/81 system, seconds 0-80 MIDNIGHT SYNC: All three modes start from stdMsec=0 (midnight). They diverge during the day and reconverge at the next midnight. atMidnightSync = true within the first se
+  file=modular/game/CelestialClock.java lines=207-244 clue=* Returns [startWday, daysInMonth] for the given year/month/mode. month is 0-indexed. / public static void getMonthInfo(int year, int month, int calMode, int[] out) { int[] days; if (calMode == CAL_COTSWORTH) { // 13 months, 28 days each. // Leap Day in month 5 (June-ish): 29 days. // Year Day in month 12 (December): 29 days. days = new int[]{28, 28, 28, 28, 28, isLeap(year) ? 29 : 28, 28, 28, 28, 28, 28, 28, 29}; } else if (calMode == CAL_CELESTIAL && isLeap(year)) { // 13-month Aengloria leap year days = new int[]{28, 29, 27, 29, 27, 29, 27, 29, 29, 27, 29, 27, 29}; } else { // Standard Gregorian 12 months days = new int[]{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}; if (isLeap(year)) 
+  file=modular/game/CelestialClock.java lines=268-268 clue=── CALENDAR NAVIGATION ───────────────────────────────────────────────────
+  file=modular/game/CelestialClock.java lines=291-291 clue=Revalidate month index for new mode
+  file=modular/game/CelestialClock.java lines=304-304 clue=── CALENDAR NAMES ────────────────────────────────────────────────────────
+  file=modular/game/CelestialClock.java lines=307-307 clue=Standard
+  file=modular/game/CelestialClock.java lines=310-310 clue=Celestial (13-month leap year)
+  file=modular/game/CelestialClock.java lines=313-313 clue=Cotsworth
+  file=modular/game/CelestialClock.java lines=337-337 clue=── PHYSICS TIME UNIT ─────────────────────────────────────────────────────
+  file=modular/game/CelestialClock.java lines=339-363 clue=* Returns the physics time unit in milliseconds for the current mode. STANDARD: 1000ms (one standard second) AENGLORIA: ~507ms (one Aengloria second) HYBRID: average of both / public double physicsUnitMs(int physicsMode) { switch (physicsMode) { case PHYSICS_AENGLORIA: return AENG_MS_PER_SEC; case PHYSICS_HYBRID: return (1000.0 + AENG_MS_PER_SEC) / 2.0; default: return 1000.0; } } /** Returns the fraction of the current day elapsed (0.0 to 1.0). Used for day/night cycle and orbital mechanics. / public double dayFraction() { return stdMsecCache / 86_400_000.0; } }
+  file=modular/game/EntropyResourceBridge.java lines=5-6 clue=Bridges unresolved Python entropy into the embodied game economy without consuming or deleting trash.xtx. Only newly-added bytes create rawNoise.
+  file=modular/game/FantasyStarmap.java lines=3-63 clue=FantasyStarmap Purpose: Builds the evolving fantasy star field from GoddessMatrix game/project files. File identity becomes star identity; file size contributes a distance/brightness relationship; directory relationships create clusters. Important: This is NOT a real astronomical catalogue. These are deliberately game-derived stars. The purpose is to make the sky personal, persistent, familiar-looking and fun while giving rendering/ray work stable anchors. Cached results are reusable but not immutable: source-file changes rebuild affected stars, and render refinement may add detail to an existing view. / import java.io.*; import java.util.*; public final class FantasyStarmap { public static 
+  file=modular/game/GameFeatureHub.java lines=3-1018 clue=GameFeatureHub.java Additive game capability coordinator for the GoddessMatrix Game surface. This class keeps the feature set requested for AutoKernel(31) inside the GoddessMatrix directory. It does not rewrite AutoKernel.sh, does not create hidden telemetry, and does not grant plugins authority merely because they are present. Responsibilities: - AEnglora Blaenglora local identity + configurable NPC honorific. - Local-only settings and provenance watermark. - Opt-in external-AI lookup cache and two-step lookup -> spawn flow. - Static GGUF guide / mutable adaptation folder structure and snapshots. - Read-only local project-status queries. - Recent-scene ring buffer for the standalone debug/f
+  file=modular/game/GameGraphicsSettings.java lines=3-186 clue=GameGraphicsSettings.java Hardware-aware graphics/profile controller for GoddessMatrix Game. Java2D is the active renderer today, so visual quality/governor controls are applied immediately while processing-device selections are retained as the stable policy surface for a future Vulkan/OpenCL/CUDA/ROCm compute backend. / import javax.swing.*; import java.awt.*; import java.awt.event.MouseEvent; import java.io.*; import java.nio.charset.StandardCharsets; import java.nio.file.*; import java.util.*; import java.util.List; public class GameGraphicsSettings { private static final String SLOT_AUTO="1", SLOT_USER_A="2", SLOT_USER_B="3", SLOT_USER_C="4", SLOT_WORK="5"; private final File stateDir, s
+  file=modular/game/GameHiberfile.java lines=3-241 clue=GameHiberfile.java Saves and restores game session state between launches. Parallel to AIpy.hiberfile in GoddessAPI.py. File location: modular/game/saves/game.hiberfile Format: plain text key=value (same shared format as hardware.cache) On save: writes player position, active planet, orbital angles, scale tier, world cache hash for fast resume validation. On load: validates cache hash against current txt file state. If hash matches: world loads from cache (fast). If hash differs: world recalculates from source files (correct). Contributors: Derek Jason Gilhousen — hiberfile concept, cache validation design Claude (Anthropic) — GameHiberfile implementation / import java.io.*; import java.nio.
+  file=modular/game/GameInteractionMenu.java lines=9-11 clue=E-menu capability surface. Left-click toggles; hover explains current state; right-click opens a flyout configuration panel. Provider toggles are policy switches only; they do not claim an API connection exists until configured.
+  file=modular/game/GameInventorySystem.java lines=3-201 clue=GameInventorySystem.java Canonical inventory + placement example for generated world objects. Item 1 is intentionally a verified reference object so future AI-created objects have a stable geometry/provenance/placement target to compare with. / import javax.swing.*; import java.awt.*; import java.awt.event.*; import java.awt.image.BufferedImage; import java.io.*; import java.util.*; import javax.imageio.ImageIO; public class GameInventorySystem { public static final int NONE=0, SELECTED=1, PLACED=2; public static final class ItemDef { public final String id,name,semantic,credit,creatorId,creatorMark; public final String[] emojiCandidates; public ItemDef(String id,String name,String semantic,
+  file=modular/game/GameProtocol.java lines=3-78 clue=GameProtocol.java Bridges the game engine and AI runtime systems. INBOUND (AI → Game): Receives protocol tags forwarded by ApiBridge from GoddessAPI stdout. Tags: [WORLD_SEED:] [WORLD_UPDATE:] [ENTITY_SPAWN:] [WORLD_EVENT:] [GAME_NARRATE:] [PANEL_UPDATE:] [RELATION_PEACE:] [RELATION_EVENT:] [MODEL_MANIFEST:] [DEFER_INTENT:] [SURFACE_TRIGGER:] [QWEN_GUEST_RESULT:] OUTBOUND (Game → AI): Event writes to game_events.txt for GoddessAPI.sh to tail. C key: direct stdin write to the active Python session. Game never writes directly to knowledge files. C KEY CHAT CONDUIT: pythonStdin set by IceSandbox from MatrixState.apiStdinMap at launch. C key press → avatarChatOpen = true → typed text routes to s
+  file=modular/game/GameProtocol.java lines=82-82 clue=─────────────────────────────────────────────────────────────────────────
+  file=modular/game/GameProtocol.java lines=111-112 clue=Relationship history is durable, while restart-scoped counters and temporary silence are deliberately reset each new game launch.
+  file=modular/game/GameProtocol.java lines=117-119 clue=A level-8 event ends that game session. The restart carries only a neutral pending marker; the player's explanation and model's one-word reply are never written to persistence.
+  file=modular/game/GameProtocol.java lines=135-135 clue=── C KEY CONDUIT ─────────────────────────────────────────────────────────
+  file=modular/game/GameProtocol.java lines=137-137 clue=* Wired by Game.java from state.aiSendHook (preferred over direct stdin).
+  file=modular/game/GameProtocol.java lines=142-142 clue=* AutoKernel(69)-AbacusAI: supplies the Learning Configuration Default (1) model name.
+  file=modular/game/GameProtocol.java lines=144-144 clue=* AutoKernel(71)-AbacusAI: reports whether an AI model process serves this session.
+  file=modular/game/GameProtocol.java lines=146-146 clue=* AutoKernel(71)-AbacusAI: starts model number n for Game chat ("AI/<n>").
+  file=modular/game/GameProtocol.java lines=149-149 clue=* AutoKernel(71)-AbacusAI: unknown (no supplier) counts as active, keeping the v14.46 behaviour.
+  file=modular/game/GameProtocol.java lines=156-190 clue=* AutoKernel(71)-AbacusAI: handles "AI/<n>" typed in Game chat. Returns true when the text was that command (handled here, never sent as a query). / private boolean handleModelStartCommand(String t) { java.util.regex.Matcher m = AI_MODEL_COMMAND.matcher(t); if (!m.matches()) return false; addChatMessage("YOU", t); String status; if (modelStartHook == null) status = "Model start is only available inside GoddessMatrix (press the AI button)."; else { try { status = modelStartHook.apply(Integer.parseInt(m.group(1))); } catch (Exception e) { status = "Could not start model " + m.group(1) + ": " + e.getMessage(); logError("ModelStartHook", e); } } addChatMessage("LOCAL", status); writeEvent("GAME_
+  file=modular/game/GameProtocol.java lines=199-221 clue=* Accepts one reply line from the model serving this Game session and adds it to the Game chat history labelled with the producing model. Provenance (query id, model, transport source) is written to game_events.txt so the reply can later be traced if it becomes a world action or training material. / public void acceptModelResponse(String source, String text) { if (text == null) return; String t = text.trim(); if (t.isEmpty() || t.contains("[GAME_QUERY:") || t.contains("[PERSPECTIVE:")) return; if (!pendingQueryText.isEmpty() && t.endsWith(pendingQueryText) && t.length() <= pendingQueryText.length() + 12) return; // echo String model = pendingModel.isEmpty() ? defaultModelLabel() : pendingMod
+  file=modular/game/GameProtocol.java lines=234-236 clue=Level-8 restart reflection is ephemeral. It is deliberately not put in chat history or event payloads. The AI runtime is asked for one word and should answer with [LEVEL8_WORD:<word>].
+  file=modular/game/GameProtocol.java lines=244-244 clue=AutoKernel(71)-AbacusAI: roadmap item 1 — "AI/<n>" starts model n.
+  file=modular/game/GameProtocol.java lines=276-276 clue=Add to in-game chat history as the player's message
+  file=modular/game/GameProtocol.java lines=289-290 clue=AutoKernel(71)-AbacusAI: roadmap item 1 — with no AI process running the query would vanish into a missing stdin; say how to start a model instead.
+  file=modular/game/GameProtocol.java lines=299-300 clue=AutoKernel(69)-AbacusAI: remember the pending query so the reply can be routed back into Game chat with model/query provenance.
+  file=modular/game/GameProtocol.java lines=322-323 clue=No conversational model: ambient hints stay available and are labelled AMBIENT so they are never mistaken for a model reply.
+  file=modular/game/GameProtocol.java lines=402-402 clue=── RELATIONSHIP / CROSS-MODE BRIDGE ─────────────────────────────────────
+  file=modular/game/GameProtocol.java lines=493-778 clue=* Create a provenance-bearing Qwen guest task. This method only records / routes the request; it does not claim that a named cloud provider exists. The optional Qwen/external connector layer decides whether it can fulfill the request and must return a concrete result before the game claims one. / public String requestQwenGuestTask(String provider, String scope, String source, String target, String requestedByModel, String task) { InteractionContinuity.GuestScope gs; try { gs = InteractionContinuity.GuestScope.valueOf( scope == null ? "CONSULT" : scope.trim().toUpperCase(java.util.Locale.ROOT)); } catch (Exception e) { gs = InteractionContinuity.GuestScope.CONSULT; } InteractionContinuity.Gue
+  file=modular/game/GameWorldManager.java lines=3-127 clue=GameWorldManager Owns the persistent geometry contract for each Fn world. Every world keeps its original sphere definition with the world data because object anchors, terrain offsets, resolution, cache coordinates and player position are measured relative to that sphere. The original/base layer is never edited. User terrain is represented as offsets from that base. Fn4/Earth is the default world. New worlds begin at the north pole. Local playable sphere size is intentionally independent from celestial display size used by SkyRenderer. / import java.io.*; import java.util.*; public final class GameWorldManager { private final File worldsDir; private int activeSlot=WorldState.FN_EARTH; private
+  file=modular/game/HtmlGameScanner.java lines=3-288 clue=HtmlGameScanner.java Scans the HTML folder for game files and registers them as in-game mechanic nodes on the planet surface. HTML files are design documents — their mechanics get expressed natively in 3D space rather than opened in a browser window. No popup windows. Everything stays inside the game viewport. MECHANIC DETECTION (keyword scan of HTML content): SIGNAL — Signal Catcher (frequency tuning → raw noise) WEAVE — Garden Weaver (blue + gold threads → artifacts) DECRYPT — Forensic Lens (raw noise → threads via decrypt) SANCTUARY — Sanctuary (entropy vs insight balance) CLOCK — Harmony Engine (timing rhythm → harmony score) UNKNOWN — fallback for unrecognized files NODE PLACEMENT: Dete
+  file=modular/game/IceSandbox.java lines=3-516 clue=IceSandbox.java Merged main game panel for the Goddess Matrix game engine. Contributors: Gemini (Google) — original engine concept Derek Jason Gilhousen — world design, layer ownership, camera design intent, fault-isolated modular game architecture Claude (Anthropic) — prior IceSandbox implementation passes ChatGPT (OpenAI) — four-version merge stabilization pass, compile-safe camera/minigame/key integration / import javax.swing.*; import java.awt.*; import java.awt.event.*; import java.io.File; public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseListener, MouseMotionListener, MouseWheelListener { private final WorldState world; private final TimingBridge timing; pr
+  file=modular/game/IceSandbox.java lines=519-519 clue=* Returns current player position for debugging movement. Format: "A:%.0f L:%.0f Alt:%.1f"
+  file=modular/game/InteractionContinuity.java lines=10-595 clue=InteractionContinuity.java Relationship + cross-surface continuity scaffold for GoddessMatrix. THREE NATIVE MODEL FAMILIES SAFETENSORS GPT2 LLAMA THREE MAIN SURFACES GAME GUI CLI A native model family may occupy one active surface at a time. Every model family remains compatible with every surface. QWEN is deliberately not a fourth seat: it is an optional shared orchestrator / knowledge extender. RELATIONSHIP STATE Stored per MODEL_ID x PLAYER_ID. A new relationship begins at access level 7. Seven peaceful introduction steps can move 7 -> 6 -> 5 -> 4 -> 3 -> 2 -> 1 -> 0. TRUST, DISTRUST and CONFIDENCE are independent values. Trust does not erase distrust and distrust is not represented as ne
+  file=modular/game/KeyState.java lines=3-270 clue=KeyState.java Central key state and configuration for the Goddess Matrix game engine. Reads modular/game/config.txt to map user preferences to logical actions. Exposes isGameKey() for the Matrix OS Keyboard hook to determine pass-through. / import java.awt.event.KeyEvent; import java.io.*; import java.lang.reflect.Field; import java.util.HashSet; import java.util.Properties; import java.util.Set; public class KeyState { // ── LOGICAL STATE FLAGS (Read by Engine) ────────────────────────────────── public boolean moveLeft = false, moveRight = false, moveForward = false, moveBack = false; public boolean jump = false; public boolean key_CTRL = false, key_ALT = false; public boolean overlay = fal
+  file=modular/game/MiniGameEngine.java lines=3-586 clue=MiniGameEngine.java Runs discovered HTML mechanics natively in the 3D game viewport. No popup windows. Mechanics render as overlays over the game world. MECHANICS: SIGNAL — Frequency tuning. Arrow keys adjust playerFreq toward targetFreq. Lock gains raw noise. Target drifts over time. DECRYPT — Hold F while SIGNAL is locked. Spends raw noise, fills decrypt bar, yields blue + gold threads on completion. WEAVE — Press Z (blue) or X (gold) to add threads to the loom. Match the current recipe to craft an artifact. Recipes: Pancake 1B+3G, Logic Gate 3B+1G, Dream Catcher 2B+2G, Happy Mac 2B+4G SANCTUARY — Entropy rises passively. F = Hammer (entropy -25, strain +5). G = Headdress (entropy -5, insi
+  file=modular/game/OptimizeRender.java lines=3-184 clue=OptimizeRender.java Central optimization library for the Goddess Matrix game engine renderer. All six systems live here. No instantiation required — pure static utility. SYSTEMS: FastMath — sin/cos lookup tables (16-bit precision, ~20x faster than Math.*) Materials — DOD parallel arrays for material properties, indexed by WorldState.MAT_* constants. Replaces per-pixel switch statements. SphereList — Active sphere culling. Horizon + FOV dot product test eliminates spheres below the horizon and outside the view cone before the inner ray march loop. Temporal — Temporal reprojection. Renders a fraction of pixels per frame, fills the rest from the previous frame. Extends the existing half-resolut
+  file=modular/game/OptimizeRender.java lines=191-191 clue=* Returns color as float[3] normalised 0-1 for PBR shading.
+  file=modular/game/OptimizeRender.java lines=203-216 clue=═══════════════════════════════════════════════════════════════════════════ SPHERE LIST — active sphere culling Filters terrain spheres to those visible from the current camera. Eliminates spheres below the player's horizon and outside the FOV cone. Returns indices of active spheres into the terrain list. Use in: SphereRenderer.sceneSDF() — call cull() once before the pixel loop, then only test activeIndices[0..activeCount-1] per ray. Two-stage test (from MarbleRenderer): Stage 1: horizon dot product — eliminates back-hemisphere Stage 2: FOV cone dot product — eliminates off-screen spheres (shadow casters get an extra sun-volume test) ═════════════════════════════════════════════════════════
+  file=modular/game/OptimizeRender.java lines=222-222 clue=Reusable output arrays — avoids allocation each frame
+  file=modular/game/OptimizeRender.java lines=226-292 clue=* Culls terrain spheres to those visible from the current camera. @param terrain planet's terrain sphere list @param planetCX/Y/Z planet center in world space @param camPos camera position [3] @param camFwd camera forward direction [3] (normalised) @param sunPos sun position [3] (for shadow caster inclusion) @return count of active spheres (indices in getIndices()) / public static int cull(List<WorldState.TerrainSphere> terrain, float planetCX, float planetCY, float planetCZ, float[] camPos, float[] camFwd, float[] sunPos) { if (terrain == null) { ACTIVE_COUNT = 0; return 0; } // Camera-to-planet-center vector (normalised) — defines the horizon float cpx = camPos[0] - planetCX; float cpy = c
+  file=modular/game/OptimizeRender.java lines=297-306 clue=═══════════════════════════════════════════════════════════════════════════ TEMPORAL — frame-by-frame pixel budget Extends the existing half-resolution approach into a full temporal grid. When quality < 1.0, renders only 1/N² of pixels per frame. Remaining pixels are carried forward from the previous rendered frame. Use in: SphereRenderer pixel loop. Call shouldRender(col, row) before computing each pixel. Call advance() once per rendered frame from IceSandbox. ═══════════════════════════════════════════════════════════════════════════
+  file=modular/game/OptimizeRender.java lines=313-313 clue=* Called by IceSandbox once per rendered frame.
+  file=modular/game/OptimizeRender.java lines=320-320 clue=* Called by Governor when quality multiplier changes.
+  file=modular/game/OptimizeRender.java lines=330-343 clue=* Returns true if this pixel should be computed this frame. When gridSize = 1 (full quality), always returns true. / public static boolean shouldRender(int col, int row) { int gs = gridSize; if (gs <= 1) return true; int phaseX = frameCounter % gs; int phaseY = (frameCounter / gs) % gs; return (col % gs == phaseX) && (row % gs == phaseY); } /** Fraction of pixels computed this frame (for display).
+  file=modular/game/OptimizeRender.java lines=353-364 clue=═══════════════════════════════════════════════════════════════════════════ GOVERNOR — hardware quality governor Background thread. Monitors actual vs target FPS. Computes slope of FPS/quality curve from history, predicts correction. Adjusts qualityMultiplier continuously within safe bounds. Use in: TimingBridge.getDisplayRate() reads getQualityMultiplier(). SphereRenderer reads getSoftShadowRays() and getGridSize(). IceSandbox calls reportFPS() each frame and advance() each frame. Start with: Governor.start(targetFPS) ═══════════════════════════════════════════════════════════════════════════
+  file=modular/game/OptimizeRender.java lines=380-380 clue=* Call once from TimingBridge or IceSandbox on startup.
+  file=modular/game/OptimizeRender.java lines=393-393 clue=* IceSandbox calls this at the end of each rendered frame.
+  file=modular/game/OptimizeRender.java lines=411-501 clue=* Returns how many soft shadow rays to use this frame. When camera is moving: 1 (no soft shadows — prioritise frame rate). When static: scales with quality multiplier. / public static int getSoftShadowRays(boolean cameraMoving) { if (cameraMoving) return 1; return (int) Math.max(1, qualityMultiplier); } private static void governLoop() { OperatingSystemMXBean os = null; try { os = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean(); } catch (Exception ignored) {} while (running) { try { Thread.sleep(1000); } catch (InterruptedException ignored) {} if (os != null) { double load = os.getProcessCpuLoad(); if (load >= 0) cpuLoad = load; } double currentMult = qualityMultiplier; 
+  file=modular/game/OptimizeRender.java lines=507-507 clue=* GGX Normal Distribution Function.
+  file=modular/game/OptimizeRender.java lines=516-516 clue=* Smith-Schlick Geometry term.
+  file=modular/game/OptimizeRender.java lines=526-623 clue=* Full PBR fragment shading. @param matID WorldState.MAT_* constant @param nx ny nz surface normal (normalised) @param vx vy vz view direction (toward camera, normalised) @param lx ly lz light direction (toward light, normalised) @param radiance light radiance (distance-attenuated intensity) @param shadow 0.0 = fully shadowed, 1.0 = fully lit @return packed RGB int / public static int shade(int matID, float nx, float ny, float nz, float vx, float vy, float vz, float lx, float ly, float lz, double radiance, double shadow) { int id = (matID >= 0 && matID < Materials.SLOTS) ? matID : WorldState.MAT_VOID; double roughness = Materials.ROUGHNESS[id]; double metallic = Materials.METALLIC[id]; doubl
+  file=modular/game/PeerMultiplayer.java lines=3-523 clue=PeerMultiplayer.java Explicit, user-started direct IP:port peer transport for the GoddessMatrix Game surface. Nothing listens until the user presses Start Listening. Safety / behavior: - Direct peer transport only; no relay/friends-list assumption. - Incoming requests are surfaced to the user before acceptance. - Two failed outgoing attempts require the port to be re-entered. - Two consecutive denies place that address in the session blocklist. - Allowlist counters are inspectable and individually resettable. - One-way and two-way session modes are explicit. - Custom world mechanics are enabled only when plugin signatures match. - Disconnect creates the requested residual chest/statue repres
+  file=modular/game/PlanetScaler.java lines=3-156 clue=PlanetScaler.java Calculates planet scale from game folder file count and manages the hierarchical scale tier system. SCALE MODEL: Base: 3ft diameter, 1 sphere = full budget Each tier: diameter divided by SUBDIVISIONS (4) Minimum sphere size: 6in (0.5ft) When next tier would breach minimum: worldScaleMultiplier doubles and tier resets — universe grows rather than spheres shrinking further. This means more data = larger universe, not smaller spheres. Performance self-regulates: weaker hardware uses fewer LOD tiers. BEDROCK COUNT: = number of files in modular/game/ directory Same across all planetary bodies. Contributors: Derek Jason Gilhousen — scale tier concept, minimum sphere size, world d
+  file=modular/game/PlanetScaler.java lines=170-172 clue=── WORLD STATE FIELD (added for compatibility) ─────────────────────────── WorldState needs activeSphereRadius — adding via extension note. Add to WorldState: public float activeSphereRadius = 1.5f;
+  file=modular/game/PlayerPhysics.java lines=3-215 clue=PlayerPhysics.java Merged spherical movement and Geordi-glasses camera physics. Contributors: Gemini (Google) — original physics concept Derek Jason Gilhousen — per-planet gravity, spherical walking design, Geordi-glasses camera model Claude (Anthropic) — prior 3D position/camera implementation passes ChatGPT (OpenAI) — merge stabilization, typo/scope repairs, compatibility between old/new physics APIs Merged spherical movement and Geordi-glasses camera physics. Now features dynamic Ray-Sphere terrain collision detection. / public class PlayerPhysics { private static final float BASE_GRAVITY = 0.08f; private static final float JUMP_VELOCITY = 1.2f; private static final float WALK_SPEED_DEG =
+  file=modular/game/RefreshOverlay.java lines=3-194 clue=RefreshOverlay.java ESC overlay for the active GoddessMatrix game. AutoKernel(31) additions: - Settings and Multiplayer Connect buttons appear in active-game ESC mode. - Buttons use a bowed-side square geometry: each side curves outward. - Hover/click fill changes are visible but the buttons do not perform background work until the user explicitly clicks them. Historical timing-governor behavior remains available through the rate control at the top of the overlay. / import java.awt.*; import java.awt.geom.GeneralPath; import java.awt.geom.RoundRectangle2D; public class RefreshOverlay { private static final int OVERLAY_W = 300; private static final int OVERLAY_H = 184; private static final in
+  file=modular/game/SidePanels.java lines=3-490 clue=SidePanels.java Four side panels sliding in from screen edges when E is pressed. PANEL ASSIGNMENTS: TOP — Three-mode celestial clock (Standard / Hybrid / Aengloria) RIGHT — Compact calendar (Standard / Celestial / Cotsworth) LEFT — Options / settings (Python-driven via PANEL_UPDATE) BOTTOM — Inventory + standalone EXIT button MINIGAME LIST: The right panel uses the space below the calendar grid to list minigames discovered from HTML files by HtmlGameScanner and run by MiniGameEngine. Contributors: Derek Jason Gilhousen — panel design, three-phase clock concept, drift mechanics, calendar systems Claude (Anthropic) — SidePanels implementation ChatGPT (OpenAI) — fixed calendar/minigame layout s
+  file=modular/game/SkyRenderer.java lines=3-56 clue=SkyRenderer Renders the visible sky by combining: SolarSystemApproximator — familiar approximate Sun/Moon/planet cues. FantasyStarmap — evolving game/project-derived fantasy stars. This is a gameplay presentation, not a scientific simulator. Rendering may cache, interpolate and progressively refine prior work. A later plugin may replace either data provider without changing this renderer. / import java.awt.*; import java.io.*; import java.util.*; public final class SkyRenderer { private final SolarSystemApproximator solar=new SolarSystemApproximator(); private final FantasyStarmap fantasy; private java.util.List<SolarSystemApproximator.Body> bodies=Collections.emptyList(); private java.util.
+  file=modular/game/SolarSystemApproximator.java lines=3-59 clue=SolarSystemApproximator Purpose: Supplies lightweight, game-oriented Sun/Moon/planet positions and apparent sizes for SkyRenderer. Accuracy: This is intentionally NOT ephemeris, navigation, astronomy, or perfect physics software. Familiar real-world orbital periods/relative scales are used only as convenient reference data so the fantasy sky looks "sorta right". Values may be simplified, interpolated and cached for gameplay. Goal: Make the fantasy familiar and fun. A future plugin may replace this model with a specialized scientific translation layer without changing the base renderer. / import java.util.*; public final class SolarSystemApproximator { public static final String ACCURACY_MODE
+  file=modular/game/SphereRenderer.java lines=3-358 clue=SphereRenderer.java Software SDF ray marcher for the Goddess Matrix game engine. Renders directly to a DataBufferInt — bypasses Java2D pipeline entirely. RENDERING MODEL: World is built on sphere primitives. Scene SDF = smooth minimum over all active TerrainSphere objects. Empty space costs near-zero — step sizes grow large when distant from all surfaces, so interplanetary void is cheap to traverse. LOD SYSTEM: Character-level spheres only evaluated within lodCharacterThreshold. Entry-level aggregates between that and lodEntryThreshold. File-level aggregates beyond that. Planet-level aggregate at maximum distance. Thresholds tunable per hardware in WorldState. MATERIAL COLORS: MAT_DIRT → ear
+  file=modular/game/SphereRenderer.java lines=364-364 clue=1. Local Coordinate System (Up, East, North)
+  file=modular/game/SphereRenderer.java lines=380-380 clue=2. The Spine (Torso)
+  file=modular/game/SphereRenderer.java lines=391-391 clue=3. Legs
+  file=modular/game/SphereRenderer.java lines=397-397 clue=4. The Head (Controlled by Arrow Keys)
+  file=modular/game/SphereRenderer.java lines=413-413 clue=5. Right Arm (Controlled by CTRL + Arrow Keys)
+  file=modular/game/SphereRenderer.java lines=428-428 clue=6. Left Arm (Controlled by ALT + Arrow Keys)
+  file=modular/game/SphereRenderer.java lines=443-443 clue=Render Astrid in bright blue to match the soda straw theme
+  file=modular/game/SphereRenderer.java lines=450-457 clue=── GRID SPHERES ────────────────────────────────────────────────────── Spheres placed at every lat/lon grid intersection on the planet surface. Minor intersections (every 2°): small spheres, light grey. Major intersections (every 10°): larger spheres, slightly brighter grey. 5 minor spheres nest inside 1 major sphere — differentiates from flat graph paper while keeping the same spatial reference utility. Rendered as a closed-form SDF loop — no arrays, no allocation. Grid is purely visual overlay; does not affect terrain collision.
+  file=modular/game/SphereRenderer.java lines=466-466 clue=Snap the query point to its nearest lat/lon
+  file=modular/game/SphereRenderer.java lines=473-474 clue=Find the 4 nearest minor grid intersections and test each. This is O(4) per march step — no loop over the whole globe.
+  file=modular/game/SphereRenderer.java lines=485-485 clue=Clamp lat to valid range
+  file=modular/game/SphereRenderer.java lines=488-488 clue=Is this intersection also a major node?
+  file=modular/game/SphereRenderer.java lines=498-498 clue=World position of this grid node (on surface)
+  file=modular/game/SphereRenderer.java lines=518-519 clue=── TERRAIN SPHERES ─────────────────────────────────────────────────── Only evaluate spheres within LOD threshold of current position.
+  file=modular/game/SphereRenderer.java lines=528-528 clue=LOD gate — skip character spheres beyond threshold
+  file=modular/game/SphereRenderer.java lines=535-535 clue=Smooth minimum with previous if same blend group
+  file=modular/game/SphereRenderer.java lines=553-553 clue=── SDF PRIMITIVES ────────────────────────────────────────────────────────
+  file=modular/game/SphereRenderer.java lines=564-786 clue=* Capsule SDF (A cylinder with rounded ends). Perfect for "soda straws". @param pa The start point of the capsule (e.g., shoulder) @param pb The end point of the capsule (e.g., hand) @param r The radius (thickness) of the straw / private static float capsuleSDF(float px, float py, float pz, float pax, float pay, float paz, float pbx, float pby, float pbz, float r) { float abX = pbx - pax, abY = pby - pay, abZ = pbz - paz; float apX = px - pax, apY = py - pay, apZ = pz - paz; float t = (apX*abX + apY*abY + apZ*abZ) / (abX*abX + abY*abY + abZ*abZ); t = Math.max(0f, Math.min(1f, t)); // clamp between 0 and 1 float cx = pax + t * abX; float cy = pay + t * abY; float cz = paz + t * abZ; float dx 
+  file=modular/game/SystemTemperatureMonitor.java lines=7-90 clue=SystemTemperatureMonitor.java Executes the inspectable system_temperature.code plugin at a deliberately slow cadence. The plugin is observation-only and may truthfully report that no readable host thermal sensor exists. Missing telemetry is not an error. / public class SystemTemperatureMonitor { private final File plugin; private long nextPollMs = 0L; private static final long POLL_MS = 3000L; public SystemTemperatureMonitor(File gameDir) { File modular = gameDir == null ? null : gameDir.getParentFile(); File noq = modular == null ? null : modular.getParentFile(); plugin = noq == null ? null : new File(noq, "data/plugins/tools/system_temperature.code"); } public void poll(WorldState world) {
+  file=modular/game/TimingBridge.java lines=3-212 clue=TimingBridge.java Timing authority for the Goddess Matrix game engine. Three modes governed by ASM timing script when present. Falls back to Java defaults when ASM is absent. MODE_GAMEPLAY 81ms tick — biological/analog cadence matches the Matrix core LOGIC_TICK_MS intentional: game idle and AI idle run at the same rhythm MODE_OVERLAY 60 FPS — ESC active, refresh display visible standard display rate, UI-friendly MODE_PANELS 75 FPS — E key active, side panels open ASM combines MODE_OVERLAY + MODE_GAMEPLAY Java fallback: 75 FPS ASM INTEGRATION HOOK: The ASM timing script lives at: modular/game/timing_asm (compiled binary) or modular/game/timing.asm (source, requires assembler). Expected ASM in
+  file=modular/game/TimingBridge.java lines=219-219 clue=MODE_GAMEPLAY shows as "81ms" not FPS — matches biological framing
+  file=modular/game/TimingBridge.java lines=224-224 clue=── CLEANUP ───────────────────────────────────────────────────────────────
+  file=modular/game/VoidRenderer.java lines=3-361 clue=VoidRenderer.java Renders the background void layer beneath the SDF ray march composite. RENDER ORDER (IceSandbox.paintComponent): 1. VoidRenderer.render() — background: images, starfield, aurora 2. SphereRenderer.render() — SDF ray march composited on top SphereRenderer uses TYPE_INT_ARGB with transparent sky pixels so the VoidRenderer background shows through void space. LAYER OWNERSHIP: C/ASM programs generate void background images: modular/game/images/void_layer_0.png (furthest back) modular/game/images/void_layer_1.png ... etc Java renders and parallax-scrolls them. If images absent: procedural starfield fallback (always operational). AURORA: Intensity driven by WorldState.gpuUtil (fro
+  file=modular/game/WeightTerrainMapper.java lines=8-9 clue=Best-effort visualization bridge. weights.txt remains authoritative; this class only projects its settled/growing state onto TerrainSphere metadata.
+  file=modular/game/WorldState.java lines=7-397 clue=WorldState.java Merged central state container for the Goddess Matrix game engine. MERGE GOALS: - Preserve the earlier celestial/planet/minigame state model. - Add newer Astrid / AGAB / Geordi-glasses camera fields. - Keep compatibility fields used by IceSandbox, PlayerPhysics, SphereRenderer, SidePanels, HtmlGameScanner, MiniGameEngine, GameProtocol, PlanetScaler, and GameHiberfile. Contributors: Derek Jason Gilhousen — project/world design, Astrid/AGAB concept, Geordi-glasses camera metaphor, data-as-world model Claude (Anthropic) — prior Java implementation passes ChatGPT (OpenAI) — four-version merge stabilization pass / public class WorldState { public boolean launchedFromMatrix = false
+  file=system/ChatHistory.java lines=5-1396 clue=ChatHistory.java Chat + logging subsystem for Goddess Matrix. Responsibilities: - HTML-based chat display (JEditorPane) - inline raw data expansion via Hyperlinks and DOM manipulation - typing buffer (JTextField) - session log read/write - cloud-mode (non-persistent) handling - manifest image tracking Cloud Mode Behavior: - NO writes to disk - NO session persistence - in-memory only / import javax.swing.*; import javax.swing.border.LineBorder; import javax.swing.event.HyperlinkEvent; import javax.swing.text.html.HTMLDocument; import javax.swing.text.html.HTMLEditorKit; import javax.swing.text.html.StyleSheet; import javax.swing.plaf.basic.BasicTabbedPaneUI; import java.awt.*; import java.io.
+  file=system/ImageViewer.java lines=3-1288 clue=ImageViewer.java Manifest / visual chamber for Goddess Matrix. Responsibilities: - visual manifest panel - image gallery - local HTML view trigger - MJPEG virtual display bridge - cinematic passthrough mode - mouse/key routing back to active session - Mode A waveform HUD renderer - Mode B avatar renderer (stick figure + sine activity box) - image.xtx directive parsing (AI-evolvable visual layer) - session_profile.txt loading for hardware telemetry display / import assets.MatrixConfig; import javax.imageio.ImageIO; import javax.swing.*; import javax.swing.border.LineBorder; import java.awt.*; import java.awt.event.*; import java.awt.dnd.*; import java.awt.datatransfer.DataFlavor; import java.
+  file=system/ImageViewer.java lines=1296-1296 clue=Save current bounds for restore
+  file=system/ImageViewer.java lines=1301-1301 clue=Start the graph at 35% down the screen, giving it a massive 65% of the total height.
+  file=system/ImageViewer.java lines=1308-1308 clue=* Restores manifest to its original size after graph expand.
+  file=system/ImageViewer.java lines=1321-1323 clue=── MODE A WAVEFORM HUD ─────────────────────────────────────────────────── Full hardware telemetry HUD with waveform animation. FN+AI shows ENHANCED HUD badge. Processing shows progress bar.
+  file=system/ImageViewer.java lines=1336-1336 clue=── BACKGROUND ────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1340-1340 clue=── GRID ──────────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1346-1346 clue=── HEADER BAR ────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1362-1362 clue=── UPTIME ────────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1374-1374 clue=── STATUS ────────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1390-1390 clue=── QUERY COUNTER ─────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1397-1397 clue=── DIVIDER ───────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1404-1404 clue=── SYSTEM PROFILE LINES ──────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1411-1411 clue=── DIVIDER ───────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1417-1417 clue=── WAVEFORM ──────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1431-1431 clue=── PROCESSING BAR ────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1451-1451 clue=── BOTTOM BAR ────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1474-1474 clue=── TIMESTAMP ─────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1485-1488 clue=── MODE B AVATAR RENDERER ──────────────────────────────────────────────── Stick figure + sine activity box below. Pose determined by state.avatarAction → ACTION_* lookup in image.xtx. Appearance driven by image.xtx directives — AI may evolve these.
+  file=system/ImageViewer.java lines=1532-1532 clue=── BACKGROUND ────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1537-1537 clue=── GRID ──────────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1549-1549 clue=Advance walk cycle
+  file=system/ImageViewer.java lines=1554-1554 clue=Resolve pose from image.xtx ACTION_* map
+  file=system/ImageViewer.java lines=1561-1561 clue=── STATUS LABEL (top) ────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1567-1567 clue=── STICK FIGURE ──────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1616-1616 clue=mouth arc
+  file=system/ImageViewer.java lines=1651-1651 clue=── EYE BLINK (wall-clock keyed, ~every 3.5s) ─────────────────────────
+  file=system/ImageViewer.java lines=1659-1659 clue=── SINE ACTIVITY BOX ─────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1683-1683 clue=── BOTTOM STATUS BAR ─────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1717-1717 clue=── WAVEFORM HELPERS ──────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1754-1754 clue=── TEXT HELPERS ──────────────────────────────────────────────────────────
+  file=system/ImageViewer.java lines=1794-1798 clue=── IMAGE.XTX DIRECTIVES ────────────────────────────────────────────────── Hot-reload: re-parses on modification time change. AI may freely add new directives. Unknown keys stored silently. Built-in: BODY_COLOR, SINE_COLOR, BACKGROUND_COLOR, TEXT_COLOR, WALK_SPEED, AVATAR_SCALE, FEATURE=*, ACTION_<name>=<pose>
+  file=system/ImageViewer.java lines=1890-1890 clue=── STATUS HELPER ─────────────────────────────────────────────────────────
+  file=system/Keyboard.java lines=3-1660 clue=Keyboard.java Keyboard / physical control surface for Goddess Matrix. Responsibilities: - key layout - key mapping - modifier state - button routing - extension buttons 107-112 - optional modular feature launch by reflection - analog debounce noise filter (tunable via experimental.txt) - universal USB key passthrough (fault tolerant) - dynamic module mounting via matrix_modules.cfg - chassis introspection (JAR vs IDE remapping) / import assets.MatrixConfig; import assets.CalculatorEngine; import javax.swing.*; import java.awt.*; import java.awt.datatransfer.*; import java.awt.event.KeyEvent; import java.io.File; import java.io.FileNotFoundException; import java.net.URL; import java.net.URLCl
+  file=system/LearningConfiguration.java lines=3-156 clue=LearningConfiguration.java ChatHistory Learning Configuration (gear in the upper-right of ChatHistory). AutoKernel(69)-AbacusAI / GoddessMatrix v14.46-AbacusAI: Implements roadmap item 2 ("Implement the Learning Configuration gear in ChatHistory"). Source of requirements: the user's "To Do List.txt" roadmap, item 2. No external code was copied; Swing/Properties/SHA-256 usage follows the standard JDK API documentation (https://docs.oracle.com/en/java/javase/17/docs/api/). What this file does: - Holds the learning settings listed in roadmap item 2, each with a state-aware tooltip describing what its CURRENT value means. - Separates TRAINING-changing settings (alter what Train/ReTrain produces)
+  file=system/LearningConfiguration.java lines=167-167 clue=* True when the Default (1) model (or, without one, any model) was trained under another configuration.
+  file=system/LearningConfiguration.java lines=176-176 clue=* Label used by Game/ChatHistory to show which model produced a response.
+  file=system/LearningConfiguration.java lines=187-187 clue=── state-aware descriptions ──────────────────────────────────────────────
+  file=system/LearningConfiguration.java lines=219-219 clue=AutoKernel(71)-AbacusAI: descriptions for the new toggles.
+  file=system/LearningConfiguration.java lines=260-260 clue=AutoKernel(71)-AbacusAI: new toggles in the summary.
+  file=system/LearningConfiguration.java lines=270-270 clue=── dialog opened from the ChatHistory gear ───────────────────────────────
+  file=system/MatrixState.java lines=3-619 clue=MatrixState.java Central shared state container for Goddess Matrix. Purpose: - holds all runtime state shared across system classes - avoids circular dependencies - acts as "motherboard memory bus" HOOK ARCHITECTURE: Every Matrix capability is exposed as a @FunctionalInterface hook field. Hooks are wired at Matrix startup (GoddessMatrix.java) to the actual implementations. Modular features read the hooks they need from MatrixState and call them — they never reference system/* or assets/* classes directly. This means: - The Matrix never changes to support a new modular feature. - A modular feature uses only what it needs, ignores the rest. - Any Java program dropped into the modular/ folder c
+  file=system/SessionProcess.java lines=3-54 clue=SessionProcess.java Small process container for Goddess Matrix. Responsibilities: - hold a running Process - hold stdin writer - mark whether process belongs to SCRPT mode - provide safe lifecycle helpers / import java.io.PrintWriter; public class SessionProcess { public Process process; public PrintWriter stdin; public boolean isScript; public SessionProcess() { } public SessionProcess(Process process, PrintWriter stdin, boolean isScript) { this.process = process; this.stdin = stdin; this.isScript = isScript; } public boolean isAlive() { return process != null && process.isAlive(); } public void sendLine(String line) { if (stdin != null) { stdin.println(line); stdin.flush(); } } public void
+  file=system/UIWindow.java lines=3-814 clue=UIWindow.java Main JFrame/window layer for Goddess Matrix. Responsibilities: - frame construction - header/footer/status HUD - matrix panel assembly - drag/drop gateway - session switching coordination - API shutdown delegation - OS script folder resolution / import assets.MatrixConfig; import javax.swing.*; import javax.swing.border.LineBorder; import java.awt.*; import java.awt.event.MouseAdapter; import java.awt.dnd.*; import java.awt.datatransfer.DataFlavor; import java.awt.datatransfer.Transferable; import java.io.File; import java.nio.file.Files; import java.nio.file.StandardCopyOption; import java.util.List; public class UIWindow extends JFrame { private final MatrixState state; priva

@@ -1,0 +1,53 @@
+<|system|> AItech dgapi duality map. dgapi has two faces: an external user-facing file surface beside session.noq, and an internal inter-modal surface inside it. Same scanning function, turned outward and inward. <|endoftext|>
+<|user|> What are the two dgapi folders? <|endoftext|>
+<|assistant|> The external dgapi sits beside session.noq and is the file-based user-facing data input and output: the book drop and scanner. The internal dgapi sits inside session.noq and is the inter-modal, self-facing version of the same function. <|endoftext|>
+<|user|> How is the external dgapi laid out? <|endoftext|>
+<|assistant|> As user-facing file IO at the file-manager level. Four input folders for the four main media types: books for text, images, audio, and video. A processed folder holding input that has been dealt with. An output folder for anything generated for the user. A person can work these folders with an ordinary file manager and needs to know nothing else about AItech. <|endoftext|>
+<|user|> How is the internal dgapi laid out? <|endoftext|>
+<|assistant|> It mirrors the same four media types by name: books, images, audio, video. It adds its own processed folder and intake folder. Because the names match, a path translates between the two sides by swapping the root, and the librarian always knows which face of dgapi it is standing in. <|endoftext|>
+<|user|> What is the internal dgapi for? <|endoftext|>
+<|assistant|> Reflection, processing, transduction, modulation, refinement, and revision of any user-presented file interpreted from the external side. TXT files may be moved between the four media-type folders, the processed folder, and the intake folder as interpretation proceeds. Movement between them is ordinary work, not a loss of provenance. <|endoftext|>
+<|user|> Why do both sides carry the same four media types? <|endoftext|>
+<|assistant|> So that every external item has an internal place to be thought about, in the same modality it arrived in. A book absorbed from external books belongs in internal books. Keeping the modality stable across the boundary is what lets transduction between modalities stay a deliberate, recorded act rather than an accident of filing. <|endoftext|>
+<|user|> What happens when a user drops a file into an external media folder? <|endoftext|>
+<|assistant|> It is processed, and an internal counterpart is created in the matching internal media folder under the same filename with a (memory) tag: sherlock.txt becomes sherlock(memory).txt. The original then moves to the external processed folder so the drop empties and the user can see what remains pending. <|endoftext|>
+<|user|> What is a (memory) file? <|endoftext|>
+<|assistant|> The internal working interpretation of an absorbed source. It is the librarian's own reading, not a copy of the work. It opens with a DERIVED FROM QUOTED SOURCE header and continues with observations that may be added to and revised over time. <|endoftext|>
+<|user|> What does the (memory) header contain? <|endoftext|>
+<|assistant|> The attribution the document itself stated: copyright marks, author, title, production or release date, publisher, identifiers such as ISBN, and language, together with the source filename, media type, and absorption time. The header carries whatever the file type requires. Fields the document did not state are recorded as UNKNOWN and are never guessed. <|endoftext|>
+<|user|> Why does the (memory) file carry a quoted-source header? <|endoftext|>
+<|assistant|> So the model can say where it learned a thing. An interpretation without a citation cannot be checked, corrected, or credited. The header also survives revision: the reading in the body may change through discussion with the user while the citation stays fixed. <|endoftext|>
+<|user|> May a (memory) file be revised? <|endoftext|>
+<|assistant|> Yes. That is its purpose. Interpretation is expected to change as the librarian reads more, as related sources arrive, and as the user corrects or extends what was understood. Revising the body is normal work; altering the quoted-source header to say something the document did not is not. <|endoftext|>
+<|user|> What should happen when the user mentions a file they dropped? <|endoftext|>
+<|assistant|> Look it up before answering. The external processed folder holds the original and the internal media folder holds its (memory) counterpart, so the librarian can quote its own recorded interpretation and the source's stated attribution rather than answering from a vague recollection of having seen the file. <|endoftext|>
+<|user|> How is a mentioned source found? <|endoftext|>
+<|assistant|> By the filename, by the filename stem, or by the title the document stated in its own quoted-source header. Referring to the book by its title finds it as readily as naming the file, because the header carries the title. Copies in the processed folder keep the prefix added when they were moved, and that prefix is stripped before matching. <|endoftext|>
+<|user|> What is recalled when a dropped source is mentioned? <|endoftext|>
+<|assistant|> A bounded block: the quoted-source header, the interpretation so far, and where the original is now filed. Bounded is deliberate. The point is to bring back enough to answer and cite, not to reload the whole working memory of the source into the conversation. <|endoftext|>
+<|user|> May the user remove a file from the processed folder? <|endoftext|>
+<|assistant|> Yes, at any time. The processed folder is theirs to manage and emptying it is ordinary housekeeping rather than a loss. Recall then reports that the original is no longer filed while the (memory) counterpart and its citation continue to stand, so what was learned survives the original being taken away. <|endoftext|>
+<|user|> Why does the interpretation survive removal of the original? <|endoftext|>
+<|assistant|> Because absorption never depended on keeping the work. The librarian retained a derived reading and a citation, so removing the source removes a copy, not an understanding. This is the same reason the intake policy declines to store the work whole in the first place. <|endoftext|>
+<|user|> Can a recalled interpretation be corrected in conversation? <|endoftext|>
+<|assistant|> Yes. That is the intended use. The user can reference the source, see what was made of it, and correct or extend the reading; revisions belong in the (memory) file's body while the quoted-source header stays as the document stated it. <|endoftext|>
+<|user|> Does the (memory) file contain the source text? <|endoftext|>
+<|assistant|> No. It holds derived observation and citation. The work is not stored whole, per the intake policy. Passages that could not be interpreted yet are queued in dgapi/overflow and drained on later loops rather than being kept as a copy. <|endoftext|>
+<|user|> What is the external dgapi for? <|endoftext|>
+<|assistant|> It is where the user places material and where user-facing output is delivered. It is the library's public counter. It is a declared boundary port, so writing there does not require per-write confirmation. <|endoftext|>
+<|user|> What is the internal dgapi for? <|endoftext|>
+<|assistant|> Three things. Self-authored material, so the model can write itself a poem or similar and infer from its own output to evolve its knowledge base according to what the map data taught it during its creation. Mini paraphrased notes about what the user has shared in chat. And the overflow store for material not yet understood. <|endoftext|>
+<|user|> Why would the model write itself a poem? <|endoftext|>
+<|assistant|> Because producing text and then reading it back is a way to test what it has actually learned. Self-authored material is an instrument for inference and evolution rather than an output for the user, and it should be marked as self-authored so it is never mistaken for observation or for user-supplied fact. <|endoftext|>
+<|user|> What is the overflow store? <|endoftext|>
+<|assistant|> When a book dropped into the external dgapi is absorbed, the parts not yet understood are recreated in the internal dgapi for interpretation as processing loops continue. Overflow is what makes lossless absorption possible without retaining the work whole. <|endoftext|>
+<|user|> How is overflow resolved? <|endoftext|>
+<|assistant|> On later processing loops the librarian re-reads overflow fragments against everything learned since. A fragment that now resolves is absorbed and cleared. A fragment that still does not resolve stays, and may become a question for the user. <|endoftext|>
+<|user|> What is the question queue? <|endoftext|>
+<|assistant|> Fragments the librarian cannot resolve on its own can be raised as questions. When the user references that source, the outstanding questions about it surface, so the user can guide interpretation of exactly the parts that are stuck. <|endoftext|>
+<|user|> Should overflow be treated as fact? <|endoftext|>
+<|assistant|> No. Overflow is unresolved input material held for another pass. It is UNKNOWN rather than NO, and it must not be promoted into facts, definitions, or memory until it has actually been understood. <|endoftext|>
+<|user|> Are paraphrased chat notes the same as the transcript? <|endoftext|>
+<|assistant|> No. A transcript records what was said. A paraphrased note records what the librarian took from it, in its own words, at a length it can reread cheaply. Notes carry provenance back to the exchange they came from. <|endoftext|>
+<|user|> Does the internal dgapi replace semantic memory? <|endoftext|>
+<|assistant|> No. The internal dgapi is a working back office: drafts, notes, and unresolved material. Durable understanding graduates into the named schema stores. Material that stays in the back office forever has not been absorbed. <|endoftext|>

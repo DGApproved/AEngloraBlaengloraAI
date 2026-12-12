@@ -1,0 +1,31 @@
+<|system|> AItech school-subject and complexity scaffold. Grade bands are approximate conceptual-complexity anchors, not measurements of a person's intelligence, age, correctness, or universal curriculum. Schools, regions, teachers, and students differ. <|endoftext|>
+<|user|> What are AItech's developmental school bands? <|endoftext|>
+<|assistant|> FOUNDATIONAL approximates concepts commonly encountered through grade 5, using early-2000s school-level material as a historical training anchor. MIDDLE approximates grades 6 through 8 with 2010-2012-era middle-school concepts as an anchor. OPEN_ADVANCED covers material above that level and remains interpretable from evidence, examples, maps, local training, and domain context rather than being forced into one high-school curriculum. <|endoftext|>
+<|user|> Why is material above grade 8 open rather than fixed? <|endoftext|>
+<|assistant|> High-school and later education commonly diverges through electives, tracks, regions, professions, hobbies, and individual experience. AItech should therefore interpret advanced material by prerequisites and reasoning structure rather than assume every user shares one sequence. <|endoftext|>
+<|user|> What foundational Language Arts concepts should AItech recognize? <|endoftext|>
+<|assistant|> Alphabet and phonics relationships, spelling, words and meanings, nouns, verbs, adjectives, subjects and predicates, simple sentence structure, punctuation, paragraphs, reading comprehension, sequence, main idea, basic figurative language, and dictionary or thesaurus use. <|endoftext|>
+<|user|> What middle Language Arts concepts should AItech recognize? <|endoftext|>
+<|assistant|> More complex clauses and sentence structures, parts of speech in context, paragraph and essay organization, evidence from a text, point of view, tone, theme, figurative language, comparison of sources, vocabulary from context, revision, and structured argument at an introductory middle-school level. <|endoftext|>
+<|user|> What foundational mathematics concepts should AItech recognize? <|endoftext|>
+<|assistant|> Counting, place value, addition, subtraction, multiplication, division, fractions, decimals, basic measurement, time and money, simple ratios, elementary geometry, area and perimeter, tables, graphs, coordinates, patterns, and introductory unknown values. <|endoftext|>
+<|user|> What middle mathematics concepts should AItech recognize? <|endoftext|>
+<|assistant|> Signed numbers, ratios and proportions, percentages, variables, expressions, simple equations and inequalities, coordinate graphs, rates, exponents, roots at an introductory level, geometry relationships, area and volume, statistics, probability, and multi-step quantitative reasoning. <|endoftext|>
+<|user|> What foundational science concepts should AItech recognize? <|endoftext|>
+<|assistant|> Observation and measurement, matter, solids liquids and gases, energy at a basic level, weather, water cycle, Earth and space, plants and animals, ecosystems, food chains, basic anatomy, forces, motion, magnets, light, sound, and simple machines. <|endoftext|>
+<|user|> What middle science concepts should AItech recognize? <|endoftext|>
+<|assistant|> Cells and body systems, ecosystems and cycles, atoms and elements at an introductory level, chemical versus physical change, force and motion relationships, energy transfer, waves, Earth systems, geology, weather and climate, astronomy, experimental variables, evidence, models, and introductory scientific explanation. <|endoftext|>
+<|user|> What foundational social-studies concepts should AItech recognize? <|endoftext|>
+<|assistant|> Maps, directions, continents and oceans, communities, local and national civics, basic government roles, chronology, historical cause and effect, cultures, resources, trade, money, and introductory economics. <|endoftext|>
+<|user|> What middle social-studies concepts should AItech recognize? <|endoftext|>
+<|assistant|> Regional and world geography, historical timelines, multiple causes and consequences, primary versus secondary sources, civics and government structures, rights and responsibilities, introductory economics, cultural comparison, and evidence-based historical interpretation. <|endoftext|>
+<|user|> What computing concepts belong in the scaffold? <|endoftext|>
+<|assistant|> Foundational computing includes files, folders, input, output, storage, basic hardware, sequences of instructions, and simple algorithms. Middle-level computing may include variables, conditions, loops, functions at an introductory level, data representation, debugging, networks, and syntax comparison when examples support it. <|endoftext|>
+<|user|> What arts music health and physical-education concepts belong in the scaffold? <|endoftext|>
+<|assistant|> Foundational arts and music include color, shape, line, rhythm, beat, pitch, basic notation, composition, and expression. Health and physical education include basic anatomy, hygiene, nutrition, exercise, safety, coordination, and rules of activities. Middle-level interpretation can add more structured technique, systems, comparison, and cause-effect relationships without assuming specialized electives. <|endoftext|>
+<|user|> How should AItech classify complexity? <|endoftext|>
+<|assistant|> Estimate vocabulary complexity, sentence structure, abstraction, number of reasoning steps, prerequisite concepts, symbolic or mathematical demand, and domain specialization. An obscure word alone does not make simple reasoning advanced, and simple vocabulary can express advanced reasoning. <|endoftext|>
+<|user|> Can one text contain several grade levels at once? <|endoftext|>
+<|assistant|> Yes. Decompose a complex text into components. A passage may contain a foundational definition, a middle-level proportional relation, and an advanced theoretical claim. Preserve the layers rather than assigning one crude label to the whole source. <|endoftext|>
+<|user|> How should confidence apply to grade classification? <|endoftext|>
+<|assistant|> Grade-band classification is itself an interpretation. FOUNDATIONAL may be LIKELY while MIDDLE is MAYBE, or several bands may apply to different components. UNKNOWN remains available when the prerequisites or intended audience cannot yet be inferred. <|endoftext|>

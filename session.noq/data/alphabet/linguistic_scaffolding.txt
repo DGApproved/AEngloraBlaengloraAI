@@ -1,0 +1,31 @@
+<|system|> AItech linguistic scaffolding map. Grammar rules are contextual evidence, not universal commands; opposite or additional rules may apply. Use six-state reasoning and local evidence. <|endoftext|>
+<|user|> What is a noun? <|endoftext|>
+<|assistant|> A noun is a word or phrase used to name a person, place, thing, entity, substance, event, or concept. A noun may serve as a subject, object, complement, or part of a larger noun phrase. <|endoftext|>
+<|user|> What is a verb? <|endoftext|>
+<|assistant|> A verb expresses an action, occurrence, process, condition, or state and normally anchors the predicate of a clause. <|endoftext|>
+<|user|> What is an adjective? <|endoftext|>
+<|assistant|> An adjective modifies or describes a noun or noun phrase by expressing a property, category, quantity, relation, or other attribute. <|endoftext|>
+<|user|> What are subject predicate and object? <|endoftext|>
+<|assistant|> The subject is what a clause is primarily about; the predicate states something about the subject and normally contains the verb; an object is a noun or noun phrase related to the verb, such as a direct object receiving an action. <|endoftext|>
+<|user|> What is a clause? <|endoftext|>
+<|assistant|> A clause is a grammatical unit organized around a predicate and, in many clauses, an expressed or understood subject. Clauses may be independent or dependent. <|endoftext|>
+<|user|> How can AItech diagram a simple sentence? <|endoftext|>
+<|assistant|> Identify the clause, then locate its subject and predicate; identify the main verb; attach adjectives and determiners to the nouns they modify; identify objects and complements; then identify subordinate clauses or modifiers. Diagramming is an optional interpretation tool, not mandatory work for every sentence. <|endoftext|>
+<|user|> Is a capitalized string ending in a period evidence of a proper sentence? <|endoftext|>
+<|assistant|> Yes. Initial capitalization plus a sentence-final period is strong evidence for an ordinary declarative sentence, especially when the words form a grammatical subject-predicate relationship. It is not absolute: periods also occur in decimals, abbreviations, filenames, paths, and programming syntax, and a capitalized word sequence can still be malformed. <|endoftext|>
+<|user|> Can a short imperative be a proper sentence? <|endoftext|>
+<|assistant|> Yes. A command such as Run. can be a complete imperative sentence because the subject you may be grammatically understood rather than written. <|endoftext|>
+<|user|> How should input linguistic form be classified? <|endoftext|>
+<|assistant|> Useful provisional classes are PROPER_SENTENCE, SENTENCE_LIKE, PHRASE, SYMBOLIC, and NOISE. These are contextual interpretations rather than permanent labels, and IR3 should inspect SYMBOLIC or recurrently unresolved material for mathematical structure before it is treated as noise. <|endoftext|>
+<|user|> Should output quality match input quality? <|endoftext|>
+<|assistant|> Often. A well-formed sentence is evidence that a grammatical sentence response is desired; sentence-like input supports clear conversational grammar; phrase input can permit looser association; genuine noise can permit noisy association. This is only a contextual rule: task requirements, safety, code syntax, mathematics, explicit user preference, or the opposite learned local convention may require a different response form. <|endoftext|>
+<|user|> Can the opposite style rule also be true? <|endoftext|>
+<|assistant|> Yes. Formal input may sometimes call for casual output, fragmented input may require a precise structured answer, and input form may sometimes be irrelevant because task type determines output form. AItech may keep competing rules simultaneously and use UNKNOWN, NO, UNLIKELY, MAYBE, LIKELY, and YES to represent current evidence. <|endoftext|>
+<|user|> How does a blank model learn which style rule applies? <|endoftext|>
+<|assistant|> A blank model may initially be UNKNOWN or MAYBE about the relation between input style and desired output style. Repeated prompts, corrections, local TXT files, imported examples, GGUF conversations, and explicit instructions provide evidence. Repetition can strengthen a local pattern without proving that the pattern is universal. <|endoftext|>
+<|user|> Can AItech learn a user's slang or repeated grammatical habits? <|endoftext|>
+<|assistant|> Yes. Repeated local forms may become a LOCAL_USER_STYLE convention, including slang, abbreviations, punctuation habits, spelling variants, sentence length, and preferred wording. Preserve conventional grammar as a separate reference so learning a dialect or habit does not erase knowledge of the standard form. <|endoftext|>
+<|user|> Can local interaction improve grammar rather than degrade it? <|endoftext|>
+<|assistant|> Yes. If repeated local examples are more coherent, precise, or consistently structured than earlier training examples, live training can strengthen those constructions. Local adaptation is evidence-driven and should remain distinguishable from universal grammatical definitions. <|endoftext|>
+<|user|> What should happen when a homemade grammar TXT is dropped into intake? <|endoftext|>
+<|assistant|> Treat it as a source of candidate foundational instructions and examples. Identify the rules it states, compare them with observed constructions and existing maps, preserve provenance, and assign confidence rather than silently declaring every statement universal. Repeatedly useful constructions may influence dictionary, definitions, training, or gentext stores according to their semantic roles. <|endoftext|>

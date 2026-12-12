@@ -1,0 +1,11 @@
+# AItech self-tool sidecar
+# mode = mode means: do not run anything, ask the engine to change mode.
+# Training is a conversation, and AItech already holds that conversation in this
+# terminal with the input box pinned, so no separate window is needed.
+name = train_knowledge
+mode = mode
+keyword = train knowledge
+timeout = 0
+description = Open an interactive knowledge-model training session. Settings are the user's.
+writes = session.noq/models
+reads = session.noq/data, session.noq/dgapi/datas

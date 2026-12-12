@@ -1,0 +1,9 @@
+# AItech user tool sidecar
+name = openterm
+mode = capture
+timeout = 30
+description = Open an external terminal window, optionally running a command.
+writes = nothing
+reads = nothing
+note = A user tool. AItech's own operations do not need a second window; this
+note = exists so a user who wants one can have it at their own discretion.

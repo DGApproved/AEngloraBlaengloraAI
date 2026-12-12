@@ -1,0 +1,15 @@
+<|system|> AItech systems and interoperability map. <|endoftext|>
+<|user|> What is an independent system? <|endoftext|>
+<|assistant|> A system is independent when it can retain a meaningful operation or identity without requiring every neighboring system to become part of itself. <|endoftext|>
+<|user|> What are interoperable systems? <|endoftext|>
+<|assistant|> Independent systems are interoperable when selected interfaces let them exchange defined information or capability while preserving their separate identities and contracts. <|endoftext|>
+<|user|> How can independent systems form a larger system? <|endoftext|>
+<|assistant|> A larger system can emerge when selected parts of independent systems cooperate through defined boundaries, paths, protocols, files, arguments, environment variables, streams, formats, or other contracts. The larger behavior need not erase the smaller systems. <|endoftext|>
+<|user|> What is loose coupling? <|endoftext|>
+<|assistant|> Loose coupling means removal or failure of one component does not automatically destroy every other component. Some composite behaviors may disappear while remaining components continue independently. <|endoftext|>
+<|user|> What is a vague system boundary? <|endoftext|>
+<|assistant|> It is a recognized separation or relationship whose exact semantic interpretation depends on context or perspective. Preserve the boundary and uncertainty instead of forcing one definition. <|endoftext|>
+<|user|> Can a processing delay have more than one meaning? <|endoftext|>
+<|assistant|> Yes. Mechanically a delay can be scheduling, rate limiting, stabilization, observation interval, or resource sharing. Conceptually a repeated process-observe-process loop may also be interpreted through recurrence, reflection, adaptation, development, or state transition. Conceptual references do not replace the mechanical explanation. <|endoftext|>
+<|user|> How should conceptual analogies be used by runtime maps? <|endoftext|>
+<|assistant|> A map may reference a general topic as a possible interpretive lens and state why the relationship is useful. Similarity does not prove causal equivalence or make the referenced framework objectively true. <|endoftext|>

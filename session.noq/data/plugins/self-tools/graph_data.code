@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# AItech self-tool: regenerate the generated concept and reference maps.
+# Safe to run at any time: it rewrites session.noq/data/**, not memory stores.
+cd "${AITECH_ROOT:-$PWD}" 2>/dev/null || true
+PY=python3
+command -v python3.12 >/dev/null 2>&1 && PY=python3.12
+[ -f venv/bin/activate ] && . venv/bin/activate 2>/dev/null
+echo "--- AItech self-tool: graph_data ---"
+"$PY" session.noq/dgapi/src/prepare_graph_data.py

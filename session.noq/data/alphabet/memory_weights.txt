@@ -1,0 +1,48 @@
+<|user|> What is weights.txt and how is it formatted? <|endoftext|>
+<|assistant|> weights.txt is the localized semantic token-importance ledger. It is not a neural network parameter file. Format: a section header in square brackets for each named memory filename such as [dictionary.txt] followed by tab-separated word and value pairs one per line sorted descending by value. Example: [facts.txt] then verified tab 12 then confirmed tab 8. The same word can have different weights in different sections because importance is local to each semantic store. <|endoftext|>
+<|user|> How does weights.txt get updated? <|endoftext|>
+<|assistant|> weights.txt is updated by update_memory_weights on every read and write of a named memory file. Writes increment word frequencies by 1.0 per token. Reads increment by 0.1 so reading a file has a smaller weight impact than writing. Reclassification events increment by 1.5 for the destination file to emphasise the newly promoted content. The ledger is rewritten atomically via a temporary file to prevent corruption. weights rebuild recalculates from scratch from current file contents. <|endoftext|>
+<|user|> How does the training pipeline use weights.txt? <|endoftext|>
+<|assistant|> train_base_multimodal_decayv2.py loads weights.txt from dgapi/system/ and generates a training record from its content with a MEMORY_WEIGHTS_LEDGER tag. train_m_K_e.py similarly reads the ledger and includes it in the knowledge engine corpus so the multi-bank model understands that word importance differs by semantic store. The live ledger is used by the orchestrator's semantic_memory_context_for_prompt to score which memory files are most relevant to the current prompt. <|endoftext|>
+<|user|> What are the current top weights in weights.txt? <|endoftext|>
+<|assistant|> [MEMORY_WEIGHTS_SAMPLE] # AItech localized semantic token-importance ledger
+# Each section corresponds to one named memory file.
+# Values are local importance weights, not neural-network parameters.
+
+[@born]
+amdream.txt::'852	57
+amdream.txt::'fhat	57
+amdream.txt::'hhat	57
+amdream.txt::'ohat	57
+amdream.txt::'shat	57
+amdream.txt::'uhat	57
+amdream.txt::'weat	57
+amdream.txt::'whac	57
+amdream.txt::'whae	57
+amdream.txt::'whal	57
+amdream.txt::'whas	57
+amdream.txt::'whatais	57
+amdream.txt::'whathis	57
+amdream.txt::'whatiis	57
+amdream.txt::'whattis	57
+amdream.txt::'whatwis	57
+amdream.txt::'whatzis	57
+amdream.txt::'whay	57
+amdream.txt::'whlt	57
+amdream.txt::'whut	57
+amdream.txt::'wjat	57
+amdream.txt::'wkat	57
+amdream.txt::-a0f'	57
+amdream.txt::-c_bining'	57
+amdream.txt::-d	57
+amdream.txt::-ech_py	57
+amdream.txt::-uistic_interech'	57
+amdream.txt::-v97'	57
+amdream.txt::0435	57
+amdream.txt::1048'	57
+amdream.txt::10a00_'	57
+amdream.txt::10a26-1	57
+amdream.txt::1774s	57
+amdream.txt::1804s	57
+amdream.txt::1812s	57
+amdream.tx <|endoftext|>

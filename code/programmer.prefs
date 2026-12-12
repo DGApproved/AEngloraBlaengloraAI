@@ -1,0 +1,62 @@
+# AItech PROGRAMMER/PROG language-layout registry
+# ------------------------------------------------------------
+# Add languages by copying one complete [language] section.
+# Each folder line contains comma+space separated file types in [brackets].
+# "qwen prompt" is the language-specific coding instruction used while that language has an open project.
+# "active projects" contains project folder names in {curly braces}.
+# PROG reads this file dynamically; user/developer edits are preserved.
+#
+# Example:
+# [rust]
+# source = [.rs]
+# configure = [.toml, .lock, .sh, .txt]
+# build = [.rlib, .o]
+# program = [binary]
+# comments = [.rs, .toml, .lock, .txt]
+# qwen prompt = You are the coding engine for a Rust project. Generate Rust artifacts only in the declared AItech stage paths.
+# active projects = {}
+
+[asm]
+source = [.asm, .s]
+configure = [.sh, .ld, .lds, .txt]
+build = [.o, .obj]
+program = [binary, executable]
+comments = [.asm, .s, .ld, .lds, .txt]
+qwen prompt = You are the coding engine for an ASM project. Generate assembly for the project's recorded host OS/architecture and configured toolchain: use NASM-style .asm where appropriate and clang/GAS-style .s for macOS Apple Silicon when indicated. Respect AItech stage paths exactly. Never substitute Python, C, or another high-level language for ASM.
+active projects = {}
+
+[c]
+source = [.c, .h]
+configure = [.sh, .mk, Makefile, .cmake, .txt]
+build = [.o, .obj]
+program = [binary, executable]
+comments = [.c, .h, .mk, .cmake, .txt]
+qwen prompt = You are the coding engine for a C project. Generate C source and project configuration/build artifacts only in the declared AItech stage paths. Do not substitute another programming language unless explicitly requested.
+active projects = {}
+
+[java]
+source = [.class]
+configure = [.sh, .txt, .mf, MANIFEST.MF]
+build = [.java]
+program = [.jar]
+comments = [.java, .class, .jar, .txt]
+qwen prompt = You are the coding engine for a Java project using AItech's intentional layout: .java in build, .class in source after compilation, configuration in configure, and .jar in program. Do not normalize this layout.
+active projects = {}
+
+[bash]
+source = []
+configure = [.txt, .env]
+build = []
+program = [.sh]
+comments = [.sh, .txt]
+qwen prompt = You are the coding engine for a Bash project. Generate Bash/shell artifacts in the declared AItech stage paths. Do not substitute Python or another language unless explicitly requested.
+active projects = {}
+
+[python]
+source = []
+configure = [.txt, requirements.txt, pyproject.toml]
+build = []
+program = [.py]
+comments = [.py, .txt, .toml]
+qwen prompt = You are the coding engine for a Python project. Generate Python artifacts in the declared AItech stage paths and preserve project-specific comments/context.
+active projects = {}

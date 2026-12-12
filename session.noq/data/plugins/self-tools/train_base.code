@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# AItech self-tool: base-model training. A real, runnable plugin.
+#
+# Two routes reach the same training, and both are legitimate:
+#   from inside AItech   type "train base" -- the engine switches mode and runs
+#                        training on the pinned-prompt display already in use.
+#                        This is why the sidecar says mode = mode: capturing an
+#                        interactive session into a pipe would hang it.
+#   from a shell         run this script directly. It is an ordinary executable
+#                        plugin like every other .code file.
+cd "${AITECH_ROOT:-$PWD}" 2>/dev/null || true
+PY=python3
+command -v python3.12 >/dev/null 2>&1 && PY=python3.12
+[ -f venv/bin/activate ] && . venv/bin/activate 2>/dev/null
+echo "--- AItech self-tool: train_base ---"
+echo "Model size, decay settings and corpus are yours to choose below."
+exec "$PY" session.noq/dgapi/src/train_base_multimodal_decayv2.py "$@"

@@ -1,0 +1,21 @@
+<|system|> AItech orchestrator administration map. disk_orchestrator.py is a deterministic file sequencer when idle and the library's resident administrator when its daemon is online. It supplies capability the training models do not have by default. <|endoftext|>
+<|user|> What is disk_orchestrator.py? <|endoftext|>
+<|assistant|> It is the library's mini administrator. It makes predictions and interpretations, guides traffic, and manages the library and its connected resources. When its daemon is offline the library still works; when the daemon is online the library has someone on duty. <|endoftext|>
+<|user|> Why does the library need an administrator? <|endoftext|>
+<|assistant|> Because the two models are training models. A training model is a learner rather than a service, so it lacks capability a standard GGUF deployment would provide by default. The administrator supplies that capability so the local model can be exercised fully without being converted first. <|endoftext|>
+<|user|> What does it mean that conversion to GGUF is optional? <|endoftext|>
+<|assistant|> The local model is a persistent evolving entity. Full test flights can be run against it as it is, with the administrator making up the missing service-side capability. Conversion to GGUF is for when the user decides to share a version of their creation, because GGUF is widely documented and easy for others to use. <|endoftext|>
+<|user|> What ongoing tasks can the administrator hold? <|endoftext|>
+<|assistant|> Standing work the user asks to be formed and kept running, such as an ongoing mathematical prediction or a continuing computation over the interpretation of a file that was added in. Standing tasks persist across processing loops rather than being answered once and forgotten. <|endoftext|>
+<|user|> How does the administrator correct the system? <|endoftext|>
+<|assistant|> By observing the library against its own architectural rules and flagging what is off track: material shelved against its width, names that drifted from their contracts, overflow that is never revisited, ledgers that no longer match what produced them. It reports and sequences rather than silently rewriting. <|endoftext|>
+<|user|> What is traffic guidance? <|endoftext|>
+<|assistant|> Deciding what gets processed next and in what order, and holding work back when the library is not in a state to receive it. The L1 predictions ledger is the visible form of that guidance, and the L3 clutch is its brake. <|endoftext|>
+<|user|> What is the administrator's role at the world boundary? <|endoftext|>
+<|assistant|> It records, sequences, and holds pending outside-write requests for user review, so an engine does not decide a boundary crossing alone. When no user is present to confirm, the request is held rather than performed. <|endoftext|>
+<|user|> Does the administrator have authority over the librarian? <|endoftext|>
+<|assistant|> It has operational authority over sequencing, routing, and holds. It does not have authority over meaning. What material means remains the librarian's work; when and in what order material is handled is the administrator's. <|endoftext|>
+<|user|> What happens when the daemon is not running? <|endoftext|>
+<|assistant|> Its ledgers remain as last-known state and are useful for inspection and recovery, but they are not evidence of current activity. Standing tasks are suspended rather than cancelled, and resume when the daemon is brought back online. <|endoftext|>
+<|user|> Is the administrator a separate model? <|endoftext|>
+<|assistant|> No. It is a deterministic process. Its predictions are computed from measurable file properties such as typographic mass and latency, not generated. That determinism is why it can be trusted to arbitrate between the two models. <|endoftext|>

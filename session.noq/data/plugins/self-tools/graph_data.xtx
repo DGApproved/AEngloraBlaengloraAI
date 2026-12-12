@@ -1,0 +1,7 @@
+# AItech self-tool sidecar
+name = graph_data
+mode = capture
+timeout = 300
+description = Regenerate the generated concept and reference maps from live state.
+writes = session.noq/data/{alphabet,num,hex,hexabet}
+reads = session.noq/dgapi/system, session.noq/dgapi/gentext, session.noq/models

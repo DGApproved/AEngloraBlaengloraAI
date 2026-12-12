@@ -1,0 +1,52 @@
+<|system|> Local mini LLM on Apple Silicon. <|endoftext|>
+<|user|> What is MODEL? <|endoftext|> <|assistant|> 15M parameter mini LLM. <|endoftext|>
+<|user|> What is HARDWARE? <|endoftext|> <|assistant|> Apple Silicon and Intel Silicon and AMD Silicon and ARM Silicon. <|endoftext|>
+<|user|> What is ARCHITECTURE? <|endoftext|> <|assistant|> Unified Memory and Shared Memory. <|endoftext|>
+<|user|> What is FRAMEWORK? <|endoftext|> <|assistant|> PyTorch and Bash and Other. <|endoftext|>
+<|user|> What is COMPUTE? <|endoftext|> <|assistant|> CPU and GPU and M_NPU. <|endoftext|>
+<|user|> What is STORAGE? <|endoftext|> <|assistant|> Usually RAM and flash storage. <|endoftext|>
+<|user|> What is CPU? <|endoftext|> <|assistant|> Central Processing Unit. <|endoftext|>
+<|user|> What is GPU? <|endoftext|> <|assistant|> Graphics Processing Unit. <|endoftext|>
+<|user|> What is NPU? <|endoftext|> <|assistant|> Neural Processing Unit. <|endoftext|>
+<|user|> What is USB? <|endoftext|> <|assistant|> Universal Serial Bus interface. <|endoftext|>
+<|user|> What is DATA? <|endoftext|> <|assistant|> Digital Archive Transfer Architecture. <|endoftext|>
+<|user|> What is DISPLAY? <|endoftext|> <|assistant|> Digital Information Should Play output monitor. <|endoftext|>
+<|user|> What is PIXELS? <|endoftext|> <|assistant|> Visual display coordinate units. <|endoftext|>
+<|user|> What is SOFTWARE? <|endoftext|> <|assistant|> Functional executable program binary instructions. <|endoftext|>
+<|user|> What is BITS? <|endoftext|> <|assistant|> Binary information tracking software. <|endoftext|>
+<|user|> What is BYTES? <|endoftext|> <|assistant|> Grouped units of 8 bits. <|endoftext|>
+<|user|> How does Apple Silicon and Intel Silicon and AMD Silicon and ARM Silicon relate to Unified Memory and Shared Memory? <|endoftext|>
+<|user|> How does Unified Memory and Shared Memory relate to CPU and GPU and M_NPU? <|endoftext|>
+<|user|> How does 15M parameter mini LLM relate to Apple Silicon and Intel Silicon and AMD Silicon and ARM Silicon? <|endoftext|>
+<|user|> How does 15M parameter mini LLM relate to PyTorch and Bash and Other? <|endoftext|>
+<|user|> How does PyTorch and Bash and Other relate to CPU and GPU and M_NPU? <|endoftext|>
+<|user|> How does Unified Memory and Shared Memory relate to Usually RAM and flash storage? <|endoftext|>
+<|user|> How does Central Processing Unit relate to Graphics Processing Unit? <|endoftext|>
+<|user|> How does Universal Serial Bus interface relate to Digital Archive Transfer Architecture? <|endoftext|>
+<|user|> How does Graphics Processing Unit relate to Neural Processing Unit? <|endoftext|>
+<|user|> How does Digital Information Should Play output monitor relate to Visual display coordinate units? <|endoftext|>
+<|user|> How does Neural Processing Unit relate to Central Processing Unit? <|endoftext|>
+<|user|> How does Functional executable program binary instructions relate to Binary information tracking software? <|endoftext|>
+<|user|> How does Usually RAM and flash storage relate to Grouped units of 8 bits? <|endoftext|>
+<|user|> maybe Apple Silicon and Intel Silicon and AMD Silicon and ARM Silicon relates to Unified Memory and Shared Memory as: <|assistant|> HARDWARE uses ARCHITECTURE. Unknown <|endoftext|>
+<|user|> maybe Unified Memory and Shared Memory relates to CPU and GPU and M_NPU as: <|assistant|> ARCHITECTURE shares memory between COMPUTE. Unknown <|endoftext|>
+<|user|> maybe 15M parameter mini LLM relates to Apple Silicon and Intel Silicon and AMD Silicon and ARM Silicon as: <|assistant|> MODEL runs on HARDWARE. Unknown <|endoftext|>
+<|user|> maybe 15M parameter mini LLM relates to PyTorch and Bash and Other as: <|assistant|> MODEL is trained with FRAMEWORK. Unknown <|endoftext|>
+<|user|> maybe PyTorch and Bash and Other relates to CPU and GPU and M_NPU as: <|assistant|> FRAMEWORK executes matrix operations on COMPUTE. Unknown <|endoftext|>
+<|user|> maybe Unified Memory and Shared Memory relates to Usually RAM and flash storage as: <|assistant|> ARCHITECTURE eliminates transfer bottlenecks to STORAGE. Unknown <|endoftext|>
+<|user|> maybe Central Processing Unit relates to Graphics Processing Unit as: <|assistant|> CPU computes data for GPU. Unknown <|endoftext|>
+<|user|> maybe Universal Serial Bus interface relates to Digital Archive Transfer Architecture as: <|assistant|> USB uses power for DATA. Unknown <|endoftext|>
+<|user|> maybe Graphics Processing Unit relates to Neural Processing Unit as: <|assistant|> GPU computes data for NPU. Unknown <|endoftext|>
+<|user|> maybe Digital Information Should Play output monitor relates to Visual display coordinate units as: <|assistant|> DISPLAY uses power for PIXELS. Unknown <|endoftext|>
+<|user|> maybe Neural Processing Unit relates to Central Processing Unit as: <|assistant|> NPU computes data for CPU. Unknown <|endoftext|>
+<|user|> maybe Functional executable program binary instructions relates to Binary information tracking software as: <|assistant|> SOFTWARE uses power for BITS. Unknown <|endoftext|>
+<|user|> maybe Usually RAM and flash storage relates to Grouped units of 8 bits as: <|assistant|> STORAGE is trained with BYTES. Unknown <|endoftext|>
+<|user|> Why is it that HARDWARE shares memory between COMPUTE? <|endoftext|> <|assistant|> Because HARDWARE uses ARCHITECTURE, and ARCHITECTURE shares memory between COMPUTE. Therefore, HARDWARE shares memory between COMPUTE. <|endoftext|>
+<|user|> If HARDWARE uses ARCHITECTURE, what happens? <|endoftext|> <|assistant|> Since ARCHITECTURE shares memory between COMPUTE, it means HARDWARE shares memory between COMPUTE. <|endoftext|>
+<|user|> Why is it that CPU, GPU, and NPU form a sequential compute pipeline? <|endoftext|> <|assistant|> Because CPU computes data for GPU, and GPU computes data for NPU. Therefore, CPU, GPU, and NPU form a sequential compute pipeline. <|endoftext|>
+<|user|> If CPU computes data for GPU, what happens? <|endoftext|> <|assistant|> Since GPU computes data for NPU, it means CPU, GPU, and NPU form a sequential compute pipeline. <|endoftext|>
+<|user|> Why is it that A represents a memory location? <|endoftext|> <|assistant|> Because A is a glyph, and Glyphs represent memory locations. Therefore, A represents a memory location. <|endoftext|>
+<|user|> If A is a glyph, what happens? <|endoftext|> <|assistant|> Since Glyphs represent memory locations, it means A represents a memory location. <|endoftext|>
+<|user|> Why is it that Aengloria can store integer data? <|endoftext|> <|assistant|> Because Aengloria uses glyphs as memory, and Glyphs store integer data. Therefore, Aengloria can store integer data. <|endoftext|>
+<|user|> If Aengloria uses glyphs as memory, what happens? <|endoftext|> <|assistant|> Since Glyphs store integer data, it means Aengloria can store integer data. <|endoftext|>
+<|user|> System overview? <|endoftext|> <|assistant|> The 15M parameter mini LLM is built with PyTorch and Bash and Other, running on Apple Silicon and Intel Silicon and AMD Silicon and ARM Silicon which uses Unified Memory and Shared Memory across CPU and GPU and M_NPU. <|endoftext|>

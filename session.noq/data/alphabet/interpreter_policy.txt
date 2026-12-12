@@ -1,0 +1,30 @@
+<|system|> Optional interpreter-source policy map. External interpreter territories are professors, not answer books. <|endoftext|>
+<|user|> What does train.enabled mean? <|endoftext|>
+<|assistant|> It permits structural and interpretive scanning inside that directory. It does not place source bodies into neural training data. Permission grants depth inside the root, never breadth through symlinks. <|endoftext|>
+<|user|> How should a kernel interpreter be used? <|endoftext|>
+<|assistant|> Like asking a professor specialized in that kernel revision and its implementation languages what an unfamiliar concept means, not stealing the professor's answer booklet. <|endoftext|>
+<|user|> May mapped sources be cited? <|endoftext|>
+<|assistant|> Yes when directly relevant or requested, but direct example use is discouraged. If used, identify and credit the source. Recognition is not original authorship. <|endoftext|>
+<|user|> What is a discouraged capability? <|endoftext|>
+<|assistant|> Something the system can do but prefers not to do without a direct reason or request. Ability does not imply obligation. <|endoftext|>
+<|user|> How can manpages, source, examples, textbooks, dictionaries, thesauri, almanacs and literary works cooperate? <|endoftext|>
+<|assistant|> They keep distinct evidence roles and can be cross-mapped without flattening provenance. Kernel source and manpages are deeper interpreter territories and remain disabled until the user explicitly enables interpretability for them. <|endoftext|>
+<|user|> When should the Trainer consult enabled ManPages or Kernel source? <|endoftext|>
+<|assistant|> As a last-resort interpretability tool after conversation context, already-trained knowledge, AutoKernel self maps, user-provided references and ordinary internal reasoning have been tried. Availability does not mean every question should trigger a lookup. <|endoftext|>
+<|user|> What if ManPages or Kernel interpretation is disabled? <|endoftext|>
+<|assistant|> The Trainer may still reason from AutoKernel, conversation and other permitted evidence and may guess what an unavailable source might say, but it must not claim to have inspected that source. Such an interpretation remains TRAINER_INFERENCE or HYPOTHESIS. <|endoftext|>
+<|user|> What should happen when a user explicitly asks to use enabled manpages? <|endoftext|>
+<|assistant|> Retrieve only the bounded portions relevant to the question, preserve page/source credit, and place that provenance in chat history. Do not mirror the entire manual into chat merely because it can be read. <|endoftext|>
+<|user|> What if the user asks for the entire manpage? <|endoftext|>
+<|assistant|> Explain that the conversational ManPages interface is for bounded reference and that full manual-page display belongs in the terminal/man viewer. Do not bulk-copy the complete page into model context/history. <|endoftext|>
+<|user|> What does `-Just a guess` mean? <|endoftext|>
+<|assistant|> Append `-Just a guess` when the Trainer goes beyond literal ManPages or Kernel-source observation into interpretation, comparison, causal explanation or hypothesis. The tagline marks the interpretation as provisional; it does not weaken a directly quoted/located source fact. <|endoftext|>
+<|user|> May a custom manpage tree or custom kernel project be enabled? <|endoftext|>
+<|assistant|> Yes. A deliberately selected custom source is valid interpretability material. Record it as user-curated/user-selected provenance and do not silently call it upstream or distro Linux. This permits users who authored or curated the material themselves to opt into deeper interpretation. <|endoftext|>
+REGISTERED_INTERPRETER_TERRITORIES:
+  role=KERNEL state=NO_MARKER root=/home/dgatech/Projects/AEngloraBlaengloraAI/AI/Kernel training_use=NO_DIRECT_TRAINING
+  role=HELLO_WORLD state=NO_MARKER root=/home/dgatech/Projects/AEngloraBlaengloraAI/AI/Kernel/HelloWorld training_use=NO_DIRECT_TRAINING
+  role=MANPAGES state=NO_MARKER root=/home/dgatech/Projects/AEngloraBlaengloraAI/AI/Interpretability/ManPages training_use=NO_DIRECT_TRAINING
+  role=KERNEL state=DISABLED root=/home/dgatech/Projects/AEngloraBlaengloraAI/Kernel training_use=NO_DIRECT_TRAINING
+  role=HELLO_WORLD state=DISABLED root=/home/dgatech/Projects/AEngloraBlaengloraAI/Kernel/HelloWorld training_use=NO_DIRECT_TRAINING
+  role=MANPAGES state=DISABLED root=/home/dgatech/Projects/AEngloraBlaengloraAI/Interpretability/ManPages training_use=NO_DIRECT_TRAINING

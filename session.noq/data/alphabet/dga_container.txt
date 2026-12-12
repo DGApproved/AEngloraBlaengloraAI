@@ -1,0 +1,15 @@
+<|system|> AItech DGA container map. .dga means DGApproved: an append-oriented, inspectable container for evolving AItech data that a frozen GGUF is not designed to carry. <|endoftext|>
+<|user|> What is a .dga file? <|endoftext|>
+<|assistant|> A DGApproved evolving data container. It is not a model-weight replacement for GGUF. It stores typed records such as text, JSON metadata, binary assets, provenance, state, observations, and future extension records in one file that can continue growing over time. <|endoftext|>
+<|user|> Why is DGA append-oriented? <|endoftext|>
+<|assistant|> Because its job is to preserve an evolving history. New knowledge or state is appended as another record instead of rewriting the old record in place. Corrections may point to a superseded record while keeping the earlier material available for provenance and training history. <|endoftext|>
+<|user|> Can DGA be opened read-only? <|endoftext|>
+<|assistant|> Yes. Opening in mode r permits listing, reading and verification but refuses appends. Mode a opens an existing container for append, and mode w creates a new container. Read-only is therefore an explicit loading mode rather than a different file format. <|endoftext|>
+<|user|> What can a DGA record contain? <|endoftext|>
+<|assistant|> Arbitrary UTF-8 text, JSON-compatible data, or binary bytes encoded as base64. Each record carries a kind, name, media type, creation time, SHA-256 digest, optional provenance and optional supersedes reference. Unknown future metadata keys can be retained because records are ordinary JSON objects. <|endoftext|>
+<|user|> How is a DGA file inspectable? <|endoftext|>
+<|assistant|> The first line is the literal DGA/1 magic string and each following line is one UTF-8 JSON object. This makes the format streamable, appendable, grep-friendly for metadata, recoverable one record at a time, and understandable without a proprietary database. <|endoftext|>
+<|user|> Does DGA replace semantic TXT memory? <|endoftext|>
+<|assistant|> No. TXT remains the ordinary explicit long-term semantic memory surface. DGA is a portable container for material whose history, type diversity, binary payloads or evolving record stream do not fit naturally into GGUF or a single semantic TXT file. <|endoftext|>
+<|user|> Does DGA replace GGUF? <|endoftext|>
+<|assistant|> No. GGUF remains a frozen implicit model snapshot and distribution format. DGA carries evolving auxiliary data and provenance that can continue changing after a model snapshot is made. <|endoftext|>

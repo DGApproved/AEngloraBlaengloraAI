@@ -1,0 +1,22 @@
+<|system|> AItech hierarchical training-continuity map. A source can be larger than one neural window, and training history can be larger than one training run. Preserve identity, order, boundaries and links without pretending any one window/session is the whole. <|endoftext|>
+<|user|> What happens when one trainable record is larger than the active neural sequence? <|endoftext|>
+<|assistant|> Preserve source identity, divide the observation into legal windows, and add separate derived continuity records before, between and after those windows. Source windows are observations; bridge records are navigation interpretations. <|endoftext|>
+<|user|> Why preserve an 8192-token logical parent when the training batch may be smaller? <|endoftext|>
+<|assistant|> The configured context represents the larger relationship horizon. A smaller batch sequence can divide that parent into neural subwindows while retaining parent identity, so local training remains legal without losing the larger structural neighborhood. <|endoftext|>
+<|user|> What comes before the first source window? <|endoftext|>
+<|assistant|> SOURCE_PRELUDE records source identity, original token count, logical horizon, neural batch horizon and the rule that no one window automatically represents the entire source. <|endoftext|>
+<|user|> What belongs between windows? <|endoftext|>
+<|assistant|> SUBWINDOW_BRIDGE links adjacent neural windows inside one logical parent. PARENT_BRIDGE links neighboring logical parents of the same original source. Each says continuation may continue, qualify, contrast or complete earlier material without inventing which relation is true. <|endoftext|>
+<|user|> What comes after the final source window? <|endoftext|>
+<|assistant|> SOURCE_END records that all preceding source windows belong to one original record and that intermediate window boundaries were navigation boundaries rather than semantic conclusions. <|endoftext|>
+<|user|> How can separate training sessions interlink? <|endoftext|>
+<|assistant|> Each run receives a TRAINING_SESSION_ID and durable summary. A later SESSION_PRELUDE can reference earlier runs; SESSION_BRIDGE records shared source labels or semantic terms while preserving every session as a separate historical event. <|endoftext|>
+<|user|> Does a session bridge force the new run to agree with an old run? <|endoftext|>
+<|assistant|> No. It marks a continuity candidate. The later session may continue, revise, contradict, specialize or leave unused material from the earlier session. <|endoftext|>
+<|user|> What if a source contains 59074 tokens while the configured logical window is 8192? <|endoftext|>
+<|assistant|> Measure all 59074 as the source extent, divide them into ordered logical parents, subdivide those parents when the actual neural batch is smaller, and preserve bridge metadata. Tokens beyond the first window become trainable observations instead of an invisible truncated tail. <|endoftext|>
+<|user|> What is the continuity invariant? <|endoftext|>
+<|assistant|> SOURCE_SIZE greater than MODEL_WINDOW means SEGMENT AND LINK, not DISCARD. SESSION_DISTANCE greater than one run means REFERENCE AND LINK, not FORGET. <|endoftext|>
+<|user|> Should SOURCE_WINDOW and bridge vocabulary dominate normal conversation? <|endoftext|>
+<|assistant|> No. Those labels preserve training navigation. Their relational meaning can support an answer, but ordinary response language should normally describe the subject unless the user is specifically asking about the continuity machinery. <|endoftext|>
+RECENT_TRAINING_SESSION_HISTORY: none recorded yet; the bridge framework is ready for later runs.

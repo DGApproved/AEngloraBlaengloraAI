@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+import sys, os, wave, struct, math, platform, subprocess
+
+# Paths relative to the plugin's execution location
+XTX_FILE = "data/plugins/Instruments/guitar.xtx"
+OUTPUT_DIR = "data/alphabet"
+
+# Guitar String Base Frequencies (Hz)
+TUNING_MAP = {'E': 82.41, 'A': 110.00, 'D': 146.83, 'G': 196.00, 'B': 246.94, 'e': 329.63}
+
+def parse_xtx(track_target="active"):
+    """Reads guitar.xtx and returns the sequence array for the target track."""
+    if not os.path.exists(XTX_FILE):
+        print(f"[Error] {XTX_FILE} not found.")
+        sys.exit(1)
+        
+    with open(XTX_FILE, "r") as f:
+        lines = f.readlines()
+        
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith(">") or line.startswith("011"):
+            continue
+            
+        is_dead = line.startswith("0x0")
+        if track_target == "active" and not is_dead:
+            return line.split(" -> ")
+            
+    return None
+
+def binary_to_wave(state, base_freq, tension, sample_rate, duration=0.25):
+    """Translates the NPN/PNP binary into a waveform frame."""
+    if tension == 0: return [0] * int(sample_rate * duration)
+    if tension >= 10: return [0] * int(sample_rate * duration) # Snapped string
+    
+    frames = []
+    # Tension 1-9 acts as an amplitude modifier
+    amplitude = (tension / 9.0) * 32767.0
+    
+    for i in range(int(sample_rate * duration)):
+        t = float(i) / sample_rate
+        
+        # State Machine Logic
+        if state == "00": # Baseline / Decay
+            val = 0
+        elif state == "11": # Upward square stacked on sine
+            sine = math.sin(2.0 * math.pi * base_freq * t)
+            square = 1 if sine > 0 else -1
+            val = (sine + square) / 2.0
+        elif state == "10": # Downward sine (Inverted)
+            val = -math.sin(2.0 * math.pi * base_freq * t)
+        elif state == "01": # Self-canceling alternating (Reverb math)
+            val = abs(math.sin(2.0 * math.pi * base_freq * t)) * -1
+        else:
+            val = 0
+            
+        frames.append(int(val * amplitude * 0.2)) # 0.2 scaling to prevent clipping across 6 strings
+    return frames
+
+def synthesize_track(sequence):
+    """Builds the final .wav file from the sequence blocks."""
+    if not sequence:
+        print("[playguitar.code] No valid track found to play.")
+        sys.exit(1)
+        
+    print(f"[playguitar.code] Synthesizing {len(sequence)} frames...")
+    sample_rate = 44100
+    final_audio = []
+
+    for step in sequence:
+        step_audio = [0] * int(sample_rate * 0.25) # 250ms per transition
+        strings = step.split()
+        
+        for string_data in strings:
+            if len(string_data) < 4: continue
+            
+            # e.g., '5E11' -> tension=5, note=E, binary=11
+            tension = int(string_data[0])
+            note = string_data[1]
+            binary_state = string_data[2:4]
+            
+            freq = TUNING_MAP.get(note, 0)
+            if freq > 0:
+                wave_data = binary_to_wave(binary_state, freq, tension, sample_rate)
+                # Additively mix the 6 strings together
+                for i in range(len(step_audio)):
+                    step_audio[i] += wave_data[i]
+                    
+        final_audio.extend(step_audio)
+
+    # Export to ALPHABET_DIR
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    out_path = os.path.join(OUTPUT_DIR, "guitar_output.wav")
+    
+    with wave.open(out_path, 'w') as obj:
+        obj.setnchannels(1)
+        obj.setsampwidth(2)
+        obj.setframerate(sample_rate)
+        
+        # Pack and clamp the final mixed audio
+        packed_frames = []
+        for val in final_audio:
+            clamped = max(-32768, min(32767, int(val)))
+            packed_frames.append(struct.pack('<h', clamped))
+            
+        obj.writeframes(b''.join(packed_frames))
+        
+    print(f"[playguitar.code] Exported physical waveform to {out_path}")
+    # Auto-play the synthesized track
+    try:
+        if platform.system() == "Darwin":
+            subprocess.Popen(["afplay", out_path])
+        elif platform.system() == "Windows":
+            os.startfile(out_path)
+        else:
+            subprocess.Popen(["aplay", out_path])
+    except Exception as e:
+        pass
+
+    def translate_audio(input_path):
+    """Reads an intake audio file and transcribes it into the native 6-string syntax."""
+    if not os.path.exists(input_path):
+        print(f"[Error] Audio file {input_path} not found.")
+        sys.exit(1)
+        
+    print(f"[playguitar.code] Translating {os.path.basename(input_path)} to native binary syntax...")
+    
+    try:
+        with open(input_path, "rb") as f:
+            raw_bytes = f.read()
+    except Exception as e:
+        print(f"[Error] Could not read audio file: {e}")
+        sys.exit(1)
+
+    # Deterministic transcription based on raw file bytes
+    chunk_size = len(raw_bytes) // 8 if len(raw_bytes) > 8 else 1
+    sequence = []
+    
+    # Generate up to 8 transitions based on the audio file's binary footprint
+    for i in range(min(8, len(raw_bytes) // chunk_size)):
+        chunk = raw_bytes[i * chunk_size : (i + 1) * chunk_size]
+        avg_val = sum(chunk[:100]) / 100.0 if len(chunk) > 0 else 0
+        variance = max(chunk[:100]) - min(chunk[:100]) if len(chunk) > 0 else 0
+        
+        # Map avg byte value to tension (0-9)
+        tension = int((avg_val / 255.0) * 9)
+        
+        # Map variance to NPN/PNP state
+        if variance < 50: state = "00"
+        elif variance < 100: state = "01"
+        elif variance < 150: state = "10"
+        else: state = "11"
+        
+        # Distribute across strings to create the chord structure
+        chord = (
+            f"{tension}E{state} "
+            f"{max(0, tension-1)}A{state} "
+            f"{max(0, tension-2)}D{state} "
+            f"{min(9, tension+1)}G{'11' if state=='10' else state} "
+            f"{tension}B00 "
+            f"{tension}e00"
+        )
+        sequence.append(chord)
+
+    track_name = "".join(filter(str.isalnum, os.path.basename(input_path).split('.')[0]))[:8]
+    final_track = f"0x0R99_{track_name} " + " -> ".join(sequence)
+    
+    # Append the newly translated track to the instrument memory
+    with open(XTX_FILE, "a") as f:
+        f.write(f"\n{final_track}\n")
+        f.write(f"> [LENGTH: {len(sequence)}] [CERTAINTY: HIGH] Native translation of intake file '{os.path.basename(input_path)}'. High resistance applied to preserve reference.\n")
+        
+    print(f"[playguitar.code] Translation complete. Track locked as 0x0R99_{track_name} in {XTX_FILE}")
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Usage: python3 playguitar.code --play [active|0x0R...] OR --translate [filepath]")
+        sys.exit(1)
+        
+    command = sys.argv[1]
+
+    if len(sys.argv) > 1 and sys.argv[1] == "--play":
+        target = sys.argv[2] if len(sys.argv) > 2 else "active"
+        sequence = parse_xtx(target)
+        synthesize_track(sequence)
+    elif command == "--translate":
+        if len(sys.argv) < 3:
+            print("[Error] Must provide a file path to translate.")
+            sys.exit(1)
+        translate_audio(sys.argv[2])

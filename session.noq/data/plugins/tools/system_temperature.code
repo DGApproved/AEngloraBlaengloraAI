@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""
+##########################################################################################
+# Liscense for Specific Graduated source files: Apachev2.0... enables wider use cases    #
+#   Copyright <2026> <DGApproved>                                                        #
+#                                                                                        #
+#   Licensed under the Apache License, Version 2.0 (the "License");                      #
+#   you may not use this file except in compliance with the License.                     #
+#   You may obtain a copy of the License at                                              #
+#                                                                                        #
+#       http://www.apache.org/licenses/LICENSE-2.0                                       #
+#                                                                                        #
+#   Unless required by applicable law or agreed to in writing, software                  #
+#   distributed under the License is distributed on an "AS IS" BASIS,                    #
+#   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.             #
+#   See the License for the specific language governing permissions and                  #
+#   limitations under the License.                                                       #
+##########################################################################################
+"""
+# PLUGIN_CLASS USER_PLUGIN
+# PLUGIN_TARGET ORCHESTRATOR
+# description  Read host thermal sensors without requiring network access.
+# writes       Nothing unless --monitor-file is explicitly supplied.
+# reads        Linux thermal zones / sensors, macOS helper tools, Windows CIM when available.
+import argparse, json, os, platform, re, shutil, subprocess, time
+from pathlib import Path
+
+def _run(cmd, timeout=2.5):
+    try:
+        return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              text=True, timeout=timeout, check=False).stdout.strip()
+    except Exception:
+        return ""
+
+def _linux():
+    vals=[]
+    root=Path('/sys/class/thermal')
+    if root.is_dir():
+        for f in root.glob('thermal_zone*/temp'):
+            try:
+                v=float(f.read_text().strip())
+                if v > 1000: v/=1000.0
+                if -20 <= v <= 150: vals.append(v)
+            except Exception: pass
+    if vals: return max(vals), 'linux-sysfs'
+    if shutil.which('sensors'):
+        out=_run(['sensors','-j'])
+        try:
+            obj=json.loads(out)
+            found=[]
+            def walk(x):
+                if isinstance(x,dict):
+                    for k,v in x.items():
+                        if isinstance(v,(int,float)) and re.search(r'_input$',k):
+                            if -20 <= float(v) <= 150: found.append(float(v))
+                        else: walk(v)
+                elif isinstance(x,list):
+                    for v in x: walk(v)
+            walk(obj)
+            if found: return max(found), 'lm-sensors'
+        except Exception: pass
+    return None, 'unavailable'
+
+def _mac():
+    for tool in ('osx-cpu-temp','macmon'):
+        if shutil.which(tool):
+            out=_run([tool])
+            m=re.search(r'(-?\d+(?:\.\d+)?)\s*°?C',out,re.I)
+            if m: return float(m.group(1)), tool
+    return None, 'unavailable'
+
+def _windows():
+    ps=shutil.which('powershell') or shutil.which('pwsh')
+    if not ps: return None, 'unavailable'
+    script="Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue | Select-Object -ExpandProperty CurrentTemperature"
+    out=_run([ps,'-NoProfile','-Command',script],4.0)
+    vals=[]
+    for tok in re.findall(r'\d+(?:\.\d+)?',out):
+        try:
+            c=float(tok)/10.0-273.15
+            if -20 <= c <= 150: vals.append(c)
+        except Exception: pass
+    return (max(vals),'windows-cim') if vals else (None,'unavailable')
+
+def sample():
+    sys=platform.system().lower()
+    if sys=='linux': return _linux()
+    if sys=='darwin': return _mac()
+    if sys=='windows': return _windows()
+    return None,'unavailable'
+
+def emit(machine=False):
+    c,src=sample(); now=int(time.time()*1000)
+    if machine:
+        print('AVAILABLE=%d|TEMP_C=%s|SOURCE=%s|SAMPLED_MS=%d' %
+              (1 if c is not None else 0, '%.3f'%c if c is not None else '', src, now))
+    else:
+        print('System temperature: %s%s' % ('%.1f C'%c if c is not None else 'unavailable',
+                                            ' ['+src+']' if src else ''))
+    return c,src,now
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--machine',action='store_true')
+    ap.add_argument('--monitor-file')
+    ap.add_argument('--interval',type=float,default=3.0)
+    args=ap.parse_args()
+    if not args.monitor_file:
+        emit(args.machine); return
+    path=Path(args.monitor_file); path.parent.mkdir(parents=True,exist_ok=True)
+    try:
+        while True:
+            c,src=sample(); now=int(time.time()*1000)
+            line='AVAILABLE=%d|TEMP_C=%s|SOURCE=%s|SAMPLED_MS=%d\n' % (1 if c is not None else 0,'%.3f'%c if c is not None else '',src,now)
+            tmp=path.with_suffix(path.suffix+'.tmp'); tmp.write_text(line); os.replace(tmp,path)
+            time.sleep(max(0.5,args.interval))
+    except KeyboardInterrupt: pass
+if __name__=='__main__': main()

@@ -1,0 +1,14 @@
+[Linux]
+PYTHON_EXE=python3.12
+ML_PACKAGES=torch transformers>=5 datasets pillow numpy psutil gguf
+COMPAT_OVERRIDES=
+
+[Unix]
+PYTHON_EXE=python3.12
+ML_PACKAGES=torch transformers>=5 datasets pillow numpy psutil gguf
+COMPAT_OVERRIDES=
+
+[Win]
+PYTHON_EXE=python
+ML_PACKAGES=torch transformers>=5 datasets pillow numpy psutil gguf
+COMPAT_OVERRIDES=

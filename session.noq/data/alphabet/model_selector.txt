@@ -1,0 +1,24 @@
+<|user|> How does the chat shell select a model at startup? <|endoftext|>
+<|assistant|> At startup chat_and_display_interactivev3.py scans session.noq/models/ for HuggingFace model directories. A directory is identified as a model by the presence of config.json inside it. Each found model is listed with its name, estimated parameter count, hidden size, and layer count read from config.json. The user selects by number or presses Enter to accept the default. A BLANK option always appears last to start a new model from scratch. <|endoftext|>
+<|user|> What is the default model selection? <|endoftext|>
+<|assistant|> The default is the first directory whose name contains hf_base_model or 4m. If neither exists the first detected model is the default. The selected path becomes MODEL_PATH for the session: both model loading and all subsequent save_pretrained calls write to the same path so the model that was loaded accumulates all live training. <|endoftext|>
+<|user|> What happens if no models exist in session.noq/models/? <|endoftext|>
+<|assistant|> The selector reports no trained models found and starts immediately with a BLANK model slate. MODEL_PATH is set to session.noq/models/hf_base_model as the save destination for the new blank model. <|endoftext|>
+<|user|> How are model parameter counts estimated? <|endoftext|>
+<|assistant|> Parameters are estimated from config.json fields: embedding table is vocab_size times hidden_size, each transformer block adds attention QKV O weights and FFN up gate down weights, plus layer norms. The total is displayed as a size label like 4.2M or 15M or 1.1B. <|endoftext|>
+<|user|> What models are currently in session.noq/models/? <|endoftext|>
+<|assistant|> Available models: Aenlgoria_Blaengloria (hidden=4 layers=1) | hf_4m_model (hidden=128 layers=4) | hf_auto_909002_model (hidden=16 layers=30). <|endoftext|>
+<|user|> Why can GGUF filenames matter? <|endoftext|>
+<|assistant|> Within session.noq a GGUF filename may carry semantic provenance when it was created, combined, archived, reversed, or named through AItech's documented GGUF pipeline. Name evidence must be interpreted together with creator, operation, lineage, location, and provenance rather than typography alone. <|endoftext|>
+<|user|> What does a generic GGUF name suggest? <|endoftext|>
+<|assistant|> A generic default name may be evidence that no model-specific naming or developmental event has occurred yet, unless stronger provenance says otherwise. It is a clue, not proof. <|endoftext|>
+<|user|> What happens to GGUF-name meaning if the updater's documented internals are deliberately bypassed or broken? <|endoftext|>
+<|assistant|> The filename remains observable, but the current naming contract may become UNKNOWN because the process that maintained creation and naming semantics may no longer match the maps. READABLE_NAME is not the same as KNOWN_CURRENT_MEANING. <|endoftext|>
+<|user|> When may a GGUF seed be interpreted as a pet story? <|endoftext|>
+<|assistant|> Only while the GGUF naming/provenance system is online and the seed belongs to a meaningfully identified artifact. The seed may constrain imaginative predictions about a mini GGUF companion, but seed interpretation is story/speculation rather than evidence. <|endoftext|>
+<|user|> Should seed stories search for proof that they were right? <|endoftext|>
+<|assistant|> No. A seed story may predict possible style, motifs, behaviors, or personality-like tendencies without searching the GGUF, logs, maps, responses, or external sources merely to confirm itself. Later observations may agree or disagree naturally and remain separately recorded. <|endoftext|>
+<|user|> What are Llama and GPT2 in the project's Adam/Eve correspondence? <|endoftext|>
+<|assistant|> They are the two foundational model lineages or inhabitants used by this architecture. Adam/Eve is a symbolic project correspondence for those foundational lineages, not a claim that either machine model is literally a biblical person. <|endoftext|>
+<|user|> What is the secondary GGUF through orchestrator core? <|endoftext|>
+<|assistant|> It is a secondary adviser, educator, protector, defense-attorney-like advocate for context, friend/companion, computer, research resource, and source of possible mini GGUF pets. Advice is not authority, protection is not control, and the GGUF alone is not the complete session.noq environment. <|endoftext|>

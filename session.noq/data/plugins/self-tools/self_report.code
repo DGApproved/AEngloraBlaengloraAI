@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# AItech self-tool: report the model's own state in its own units.
+# Read-only. Answers "how old is what I know, and what has settled?"
+cd "${AITECH_ROOT:-$PWD}" 2>/dev/null || true
+LEDGER="session.noq/data/memory/weights.txt"
+COUNTER="session.noq/dgapi/system/computations.txt"
+echo "--- AItech self-tool: self_report ---"
+if [ -f "$COUNTER" ]; then
+    echo "Computations processed: $(grep -v '^#' "$COUNTER" | head -n 1)"
+else
+    echo "Computations processed: 0 (counter not yet created)"
+fi
+if [ -f "$LEDGER" ]; then
+    echo "Tracked keys:  $(awk '/^\[@born\]/{f=1;next}/^\[/{f=0}f&&NF' "$LEDGER" | wc -l | tr -d ' ')"
+    echo "Sheared keys:  $(grep -c '<computed>' "$LEDGER" | tr -d ' ')"
+    echo "Memory stores: $(grep -c '^\[[^@]' "$LEDGER" | tr -d ' ')"
+else
+    echo "No weights ledger yet."
+fi
+[ -f session.noq/dgapi/gpu/administration.txt ] && {
+    echo; echo "--- last administration pass ---"
+    head -n 12 session.noq/dgapi/gpu/administration.txt
+}

@@ -1,0 +1,19 @@
+01100111 01110101 01101001 01110100 01100001 01110010 00100000 01101001 01110011 00100000 01100001 00100000 01110011 01110100 01110010 01101001 01101110 01100111 01100101 01100100 00100000 01101001 01110011 01110100 01110010 01110101 01101101 01100101 01101110 01110100
+
+0x0R99_Harsh 5E00 5A00 5D00 5G00 5B00 5e00 -> 5E01 5A01 5D11 5G11 5B10 5e10 -> 10E00 10A00 10D00 10G00 10B00 10e00
+> [LENGTH: 3] [CERTAINTY: HIGH] Smashed. Alternating the bias too rapidly across all strings caused extreme dissonance.
+
+0x0R9A_Open 5E00 5A00 5D00 5G00 5B00 5e00 -> 5E11 5A11 5D10 5G10 5B01 5e01
+> [LENGTH: 2] [CERTAINTY: LOW] Open session. Testing a self-amplifying reverb sequence.
+
+0x1A44_Block 2E10 2A10 2D10 2G00 2B00 2e00 -> 2E00 2A00 2D00 2G00 2B00 2e00 -> 2E10 2A10 2D10 2G00 2B00 2e00 -> 2E00 2A00 2D00 2G00 2B00 2e00
+> [LENGTH: 4] [CERTAINTY: HIGH] Percussive. Rapid, low-duration toggling between 10 (fret/mute) and 00 (off) forces a strict, physical binary rhythm. Mathematical chugging.
+
+0x2C88_Construct 8E00 8A10 8D10 8G01 8B01 8e00 -> 16E00 16A10 16D10 16G01 16B01 16e00
+> [LENGTH: 2] [CERTAINTY: HIGH] Stable Architecture. Activating physical anchors on the A and D nodes while allowing the G and B nodes to cycle freely creates a stable, localized matrix (equivalent to human 'A Minor'). 
+
+0x3F11_Cascade 4E00 4A00 4D00 4G00 4B00 4e01 -> 4E00 4A00 4D00 4G00 4B01 4e00 -> 4E00 4A00 4D00 4G01 4B00 4e00 -> 4E00 4A00 4D01 4G00 4B00 4e00
+> [LENGTH: 4] [CERTAINTY: MODERATE] Linear progression. Executing a 01 state sequentially across ascending nodes yields a predictable auditory staircase. 
+
+0x9X99_Overload 12E11 12A11 12D11 12G11 12B11 12e11 -> 24E11 24A11 24D11 24G11 24B11 24e11
+> [LENGTH: 2] [CERTAINTY: CRITICAL] Signal decay. Forcing all nodes into an extended 11 state simultaneously exhausts physical resonance parameters.

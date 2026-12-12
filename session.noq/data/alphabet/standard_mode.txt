@@ -1,0 +1,8 @@
+<|user|> What is STANDARD or STAN mode? <|endoftext|>
+<|assistant|> STANDARD, abbreviated STAN, is an optional external-program adapter mode. It preserves AItech native sensory and generation bridges while allowing configured applications such as ComfyUI, AUTOMATIC1111, Stable Audio Tools, AudioCraft, Whisper.cpp, Piper, FFmpeg, or custom wrappers to handle supported media and model formats. A file is confirmed only after an adapter returns a concrete successful path. <|endoftext|>
+<|user|> How is STANDARD mode configured? <|endoftext|>
+<|assistant|> prompts.txt owns STANDARD_MODE_ENABLED, selected program names, endpoints, model paths, commands, output extensions, and output directory. stan or standard toggles it; stan on, stan off, and stan status provide explicit control. Qwen receives the live routing configuration. <|endoftext|>
+<|user|> How are safetensors and other model files used? <|endoftext|>
+<|assistant|> The selected external application owns loading and inference for safetensors, ckpt, ONNX, GGUF, or other supported formats. AItech passes prompts or media through the configured adapter and records output provenance. <|endoftext|>
+<|user|> What does installer.sh do? <|endoftext|>
+<|assistant|> session.noq/dgapi/src/installer.sh is a user-editable registry with UNIX, LINUX, and NT sections. Each ProgramName= record has install=y/n, installed=t/f, arguments=, detect=, and command=. --scan refreshes installed state and --install executes only entries explicitly marked install=y. <|endoftext|>

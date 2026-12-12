@@ -1,0 +1,501 @@
+<|system|> AutoKernel zero-book action catalog. Entries exist because the current AutoKernel source demonstrates the operation. SOURCE EXAMPLE is literal evidence; MEANING is interpretive scaffolding. Do not claim that absence from this bounded catalog means AutoKernel cannot do something. <|endoftext|>
+<|user|> What can the Trainer use as a reference when no external books are loaded? <|endoftext|>
+<|assistant|> AutoKernel itself is a native reference story. Its source, generated maps, subsystems, commands and observed scripting patterns can ground answers before external reference texts are added. <|endoftext|>
+<|user|> What is Catalog mode at the zero-book layer? <|endoftext|>
+<|assistant|> It is computational self-inquiry over bounded pieces of AutoKernel and its maps: observe source fragments, compare them, propose relationships, and keep observation separate from hypothesis. <|endoftext|>
+<|user|> How should a scripting answer be grounded? <|endoftext|>
+<|assistant|> Prefer an operation actually observed in AutoKernel, cite or preserve representative source lines in the map, then explain the operation. A generated interpretation is not a replacement for source evidence. <|endoftext|>
+SOURCE=/home/dgatech/Projects/AEngloraBlaengloraAI/AutoKernel.sh
+LINE_COUNT=70998
+OBSERVED_ACTION_COUNT=36
+ACTIONS:
+ACTION name=cd
+  category=navigation
+  meaning=change the shell's current working directory
+  observed_examples=8
+  source_line=864 code=*) AUTOKERNEL_SELF="$(cd "$(dirname "$AUTOKERNEL_SELF")" 2>/dev/null && pwd -P)/$(basename "$AUTOKERNEL_SELF")" ;;
+  source_line=867 code=export AUTOKERNEL_DIR="$(cd "$(dirname "$AUTOKERNEL_SELF")" 2>/dev/null && pwd -P || dirname "$AUTOKERNEL_SELF")"
+  source_line=1347 code=( cd "$GCC_WORK/build" && "$GCC_WORK/src/configure" --prefix="$prefix" \
+  source_line=1353 code=( cd "$GCC_WORK/build" && make -j"$(nproc)" ) > "$GCC_WORK/build.log" 2>&1 \
+  source_line=1357 code=( cd "$GCC_WORK/build" && sudo make install ) > "$GCC_WORK/install.log" 2>&1 \
+  source_line=1760 code=TOOL_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd -P)"
+  source_line=2492 code=( cd "$d" && sudo ./tools/amdxdna_deps.sh )
+  source_line=2495 code=( cd "$d/xrt/build" && ./build.sh -npu -opt )
+<|user|> How do I cd to a new directory? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `cd` as an operation used to change the shell's current working directory. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+<|user|> How do I change directories in the shell? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `cd` as an operation used to change the shell's current working directory. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=pwd
+  category=navigation
+  meaning=print the current working directory
+  observed_examples=8
+  source_line=864 code=*) AUTOKERNEL_SELF="$(cd "$(dirname "$AUTOKERNEL_SELF")" 2>/dev/null && pwd -P)/$(basename "$AUTOKERNEL_SELF")" ;;
+  source_line=867 code=export AUTOKERNEL_DIR="$(cd "$(dirname "$AUTOKERNEL_SELF")" 2>/dev/null && pwd -P || dirname "$AUTOKERNEL_SELF")"
+  source_line=1760 code=TOOL_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd -P)"
+  source_line=4344 code=dir="$(cd "$(dirname "$source")" 2>/dev/null && pwd -P)" || dir="$(dirname "$source")"
+  source_line=4359 code=dir="$(cd "$(dirname "$source")" 2>/dev/null && pwd -P)" || dir="$(dirname "$source")"
+  source_line=4412 code=(cd "$current" 2>/dev/null && pwd -P) || true
+  source_line=4424 code=cur="$(cd "$cur" 2>/dev/null && pwd -P)" || continue
+  source_line=8348 code=real="$(cd "$dir" 2>/dev/null && pwd -P)" || return 1
+<|user|> How do I see what directory I am in? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `pwd` as an operation used to print the current working directory. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=mkdir
+  category=filesystem
+  meaning=create one or more directories
+  observed_examples=8
+  source_line=979 code=mkdir -p "$tools_dir" || { echo "Error: cannot create $tools_dir"; return 1; }
+  source_line=1048 code=if [[ ! -d $LOG_DIR ]]; then mkdir -p "$LOG_DIR"; created=1; fi
+  source_line=1318 code=mkdir -p "$GCC_WORK/src" "$GCC_WORK/build"
+  source_line=1379 code=sudo mkdir -p "$linkdir"
+  source_line=1443 code=sudo mkdir -p -- "$dest"
+  source_line=1795 code=if [[ ! -d $LOG_DIR ]]; then mkdir -p "$LOG_DIR"; created=1; fi
+  source_line=1877 code=mkdir -p "$dest"
+  source_line=1891 code=mkdir -p "$dir/before/apt"
+<|user|> How do I create a directory? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `mkdir` as an operation used to create one or more directories. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=cp
+  category=filesystem
+  meaning=copy files or directories
+  observed_examples=8
+  source_line=1395 code=sudo cp "$tmp" "$mk"
+  source_line=3238 code=cp -a -- "$src/$item" "$STACK_DIR/$item"
+  source_line=3486 code=cp -a /var/cache/apt/archives/${pkg}_${ver}_*.deb "$backup/packages/" 2>/dev/null || true
+  source_line=3502 code=cp -a -- "$p" "$backup/boot/" || return 1
+  source_line=3505 code=cp -a -- "/lib/modules/$version" "$backup/lib/modules/" || return 1
+  source_line=3681 code=autokernel_privileged cp -a -- "$p" /boot/ || return 1
+  source_line=3684 code=autokernel_privileged cp -a -- "$selected/lib/modules/$version" /lib/modules/ || return 1
+  source_line=3989 code=[[ -f "$root/SELECTED_GPU.env" ]] && cp -f "$root/SELECTED_GPU.env" "$session/SELECTED_GPU.env" 2>/dev/null || true
+<|user|> How do I copy a file? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `cp` as an operation used to copy files or directories. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=mv
+  category=filesystem
+  meaning=move or rename files and directories
+  observed_examples=8
+  source_line=1062 code=awk -F'\t' -v k="$1" '!($1=="DONE" && $2==k)' "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+  source_line=1424 code=sudo mv -- "$link" "$backup"
+  source_line=1680 code=if [[ -e ${bback[$i]} && ! -e ${borig[$i]} ]]; then sudo mv -- "${bback[$i]}" "${borig[$i]}"; fi
+  source_line=3157 code=mv -- "$old" "$STACK_DIR"
+  source_line=3164 code={ print }' "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+  source_line=3240 code=mv -- "$src/$item" "$STACK_DIR/$item"
+  source_line=5374 code=mv -f "$archive_file.part" "$archive_file" || return 1
+  source_line=5375 code=mv -f "$checksum_file.part" "$checksum_file" || return 1
+<|user|> How do I move or rename a file? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `mv` as an operation used to move or rename files and directories. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=rm
+  category=filesystem
+  meaning=remove files or directories; destructive options require care
+  observed_examples=8
+  source_line=1317 code=rm -rf "$GCC_WORK"
+  source_line=1330 code=rm -f "$GCC_WORK/src.tar.xz"
+  source_line=1360 code=rm -rf "$GCC_WORK"
+  source_line=1396 code=rm -f "$tmp"
+  source_line=1442 code=sudo rm -rf -- "$dest"
+  source_line=1473 code=rm -rf "$d"
+  source_line=1675 code=sudo rm -f -- "${links[$i]}"
+  source_line=1683 code=if [[ $a == "$USRSRC_DIR"/linux-headers-?* && $a != *..* ]]; then sudo rm -rf -- "$a"; info "Deleted $a"
+<|user|> How does AutoKernel remove a file? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `rm` as an operation used to remove files or directories; destructive options require care. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=chmod
+  category=permissions
+  meaning=change filesystem permission bits
+  observed_examples=8
+  source_line=2183 code=chmod +x "$selected" 2>/dev/null || true
+  source_line=3073 code=chmod +x "$BIN_DIR"/start-*.sh
+  source_line=3433 code=chmod 755 "$tools_dir"/kernel-headers-setup.sh "$tools_dir"/gpu-npu-drivers.sh \
+  source_line=4666 code=[[ -f "$b/start-coder.sh" ]] && { cp -p "$b/start-coder.sh" "$session/start-coder.sh"; chmod +x "$session/start-coder.sh"; }
+  source_line=5376 code=chmod 0644 "$archive_file" "$checksum_file" 2>/dev/null || true
+  source_line=5382 code=chmod 0755 "$cache_file" 2>/dev/null || true
+  source_line=5749 code=chmod +x "$session/validate.sh"
+  source_line=6110 code=chmod +x "$session/.qwen/memory-probe.py"
+<|user|> How do I change file permissions? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `chmod` as an operation used to change filesystem permission bits. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=chown
+  category=permissions
+  meaning=change file ownership
+  observed_examples=7
+  source_line=6521 code=autokernel_via_sudo && chown "$SUDO_USER": "$logf" 2>/dev/null
+  source_line=6856 code=[[ -n "${SUDO_USER:-}" && "$SUDO_USER" != "root" ]] && chown -R "$SUDO_USER": "$models" 2>/dev/null
+  source_line=6921 code=[[ -n "${SUDO_USER:-}" && "$SUDO_USER" != "root" ]] && chown -R "$SUDO_USER": "$models" 2>/dev/null
+  source_line=7435 code=chown "$SUDO_USER": "$AK_STATE_DIR" "$f" 2>/dev/null || true
+  source_line=7547 code=chown "$SUDO_USER": "$AK_TRASHLIST" 2>/dev/null || true
+  source_line=7636 code=chown -R "$SUDO_USER": "$dir/$AUTOKERNEL_TRASH_NAME" 2>/dev/null || true
+  source_line=7742 code=chown "$SUDO_USER": "$dest" 2>/dev/null || true
+<|user|> How do I change ownership of a file? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `chown` as an operation used to change file ownership. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=touch
+  category=filesystem
+  meaning=create an empty file or update file timestamps
+  observed_examples=8
+  source_line=1488 code=touch "$CHANGED_FLAG"
+  source_line=1556 code=touch "$CHANGED_FLAG"
+  source_line=1806 code=flag() { touch "$FLAG_DIR/$1"; }
+  source_line=7858 code=touch "$AUTOKERNEL_LOG" "$AUTOKERNEL_WARN_LOG" "$AUTOKERNEL_ERROR_LOG"
+  source_line=8350 code=touch "$AUTOKERNEL_INTERPRETER_REGISTRY" 2>/dev/null || return 1
+  source_line=15264 code="\033[u" # restore exact typing/output cursor; do not touch prompt row
+  source_line=49869 code=touch "$config_dir/subsystems.conf"
+  source_line=70541 code=touch "$subsys_conf"
+<|user|> How do I create an empty file? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `touch` as an operation used to create an empty file or update file timestamps. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=cat
+  category=text-io
+  meaning=read or concatenate text streams/files
+  observed_examples=8
+  source_line=982 code=cat > "$tools_dir/kernel-headers-setup.sh" << 'EOF_AK_KERNEL_HEADERS'
+  source_line=1027 code=cat <<EOF
+  source_line=1393 code=cat "$mk"
+  source_line=1455 code=cat > "$d/kc_test.c" <<'EOF'
+  source_line=1727 code=cat > "$tools_dir/gpu-npu-drivers.sh" << 'EOF_AK_GPU_DRIVERS'
+  source_line=1773 code=cat <<EOF
+  source_line=2259 code=if [[ -f $path && $(cat "$path") == "$content" ]]; then return 0; fi
+  source_line=2533 code=sudo cat "$key" > "$MOK_COPY"
+<|user|> How do I print a text file in the terminal? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `cat` as an operation used to read or concatenate text streams/files. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=grep
+  category=search
+  meaning=search text for matching patterns
+  observed_examples=8
+  source_line=1058 code=grep -qxF -- "$line" "$LOG" 2>/dev/null || echo "$line" >> "$LOG"
+  source_line=1068 code=is_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
+  source_line=1198 code=km=$(grep -oE '[0-9]+\.[0-9]+' <<<"$(cc_id "$KERNEL_CC")" | head -n1 | cut -d. -f1)
+  source_line=1199 code=sm=$(grep -oE '[0-9]+\.[0-9]+' <<<"$(cc_id "$sys")" | head -n1 | cut -d. -f1)
+  source_line=1219 code=compgen -c | grep -E '^(x86_64-linux-gnu-)?gcc(-[0-9][0-9.]*)?$' | sort -u |
+  source_line=1260 code=ver=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' <<<"${id#*) }" | head -n1 || true)
+  source_line=1262 code=date=$(grep -oE '(^| )[0-9]{8}( |$)' <<<"${id#*) }" | tr -d ' ' | head -n1 || true)
+  source_line=1263 code=phase=$(grep -oE '\((experimental|prerelease)\)' <<<"$id" | tr -d '()' || true)
+<|user|> How do I search text for a word or pattern? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `grep` as an operation used to search text for matching patterns. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=find
+  category=search
+  meaning=walk filesystem paths and select matching entries
+  observed_examples=8
+  source_line=1243 code=done < <(find / \( -path /proc -o -path /sys -o -path /dev -o -path /run \) -prune -o \
+  source_line=1411 code=warn "Couldn't find where this kernel sets its GCC plugin paths; NVIDIA's feature"
+  source_line=2082 code=while IFS= read -r d; do dirs+=("$d"); done < <(find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '*-*' -print 2>/dev/null | sort -r)
+  source_line=2125 code=mapfile -t files < <(find "$DOWNLOADS_DIR" -maxdepth 1 -type f \( -name '*.deb' -o -name '*.run' -o -name '*.ko' -o -name '*.tar.gz' -o -name '*.tar.xz' \) -printf '%f\n' 2>/dev/null | sort)
+  source_line=2448 code=(( ${#urls[@]} )) || { warn "Couldn't find Intel NPU driver packages on GitHub"; return 1; }
+  source_line=2460 code=mapfile -t debs < <(find "$d" -name '*.deb' ! -name '*dbgsym*' | sort)
+  source_line=2496 code=deb=$(find "$d/xrt/build/Release" -maxdepth 1 -name 'xrt_*-base.deb' | head -n1)
+  source_line=2502 code=deb=$(find "$d/build" -name 'xrt_plugin*amdxdna*.deb' | head -n1)
+<|user|> How do I find files from the shell? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `find` as an operation used to walk filesystem paths and select matching entries. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=test-file
+  category=filesystem-test
+  meaning=test whether a filesystem path/file exists before acting on it
+  observed_examples=8
+  source_line=1049 code=if [[ ! -f $LOG ]]; then
+  source_line=1110 code=[[ -f $b/Makefile && -f $b/.config && -f $b/Module.symvers &&
+  source_line=1127 code=[[ -e $so ]] || continue
+  source_line=1141 code=if [[ -f $t/include/config/kernel.release ]]; then
+  source_line=1153 code=if [[ -e $t/$f ]]; then ok "$f"; else bad "$f"; fail=1; fi
+  source_line=1226 code=[[ -f $n && -x $n ]] && readlink -f "$n"
+  source_line=1421 code=elif [[ -e $link ]]; then
+  source_line=1436 code=if [[ $(readlink -f "$src") == "$(readlink -f "$dest")" ]]; then return 0; fi
+<|user|> How can a script check whether a file exists? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `test-file` as an operation used to test whether a filesystem path/file exists before acting on it. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=test-directory
+  category=filesystem-test
+  meaning=test whether a path is a directory
+  observed_examples=8
+  source_line=1048 code=if [[ ! -d $LOG_DIR ]]; then mkdir -p "$LOG_DIR"; created=1; fi
+  source_line=1262 code=date=$(grep -oE '(^| )[0-9]{8}( |$)' <<<"${id#*) }" | tr -d ' ' | head -n1 || true)
+  source_line=1517 code=if [[ ! -d $tree ]]; then warn "No folder at $tree"; continue; fi
+  source_line=1601 code=[[ -d $d/kernel || -f $d/modules.order ]] || continue
+  source_line=1795 code=if [[ ! -d $LOG_DIR ]]; then mkdir -p "$LOG_DIR"; created=1; fi
+  source_line=2321 code=[[ $(od -An -t u1 -j4 -N1 "$f" | tr -d ' ') == 1 ]]
+  source_line=2485 code=if [[ ! -d $d/.git ]]; then
+  source_line=2547 code=[[ -d $d/kernel ]] || continue
+<|user|> How can a script check whether a directory exists? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `test-directory` as an operation used to test whether a path is a directory. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=command-v
+  category=discovery
+  meaning=ask the shell whether/how a command can be resolved
+  observed_examples=8
+  source_line=933 code=if command -v getent >/dev/null 2>&1; then
+  source_line=935 code=elif [[ "$TARGET_OS" == "unix" ]] && command -v dscl >/dev/null 2>&1; then
+  source_line=1220 code=while read -r n; do command -v "$n"; done
+  source_line=1566 code=if command -v dkms >/dev/null 2>&1; then
+  source_line=2034 code=if command -v update-initramfs >/dev/null 2>&1; then
+  source_line=2330 code=if command -v nvidia-smi >/dev/null 2>&1; then
+  source_line=2336 code=if command -v ubuntu-drivers >/dev/null 2>&1; then
+  source_line=2346 code=if command -v nvidia-detect >/dev/null 2>&1 || pkg_available nvidia-detect; then
+<|user|> How can a script check whether a command is installed? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `command-v` as an operation used to ask the shell whether/how a command can be resolved. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=read
+  category=interaction
+  meaning=read user or stream input into shell variables
+  observed_examples=8
+  source_line=916 code=read -r -p "Select OS [0-2, default $HOST_OS_TYPE]: " os_choice_input
+  source_line=1085 code=while read -r p; do
+  source_line=1220 code=while read -r n; do command -v "$n"; done
+  source_line=1225 code=} 2>/dev/null | while read -r n; do
+  source_line=1235 code=while read -r c; do
+  source_line=1239 code=read -r -p " Not in the usual places. Search the whole system (may take a minute)? [Y/n] " answer || true
+  source_line=1241 code=while read -r c; do
+  source_line=1247 code=read -e -r -p " If you know where it is, enter the path to that gcc (or leave empty): " c || true
+<|user|> How does a Bash script ask for input? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `read` as an operation used to read user or stream input into shell variables. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=printf
+  category=text-io
+  meaning=write formatted text predictably
+  observed_examples=8
+  source_line=906 code=printf '\033[0;36m=================================================================\033[0m\n'
+  source_line=907 code=printf '\033[0;34m Detected OS: \033[0m\n'
+  source_line=908 code=printf '\033[0;35m ~%s \033[0m\n' "$HOST_OS_TYPE"
+  source_line=909 code=printf '\033[0;34m AutoKernel System Environment Selector \033[0m\n'
+  source_line=910 code=printf '\033[0;36m=================================================================\033[0m\n'
+  source_line=911 code=printf '\033[1;33mSelect Target Environment:\033[0m\n'
+  source_line=915 code=printf '\033[0;36m-----------------------------------------------------------------\033[0m\n'
+  source_line=938 code=printf '%s\n' "${HOME:-$AUTOKERNEL_DIR}"
+<|user|> How can a script print formatted text? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `printf` as an operation used to write formatted text predictably. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=export
+  category=environment
+  meaning=place variables into the environment inherited by child processes
+  observed_examples=8
+  source_line=866 code=export AUTOKERNEL_PATH="$AUTOKERNEL_SELF"
+  source_line=867 code=export AUTOKERNEL_DIR="$(cd "$(dirname "$AUTOKERNEL_SELF")" 2>/dev/null && pwd -P || dirname "$AUTOKERNEL_SELF")"
+  source_line=893 code=export HOST_OS_TYPE
+  source_line=925 code=export TARGET_OS OS_SEC
+  source_line=2799 code=export UV_CACHE_DIR="$CACHE_DIR/uv"
+  source_line=2800 code=export UV_PYTHON_INSTALL_DIR="$TOOLS_DIR/python"
+  source_line=2801 code=export PIP_CACHE_DIR="$CACHE_DIR/pip"
+  source_line=2802 code=export HF_HOME="$CACHE_DIR/huggingface"
+<|user|> How do I pass an environment variable to child programs? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `export` as an operation used to place variables into the environment inherited by child processes. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=source
+  category=shell
+  meaning=execute another shell file in the current shell environment
+  observed_examples=8
+  source_line=936 code=dscl . -read "/Users/$SUDO_USER" NFSHomeDirectory 2>/dev/null | awk '{print $2}'
+  source_line=1201 code=warn "Different GCC major version ($km vs $sm). Drivers should use the kernel's compiler."
+  source_line=1297 code=info "This script can download GCC's source for that version and compile it into"
+  source_line=1447 code=-cf - . | sudo tar -C "$dest" -xf -
+  source_line=1510 code=info "Enter the full path, starting from /, to the kernel source folder"
+  source_line=1536 code=info "A headers copy is needed so the compiler can be set without touching your source folder."
+  source_line=1542 code=info " keeps working even if you move, clean or delete your source folder)"
+  source_line=1668 code=echo "Your kernel source folders are never touched. Drivers already built by"
+<|user|> How do I load another shell script into the current shell? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `source` as an operation used to execute another shell file in the current shell environment. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=background
+  category=process
+  meaning=launch a command asynchronously in the background
+  observed_examples=8
+  source_line=1110 code=[[ -f $b/Makefile && -f $b/.config && -f $b/Module.symvers &&
+  source_line=2929 code=cmake -S "$LLAMA_DIR" -B "$LLAMA_DIR/build" -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF "$@" &&
+  source_line=3824 code=autokernel_as_user "${AK_GUI_ENV[@]}" "${launch[@]}" >/dev/null 2>"$errf" &
+  source_line=4460 code=autokernel_as_user "${AK_GUI_ENV[@]}" xdg-open "$path" >/dev/null 2>&1 &
+  source_line=4471 code=explorer.exe "$p" >/dev/null 2>&1 &
+  source_line=6517 code="$pidf" "$launcher" "$pick" > "$logf" 2>&1 < /dev/null &
+  source_line=6811 code=rel != "" && rel !~ /\// && rel != ".gitattributes" &&
+  source_line=7126 code=if (result=="SUCCESS" && target!="" &&
+<|user|> How does a shell run a command in the background? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `background` as an operation used to launch a command asynchronously in the background. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=kill
+  category=process
+  meaning=send a signal to a process, commonly to request or force termination
+  observed_examples=8
+  source_line=3829 code=if ! kill -0 "$pid" 2>/dev/null; then
+  source_line=4570 code=[[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null
+  source_line=4688 code=kill -TERM "$pid" 2>/dev/null || true
+  source_line=4689 code=for _ in 1 2 3 4 5; do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+  source_line=4690 code=if kill -0 "$pid" 2>/dev/null; then kill -INT "$pid" 2>/dev/null || true; fi
+  source_line=4813 code=while kill -0 "$parent" 2>/dev/null; do
+  source_line=4947 code=if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then echo " Qwen Code process: RUNNING (PID $pid)"; else echo " Qwen Code process: not running (stale PID ${pid:-?})"; fi
+  source_line=5000 code=kill -TERM "$(cat "$session/.qwen-code.pid")" 2>/dev/null || true
+<|user|> How can a script signal a process? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `kill` as an operation used to send a signal to a process, commonly to request or force termination. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=wait
+  category=process
+  meaning=wait for a child/background process and collect its completion status
+  observed_examples=6
+  source_line=3830 code=wait "$pid"; rc=$?
+  source_line=5021 code=kill "$status_pid" 2>/dev/null || true; wait "$status_pid" 2>/dev/null || true; status_pid=""
+  source_line=21276 code=["How does a script wait for a background process?"]),
+  source_line=46572 code=wait $server_pid 2>/dev/null
+  source_line=54419 code=private static final long MODEL_REPLY_WINDOW_MS = 120_000L; // wait for first reply line
+  source_line=63711 code=// It must wait for Keyboard.java to call insertAtCaret().
+<|user|> How does a script wait for a background process? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `wait` as an operation used to wait for a child/background process and collect its completion status. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=curl
+  category=network
+  meaning=transfer data to or from a URL; AutoKernel commonly uses it for explicit downloads/API probes
+  observed_examples=8
+  source_line=1314 code=curl xz-utils git || return 1
+  source_line=1326 code=if curl -fL --retry 3 -o "$GCC_WORK/src.tar.xz" "$mirror"; then got=1; break; fi
+  source_line=2273 code=curl -fsSL "https://api.github.com/repos/$1/releases/latest" | python3 -c '
+  source_line=2282 code=download() { info "Downloading $(basename "$1")"; curl -fL --retry 3 -o "$2/$(basename "$1")" "$1"; }
+  source_line=2439 code=apt_install curl ca-certificates python3
+  source_line=2900 code=apt_install git build-essential cmake pkg-config curl wget ca-certificates \
+  source_line=4939 code=if [[ -n "$base" ]] && command -v curl >/dev/null 2>&1; then
+  source_line=4940 code=if json="$(curl -fsS --connect-timeout 2 --max-time 4 "$base/models" 2>/dev/null)"; then
+<|user|> How does AutoKernel fetch something from a URL? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `curl` as an operation used to transfer data to or from a URL; AutoKernel commonly uses it for explicit downloads/API probes. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=wget
+  category=network
+  meaning=download data from a URL
+  observed_examples=8
+  source_line=2900 code=apt_install git build-essential cmake pkg-config curl wget ca-certificates \
+  source_line=6602 code=elif command -v wget >/dev/null 2>&1; then
+  source_line=6603 code=wget -c --show-progress ${AK_HF_TOKEN:+--header="Authorization: Bearer $AK_HF_TOKEN"} \
+  source_line=6606 code=echo "[!] Neither curl nor wget is available."; return 1
+  source_line=7966 code=wget -O "$filename" "$url"
+  source_line=7974 code=wget "$url"
+  source_line=8096 code=apt-get install build-essential libncurses-dev bison flex libssl-dev libelf-dev rsync wget gpg bc dwarves -y
+  source_line=8099 code=sudo apt-get install build-essential libncurses-dev bison flex libssl-dev libelf-dev rsync wget gpg bc dwarves -y
+<|user|> How can a script download a file? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `wget` as an operation used to download data from a URL. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=git
+  category=version-control
+  meaning=inspect or modify Git version-control state
+  observed_examples=8
+  source_line=1314 code=curl xz-utils git || return 1
+  source_line=1333 code=info "Snapshot no longer on the server; using GCC's git history for $date instead"
+  source_line=1334 code=git clone --filter=blob:none --no-checkout --single-branch --branch "$branch" \
+  source_line=1338 code=commit=$(git -C "$GCC_WORK/src" rev-list -1 --before="$when" "$branch")
+  source_line=1340 code=git -C "$GCC_WORK/src" checkout -q "$commit"
+  source_line=1440 code=info "Copying build files to $dest (skipping object files, git data and docs)"
+  source_line=2482 code=apt_install git build-essential cmake dkms "linux-headers-$ARCH"
+  source_line=2487 code=git clone https://github.com/amd/xdna-driver.git "$d"
+<|user|> How does AutoKernel use Git for project state? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `git` as an operation used to inspect or modify Git version-control state. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=apt
+  category=packages
+  meaning=query or change Debian-family package state
+  observed_examples=8
+  source_line=1067 code=apt_get() { sudo DEBIAN_FRONTEND=noninteractive apt-get "$@"; }
+  source_line=1185 code=warn "gcc isn't installed, so nothing can be compiled yet (sudo apt install build-essential)."
+  source_line=1608 code=info " -> install its headers package, e.g.: sudo apt install linux-headers-$v"
+  source_line=1667 code=(( ${#pkgs[@]} )) && echo " remove ${#pkgs[@]} apt package(s) this script installed"
+  source_line=1696 code=log "Removing apt packages"
+  source_line=1701 code=<(apt-get -s autoremove 2>/dev/null | awk '/^Remv /{sub(/:.*/,"",$2); print $2}' | sort -u))
+  source_line=1810 code=apt_get() { sudo DEBIAN_FRONTEND=noninteractive apt-get "$@"; }
+  source_line=2009 code=if ! sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades "${restore_specs[@]}" 2>&1 | tee -a "$review"; then
+<|user|> How does AutoKernel install packages on Debian-like systems? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `apt` as an operation used to query or change Debian-family package state. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=dnf
+  category=packages
+  meaning=query or change DNF/RPM-family package state
+  observed_examples=8
+  source_line=4177 code=elif command -v dnf >/dev/null 2>&1; then
+  source_line=4178 code=sudo dnf install -y python3 python3-pip pciutils
+  source_line=5054 code=for pm in apt-get dnf pacman zypper; do
+  source_line=5157 code=autokernel_privileged dnf install -y ca-certificates "${dnf_pkgs[@]}" || return 1
+  source_line=45884 code=command_exists dnf && echo "dnf" && return
+  source_line=45908 code=dnf) echo "sudo dnf install -y python3" ;;
+  source_line=45919 code=dnf) echo "sudo dnf install -y ruby" ;;
+  source_line=45930 code=dnf) echo "sudo dnf install -y perl" ;;
+<|user|> How does AutoKernel install packages on a DNF system? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `dnf` as an operation used to query or change DNF/RPM-family package state. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=pacman
+  category=packages
+  meaning=query or change Arch-family package state
+  observed_examples=8
+  source_line=4179 code=elif command -v pacman >/dev/null 2>&1; then
+  source_line=4180 code=sudo pacman -S --needed --noconfirm python python-pip pciutils
+  source_line=5054 code=for pm in apt-get dnf pacman zypper; do
+  source_line=5164 code=autokernel_privileged pacman -Sy --needed --noconfirm ca-certificates "${pac_pkgs[@]}" || return 1
+  source_line=45885 code=command_exists pacman && echo "pacman" && return
+  source_line=45909 code=pacman) echo "sudo pacman -S --noconfirm python" ;;
+  source_line=45920 code=pacman) echo "sudo pacman -S --noconfirm ruby" ;;
+  source_line=45931 code=pacman) echo "sudo pacman -S --noconfirm perl" ;;
+<|user|> How does AutoKernel install packages on an Arch-like system? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `pacman` as an operation used to query or change Arch-family package state. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=zypper
+  category=packages
+  meaning=query or change openSUSE-family package state
+  observed_examples=8
+  source_line=4181 code=elif command -v zypper >/dev/null 2>&1; then
+  source_line=4182 code=sudo zypper --non-interactive install python3 python3-pip pciutils
+  source_line=5171 code=autokernel_privileged zypper --non-interactive install ca-certificates "${zyp_pkgs[@]}" || return 1
+  source_line=45886 code=command_exists zypper && echo "zypper" && return
+  source_line=45910 code=zypper) echo "sudo zypper install -y python3" ;;
+  source_line=45921 code=zypper) echo "sudo zypper install -y ruby" ;;
+  source_line=45932 code=zypper) echo "sudo zypper install -y perl" ;;
+  source_line=45943 code=zypper) echo "sudo zypper install -y php" ;;
+<|user|> How does AutoKernel install packages on openSUSE? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `zypper` as an operation used to query or change openSUSE-family package state. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=python3
+  category=language-runtime
+  meaning=run Python 3 code or scripts
+  observed_examples=8
+  source_line=2273 code=curl -fsSL "https://api.github.com/repos/$1/releases/latest" | python3 -c '
+  source_line=2439 code=apt_install curl ca-certificates python3
+  source_line=2901 code=python3 python3-venv python3-pip \
+  source_line=2923 code=python3 -m venv "$TOOLS_DIR/uv-venv"
+  source_line=3881 code=if ! command -v python3 >/dev/null 2>&1; then
+  source_line=3895 code=python3 - "$out" <<'PY_AK_GPU_INV'
+  source_line=4169 code=command -v pip3 >/dev/null 2>&1 || python3 -m pip --version >/dev/null 2>&1 || missing+=("python3-pip")
+  source_line=4176 code=sudo apt-get update && sudo apt-get install -y python3 python3-pip python3-venv pciutils
+<|user|> How does AutoKernel run Python code? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `python3` as an operation used to run Python 3 code or scripts. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=bash
+  category=language-runtime
+  meaning=run Bash code/scripts in a Bash interpreter
+  observed_examples=8
+  source_line=2071 code=bash "$helper"
+  source_line=2218 code=sudo -E bash
+  source_line=2563 code=bash "$helper" || warn "kernel-headers-setup.sh reported problems; continuing anyway"
+  source_line=3729 code=AK_TRASH_DIR="$(autokernel_trash_dir)" bash "$script" "$@"
+  source_line=3737 code=bash "$script" "$@"
+  source_line=3811 code=window:gnome-terminal) launch=(gnome-terminal --window -- bash -c "$cmd") ;;
+  source_line=3812 code=tab:gnome-terminal) launch=(gnome-terminal --tab -- bash -c "$cmd") ;;
+  source_line=3813 code=window:mate-terminal) launch=(mate-terminal --window -x bash -c "$cmd") ;;
+<|user|> How does AutoKernel run another Bash script? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `bash` as an operation used to run Bash code/scripts in a Bash interpreter. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=java
+  category=language-runtime
+  meaning=run Java bytecode/application entry points
+  observed_examples=8
+  source_line=46889 code=java HelloWorld
+  source_line=46911 code=java -jar hello.jar
+  source_line=47911 code=(cd "$dir" && javac Hello.java) && (cd "$dir" && java Hello) > "$output" 2>&1 && status=PASS ;;
+  source_line=47917 code=kotlinc "$src" -include-runtime -d "$artifact" && java -jar "$artifact" > "$output" 2>&1 && status=PASS ;;
+  source_line=49737 code=java) default_cmd="javac $run_file && java ${run_file%.*}" ;;
+  source_line=50054 code=if ! command -v java >/dev/null 2>&1; then
+  source_line=50061 code=java -jar "$GM_JAR" "$@"
+  source_line=70464 code=(cd "$goddess_root" && java -jar "$jar_file") &
+<|user|> How does AutoKernel launch Java programs? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `java` as an operation used to run Java bytecode/application entry points. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=javac
+  category=build
+  meaning=compile Java source into bytecode
+  observed_examples=8
+  source_line=5089 code=for c in bash git curl python3 qwen xdg-open bwrap fzf dialog gcc g++ javac node npm; do
+  source_line=5728 code=if command -v javac >/dev/null 2>&1; then
+  source_line=5729 code=echo "$ javac $rel"; javac "$rel" && echo "PASS: javac single-file check" || exit $?
+  source_line=5730 code=else echo "NOTE: javac is not installed; Java compile check skipped."; fi ;;
+  source_line=5745 code=echo "generated-source javac / py_compile validation required by CONVENTIONS.md."
+  source_line=15836 code=_oc_prog_write_if_missing(paths["configure"]/"dependencies.txt","Prerequisites: JDK with javac and jar on PATH.\n")
+  source_line=32211 code="Prerequisites: JDK with javac and jar on PATH.\nAItech layout: build/Main.java -> source/Main.class -> program/"+project+".jar\n")
+  source_line=46888 code=javac HelloWorld.java
+<|user|> How does AutoKernel compile Java source? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `javac` as an operation used to compile Java source into bytecode. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=lspci
+  category=hardware
+  meaning=inspect PCI hardware exposed by the operating system
+  observed_examples=8
+  source_line=2290 code=mapfile -t GPU_LINES < <(lspci -nn | grep -E '\[(0300|0302|0380)\]' || true)
+  source_line=2301 code=intel_npu=$(lspci -nn -d 8086::1200 2>/dev/null || true)
+  source_line=2302 code=amd_npu=$( { lspci -nn -d 1022:1502; lspci -nn -d 1022:17f0; } 2>/dev/null || true)
+  source_line=2622 code=if ! command -v lspci >/dev/null 2>&1; then
+  source_line=4170 code=command -v lspci >/dev/null 2>&1 || [[ "$(uname -s 2>/dev/null)" == "Darwin" ]] || missing+=("pciutils")
+  source_line=5082 code=if command -v lspci >/dev/null 2>&1; then
+  source_line=5083 code=lspci 2>/dev/null | grep -Ei 'vga|3d|display|npu|neural|accelerator' || echo " none reported by lspci"
+  source_line=5085 code=echo " lspci unavailable"
+<|user|> How can AutoKernel inspect PCI hardware? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `lspci` as an operation used to inspect PCI hardware exposed by the operating system. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=lsblk
+  category=hardware
+  meaning=inspect block devices
+  observed_examples=2
+  source_line=45811 code=sudo lsblk
+  source_line=49034 code=sudo lsblk
+<|user|> How can a script inspect disks/block devices? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `lsblk` as an operation used to inspect block devices. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>
+ACTION name=ss
+  category=network
+  meaning=inspect sockets and network listeners/connections
+  observed_examples=1
+  source_line=5128 code=command -v ss >/dev/null 2>&1 || missing+=(iproute2)
+<|user|> How can AutoKernel inspect listening network ports? <|endoftext|>
+<|assistant|> AutoKernel demonstrates `ss` as an operation used to inspect sockets and network listeners/connections. See the source-line examples recorded with this action; exact flags/arguments depend on the task. <|endoftext|>

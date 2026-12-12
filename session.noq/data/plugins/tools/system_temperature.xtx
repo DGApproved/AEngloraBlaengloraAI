@@ -1,0 +1,7 @@
+SYSTEM TEMPERATURE MONITOR
+ROLE=HOST_TELEMETRY_PLUGIN
+NETWORK=NONE
+AUTHORITY=OBSERVATION_ONLY
+OUTPUT=AVAILABLE|TEMP_C|SOURCE|SAMPLED_MS
+RULE=If no readable sensor exists, report AVAILABLE=0. Never synthesize a temperature.
+GAME_USE=Relationship confidence may change display precision, never the underlying sample.

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# AItech self-tool: knowledge-model training. A real, runnable plugin.
+#
+# Same two routes as train_base: "train knowledge" inside AItech hands off to the
+# knowledge engine, or run this script directly from a shell. mode = mode in the
+# sidecar because an interactive session must not be captured into a pipe.
+cd "${AITECH_ROOT:-$PWD}" 2>/dev/null || true
+PY=python3
+command -v python3.12 >/dev/null 2>&1 && PY=python3.12
+[ -f venv/bin/activate ] && . venv/bin/activate 2>/dev/null
+echo "--- AItech self-tool: train_knowledge ---"
+echo "Settings and corpus are yours to choose below."
+exec "$PY" session.noq/dgapi/src/train_m_K_e.py "$@"

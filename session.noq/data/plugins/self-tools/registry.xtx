@@ -1,0 +1,44 @@
+# AItech SELF-TOOLS registry
+# ---------------------------------------------------------------------------
+# THE THREE PLUGIN FOLDERS
+#
+#   plugins/Instruments/  Instrument simulations -- guitar, violin -- for
+#                         building up a music production environment.
+#   plugins/tools/        Everything else the USER adds: non-instrument tools,
+#                         such as the simulated activity monitor in
+#                         sys_scanner.code or the external terminal launcher in
+#                         openterm.code.
+#   plugins/self-tools/   Tools for the model, made by the model. This folder.
+#
+# All three hold the same kind of thing: a runnable .code executable with a
+# matching .xtx sidecar. They differ by who the tool is for, not by how it works.
+# Every .code file in every folder can be executed, directly from a shell or
+# through the engine, and adding one extends what AItech can do.
+#
+# The model requests a tool by emitting  <aitech tool="name">  in its response.
+# The engine looks the name up here, shows the user what it would do, and runs
+# it only after an explicit yes. Presence in this directory is discovery, not
+# authority: adding a file makes a tool visible, never automatic.
+#
+# Sidecar keys:
+#   name         the tool's name, matching its .code filename
+#   mode         capture = run the .code inline, stdout returned to the model
+#                mode    = switch the engine into the mode named by keyword
+#   keyword      for mode = mode, the in-engine keyword to switch to
+#   timeout      seconds for capture mode; ignored for mode = mode
+#   description  one line, shown to the user in the approval prompt
+#   writes       what the tool may change, for the user reading this directory
+#   reads        what the tool consults
+#
+# Seeded tools:
+#   graph_data        regenerate the generated maps            (capture)
+#   train_base        base-model training                      (mode: train base)
+#   train_knowledge   knowledge-model training                 (mode: train knowledge)
+#   self_report       computation age and shear state          (capture)
+#
+# The training tools are fully runnable scripts, and are also reachable in-engine
+# by keyword. mode = mode only tells the ENGINE not to capture them into a pipe:
+# training is a conversation, AItech already holds that conversation in its own
+# terminal with the input box held steady, and an interactive session captured
+# into a pipe would hang. Run them from a shell and they train normally.
+# A tool may ask for training; it may not choose training.

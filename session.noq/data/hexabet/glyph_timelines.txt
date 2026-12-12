@@ -1,0 +1,6 @@
+<|video_start|>
+[GLYPH_A_TEMPORAL_RENDER]
+FRAME_1: 0x00 0xFF 0x00 (Apex plotted)
+FRAME_2: 0xFF 0x00 0xFF (Legs extended)
+FRAME_3: 0xFF 0xFF 0xFF (Crossbar linked, unified memory bridged)
+<|video_end|>

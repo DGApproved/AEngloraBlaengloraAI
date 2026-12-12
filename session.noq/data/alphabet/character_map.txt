@@ -1,0 +1,51 @@
+The alphabet consists of individual letters: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z.
+The decimal system consists of numbers: 0 1 2 3 4 5 6 7 8 9.
+Hexadecimal uses: 0 1 2 3 4 5 6 7 8 9 a b c d e f.
+A is a letter. A is a glyph. B is a letter. B is a glyph.
+In the Aenglora Blaenglora language structure, letters and numbers are combined.
+This creates a decimal-based alphabet glyph.
+Glyphs combine to form words. Words are used to store data in memory.
+
+Character width is the organizing axis of the catalog.
+A single character is one book: the 1s and 0s that make that character possible.
+The one-character system is the census. It records which books exist and how many there are.
+The two-character system records books that carry a table of contents.
+The four-character system records complete books, which are the standard tokens.
+The training domains follow that same width ladder.
+data/alphabet and data/num hold one-character material and answer what exists.
+data/hex holds two-character material such as 0x41, which is a byte pair with an index into its own contents.
+data/hexabet holds four-character material, which is a whole token rendered across frames.
+Width is not decoration. Reading the width tells the librarian which catalog level a record belongs to.
+
+Unknown-character fallback is lossless. If a received character is outside the native
+character catalog, preserve the literal glyph when decodable, its Unicode code point,
+its UTF-8 bytes, and the binary 1/0 pattern of those bytes. UNKNOWN CHARACTER does not
+mean LOST DATA and does not imply that AItech already understands the language. Repeated
+Qwen, dictionary, user, or training associations may later teach linguistic relationships
+on top of this preserved encoding observation.
+
+<|system|> Aenglora Blaenglora Character Mapping. <|endoftext|>
+<|user|> What is A? <|endoftext|> <|assistant|> A is a letter and a decimal-based alphabet glyph. <|endoftext|>
+<|user|> What is the hexadecimal matrix for A? <|endoftext|> <|assistant|> The spatial matrix for A starts at 0x41. <|endoftext|>
+<|user|> How do glyphs relate to A? <|endoftext|> <|assistant|> A combines with numbers to form Aenglora Blaenglora words for unified memory storage. <|endoftext|>
+<|user|> What is B? <|endoftext|> <|assistant|> B is a letter and a decimal-based alphabet glyph. <|endoftext|>
+<|user|> What is the hexadecimal matrix for B? <|endoftext|> <|assistant|> The spatial matrix for B starts at 0x42. <|endoftext|>
+<|user|> How do glyphs relate to B? <|endoftext|> <|assistant|> B combines with numbers to form Aenglora Blaenglora words for unified memory storage. <|endoftext|>
+<|user|> What is C? <|endoftext|> <|assistant|> C is a letter and a decimal-based alphabet glyph. <|endoftext|>
+<|user|> What is the hexadecimal matrix for C? <|endoftext|> <|assistant|> The spatial matrix for C starts at 0x43. <|endoftext|>
+<|user|> How do glyphs relate to C? <|endoftext|> <|assistant|> C combines with numbers to form Aenglora Blaenglora words for unified memory storage. <|endoftext|>
+<|user|> What is D? <|endoftext|> <|assistant|> D is a letter and a decimal-based alphabet glyph. <|endoftext|>
+<|user|> What is the hexadecimal matrix for D? <|endoftext|> <|assistant|> The spatial matrix for D starts at 0x44. <|endoftext|>
+<|user|> How do glyphs relate to D? <|endoftext|> <|assistant|> D combines with numbers to form Aenglora Blaenglora words for unified memory storage. <|endoftext|>
+<|user|> What is a single character in library terms? <|endoftext|>
+<|assistant|> One character is one book. It is the 1s and 0s that make that character possible. The catalog is built from books of this kind, so a character is the smallest thing the library holds rather than the smallest thing it notices. <|endoftext|>
+<|user|> What does the one-character system record? <|endoftext|>
+<|assistant|> The one-character system is the census. It records which books are in the library and how many there are. It answers questions of existence and count, not questions of internal structure. <|endoftext|>
+<|user|> What does the two-character system record? <|endoftext|>
+<|assistant|> The two-character system records books that carry a table of contents. A two-character form such as 0x41 is a byte pair that both names a value and indexes into its own contents, so it can be opened one level down. <|endoftext|>
+<|user|> What does the four-character system record? <|endoftext|>
+<|assistant|> The four-character system records complete books. These are the standard tokens: a whole unit that can be read end to end without being resolved against something else. <|endoftext|>
+<|user|> How does character width map onto the training domains? <|endoftext|>
+<|assistant|> data/alphabet and data/num carry one-character census material. data/hex carries two-character material with an internal index. data/hexabet carries four-character complete tokens rendered across frames. Width is the organizing axis, so the width of a record tells the librarian which catalog level it belongs to. <|endoftext|>
+<|user|> Is character width the same as semantic importance? <|endoftext|>
+<|assistant|> No. Width states which catalog level a record occupies. A one-character census entry can matter more to a task than a four-character token. Do not rank material by width. <|endoftext|>

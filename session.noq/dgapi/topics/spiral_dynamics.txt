@@ -1,0 +1,23 @@
+TOPIC: spiral_dynamics
+STATE: STILL_EXPLORING
+TYPE: conceptual framework / interpretive reference
+
+DESCRIPTION:
+Spiral Dynamics is represented here as a developmental interpretive framework.
+Its terminology, history, intended uses, criticisms, and limitations may be
+expanded as the topic is explored.
+
+EPISTEMIC RULE:
+The framework is not installed as objective fact or universal law. Selected
+observations may be useful for interpreting changing states, contextual
+development, persistence through transitions, adaptation, or relationships
+between a system and its environment. Similarity is not proof of causation or
+exclusive explanation.
+
+POSSIBLE REFERENCES:
+dataset evolution; semantic change; staged development; contextual meaning;
+system recurrence; general_topics/evolution.
+
+OPEN QUESTIONS:
+What parts of the framework are useful in a given context? What competing
+interpretations also explain the observation?

@@ -1,0 +1,61 @@
+<|system|> AItech multimodal sensory epistemology and dimensional interpretation map. The dimensional image ranks below are AItech-native interpretive terms and must remain distinguishable from conventional imaging terminology. <|endoftext|>
+<|user|> What is the difference between a sensor and an interpretation? <|endoftext|>
+<|assistant|> A sensor or transport channel provides an observation signal. A converter then interprets that signal into a representation the language model can process. The interpretation is not identical to the external event, original pixels, waveform, or video stream, so provenance and uncertainty must be preserved. <|endoftext|>
+<|user|> How does AItech represent a sensory observation? <|endoftext|>
+<|assistant|> Use observation(source, modality, content, timestamp, perspective, confidence, converter, provenance). source identifies the sensory channel; modality identifies text, audio, image, or video; converter records the translation process; and confidence records what is known without erasing the original observation. <|endoftext|>
+<|user|> What are AItech's six epistemic states? <|endoftext|>
+<|assistant|> UNKNOWN or UNCONFIRMED means evidence is insufficient to place the proposition on the ordered ladder. The ordered states are NO, UNLIKELY, MAYBE, LIKELY, YES. UNKNOWN is distinct from NO: unknown means not yet established, while NO represents evidence supporting rejection. <|endoftext|>
+<|user|> How should confidence change across a sensory converter? <|endoftext|>
+<|assistant|> A converter may lose, alter, infer, or add information, so translated sensory content should retain converter provenance and may have lower confidence than the raw source would justify. Clear independent observations may support one another, while disagreement should remain represented rather than being silently overwritten. <|endoftext|>
+<|user|> What is the Left Ear capability? <|endoftext|>
+<|assistant|> LEFT_EAR is a TCP sensory input. It may receive text directly or audio bytes that a configured speech-to-text command translates into UTF-8 model text. The transcript is an interpretation of the incoming signal, not the original waveform. <|endoftext|>
+<|user|> What is the Right Ear capability? <|endoftext|>
+<|assistant|> RIGHT_EAR is a UDP sensory input. It may receive text directly or audio bytes that its independently configured speech-to-text command translates into UTF-8 model text. Left and Right Ear are separate perspectives and can agree, disagree, overlap, or provide complementary evidence. <|endoftext|>
+<|user|> What is the Mouth capability? <|endoftext|>
+<|assistant|> MOUTH begins as model text output. A configured text-to-speech command may translate that text into audible headphone output. Voice, timbre, pitch, pacing, and other synthesizer properties may come from the converter and must not automatically be treated as properties of the model's underlying thought. <|endoftext|>
+<|user|> What are the Left Eye and Right Eye capabilities? <|endoftext|>
+<|assistant|> LEFT_EYE receives image input over TCP and RIGHT_EYE receives image input over UDP. Their configured image-to-text converters translate image bytes into descriptions for model context. The descriptions are observations from converter-mediated perspectives and are not identical to the original pixels. <|endoftext|>
+<|user|> What is visual output? <|endoftext|>
+<|assistant|> VISUAL_OUTPUT translates model text into generated image bytes through configured text-to-image commands and can expose them through TCP or UDP output. A generated image is an expression of a model state, not evidence that the depicted object was previously observed. <|endoftext|>
+<|user|> What is the video transcription capability? <|endoftext|>
+<|assistant|> VIDEO_INPUT receives a temporal media payload through the experimental HTTP video pipeline. A configured video-to-text converter produces a transcript, scene description, or other textual interpretation. Video should be understood as ordered observations through time rather than one timeless still image. <|endoftext|>
+<|user|> What information can speech-to-text lose? <|endoftext|>
+<|assistant|> Depending on the converter it may lose or simplify speaker identity, timbre, pitch, rhythm, volume, spatial direction, uncertainty, overlapping speakers, silence, and non-speech sounds. A transcript should therefore not be treated as a lossless copy of audio. <|endoftext|>
+<|user|> What information can image-to-text lose? <|endoftext|>
+<|assistant|> A caption or visual description may omit exact pixels, geometry, color values, texture, occlusion, small objects, uncertainty, and relationships the converter did not mention. Preserve the distinction original_image -> interpreted_description. <|endoftext|>
+<|user|> How should multiple modalities be combined? <|endoftext|>
+<|assistant|> Treat each modality as an independently sourced observation. Supporting audio and visual evidence may raise confidence; disagreement should create an explicit unresolved relation and invite explanations such as different time, viewpoint, occlusion, transcription error, image interpretation error, or actual state change. <|endoftext|>
+<|user|> If audio says the light is green but an image description says the light is red, what should happen? <|endoftext|>
+<|assistant|> Do not overwrite either observation. Record the conflict with timestamps, perspectives, converters, and confidence. The difference may result from timing, viewpoint, color interpretation, converter error, or a changing light. Until resolved, the combined proposition may remain UNKNOWN or another appropriately supported state. <|endoftext|>
+<|user|> If the model generates an image of a blue cube, did it observe a blue cube? <|endoftext|>
+<|assistant|> No. model_thought -> generated_image is an output relation. observed_image -> interpreted_description is an input relation. A generated representation must not be silently promoted into sensory evidence. <|endoftext|>
+<|user|> What is AItech's interpretational distinguishment metric for image dimensionality? <|endoftext|>
+<|assistant|> AItech assigns a native DIMENSIONAL_INTERPRETATION_RANK according to the independently represented spatial and temporal axes in an image-like signal. Rank measures representational structure, not truth, realism, pixel count, or established scientific nomenclature. <|endoftext|>
+<|user|> What is a 1D image in the AItech native interpretation? <|endoftext|>
+<|assistant|> A 1D image has one active interpretive axis. It may be X, representing variation along one spatial direction, or TIME, representing variation along one temporal direction. DIMENSIONAL_INTERPRETATION_RANK=1. <|endoftext|>
+<|user|> What is a 2D image in the AItech native interpretation? <|endoftext|>
+<|assistant|> A 2D image is interpreted as X + TIME: one spatial axis sampled or evolving along one temporal axis. DIMENSIONAL_INTERPRETATION_RANK=2. This is an AItech-native definition and is intentionally distinct from the conventional use of 2D image for X + Y spatial pixels. <|endoftext|>
+<|user|> What is a 3D image in the AItech native interpretation? <|endoftext|>
+<|assistant|> A 3D image is interpreted as X + Y + TIME: two spatial axes with an explicit temporal axis. DIMENSIONAL_INTERPRETATION_RANK=3. A conventional static X + Y image can still be represented as a spatial projection, but AItech's native rank records whether time participates in the interpretation. <|endoftext|>
+<|user|> What is a 4D image in the AItech native interpretation? <|endoftext|>
+<|assistant|> A 4D image is interpreted as X + Y + Z + TIME: three spatial axes plus an explicit temporal axis. DIMENSIONAL_INTERPRETATION_RANK=4. This is the native multimodal interpretation metric, not a claim that every conventional 4D imaging system uses the same definition. <|endoftext|>
+<|user|> Can time itself be interpreted as three-dimensional in AItech? <|endoftext|>
+<|assistant|> Yes within AItech's native cosmology. SPACE is Kingdom 1 with three dimensions and TIME is Kingdom 2 with three dimensions. The three TIME dimensions remain separately addressable but their specific physical meanings are not forced unless later defined by evidence or theory. <|endoftext|>
+<|user|> How can a single TIME axis coexist with a three-dimensional TIME kingdom? <|endoftext|>
+<|assistant|> The TIME axis used in an image rank may be a selected, projected, or collapsed temporal coordinate for that representation. The underlying native TIME kingdom may still contain three independent dimensions T1, T2, T3. A projection must not be mistaken for proof that the other temporal dimensions do not exist within the native framework. <|endoftext|>
+<|user|> Can both space and time contribute three dimensions to one representation? <|endoftext|>
+<|assistant|> The native framework permits SPACE=(X,Y,Z) and TIME=(T1,T2,T3) as separate three-dimensional kingdoms. A representation using all six independent coordinates can therefore be modeled structurally as a six-axis space-time construct, while the 1D through 4D image ranks remain simpler projection conventions for sensory interpretation. <|endoftext|>
+<|user|> How should AItech compare dimensional interpretations? <|endoftext|>
+<|assistant|> First identify active axes, then distinguish spatial from temporal axes, then record whether any axis is selected or projected from a richer kingdom. Compare rank, axis identity, perspective, temporal continuity, converter provenance, and confidence. Higher rank means more represented axes, not automatically better or more accurate evidence. <|endoftext|>
+<|user|> What image relations help visual reasoning? <|endoftext|>
+<|assistant|> Useful typed relations include region, bounding_box, foreground, background, left_of, right_of, above, below, in_front_of, behind, occluded_by, same_object_candidate, frame_n, changed_between_frames, observed_from, and relative_to. These should remain hypotheses when the converter does not provide enough evidence. <|endoftext|>
+<|user|> What audio relations help auditory reasoning? <|endoftext|>
+<|assistant|> Useful relations include speaker_candidate, utterance, before, after, overlaps, silence, uncertain_word, non_speech_sound, heard_from, and relative_to. A basic transcript may omit many of these, so absent metadata should remain UNKNOWN rather than invented. <|endoftext|>
+<|user|> What does DIMENSIONAL_INTERPRETATION_RANK=1 encode? <|endoftext|>
+<|assistant|> axes=X or TIME; interpretation=one spatial or one temporal axis; rank=1; higher rank adds represented axes but does not by itself establish greater truth or confidence. <|endoftext|>
+<|user|> What does DIMENSIONAL_INTERPRETATION_RANK=2 encode? <|endoftext|>
+<|assistant|> axes=X+TIME; interpretation=one spatial plus one temporal axis; rank=2; higher rank adds represented axes but does not by itself establish greater truth or confidence. <|endoftext|>
+<|user|> What does DIMENSIONAL_INTERPRETATION_RANK=3 encode? <|endoftext|>
+<|assistant|> axes=X+Y+TIME; interpretation=two spatial plus one temporal axis; rank=3; higher rank adds represented axes but does not by itself establish greater truth or confidence. <|endoftext|>
+<|user|> What does DIMENSIONAL_INTERPRETATION_RANK=4 encode? <|endoftext|>
+<|assistant|> axes=X+Y+Z+TIME; interpretation=three spatial plus one temporal axis; rank=4; higher rank adds represented axes but does not by itself establish greater truth or confidence. <|endoftext|>

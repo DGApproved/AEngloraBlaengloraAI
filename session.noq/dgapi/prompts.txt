@@ -1,0 +1,385 @@
+# AItech / GoddessMatrix — Qwen prompts and training-model bridge configuration
+# ---------------------------------------------------------------------------
+# This file is USER EDITABLE. Restart the Python runtime after changing values.
+# Lines beginning with # are comments and are ignored by the parser.
+# Unknown configuration keys are ignored for forward compatibility.
+#
+# CONFIGURATION FORMAT
+#   KEY = VALUE
+# PROMPT FORMAT
+#   [prompt:NAME]
+#   free-form multiline prompt header text
+#   [/prompt]
+#
+# Values outside their documented minimum/maximum are clamped at runtime.
+# A malformed value falls back to the built-in default instead of preventing boot.
+
+[config]
+# TRAINING_MODEL_CONTEXT_TOKENS
+# Maximum positional/context capacity built into newly initialized training models.
+# Also acts as the hard ceiling for the live trainable model's context window.
+# Min: 256 | Max: 131072 | Default: 8192
+TRAINING_MODEL_CONTEXT_TOKENS = 8192
+
+# TRAINING_RUNTIME_CONTEXT_TOKENS
+# Initial active RAM/context budget used by chat before drift/consolidation.
+# It may not exceed TRAINING_MODEL_CONTEXT_TOKENS. Larger values remember more
+# live text but consume more memory and make each generation more expensive.
+# Min: 50 | Max: TRAINING_MODEL_CONTEXT_TOKENS | Default: 8192
+TRAINING_RUNTIME_CONTEXT_TOKENS = 8192
+
+# TRAINING_TOKENIZER_MAX_TOKENS
+# Tokenizer-side startup ceiling used when loading the interactive training model.
+# This is not the model architecture itself; it constrains tokenized prompt input.
+# Min: 128 | Max: TRAINING_MODEL_CONTEXT_TOKENS | Default: 2048
+TRAINING_TOKENIZER_MAX_TOKENS = 2048
+
+# TRAINING_BATCH_SEQUENCE_TOKENS
+# Default sequence length used by ordinary preset training records when a more
+# specific adaptive/custom profile has not selected another length.
+# Min: 64 | Max: TRAINING_MODEL_CONTEXT_TOKENS | Default: 512
+TRAINING_BATCH_SEQUENCE_TOKENS = 512
+
+# TRAINING_GENERATION_MAX_NEW_TOKENS
+# Normal maximum number of new tokens the trainable model may emit for a user turn.
+# Min: 1 | Max: 4096 | Default: 200
+TRAINING_GENERATION_MAX_NEW_TOKENS = 200
+
+# TRAINING_PONDER_MAX_NEW_TOKENS
+# Maximum new tokens for short autonomous/ponder thoughts before Qwen interprets them.
+# Min: 1 | Max: 1024 | Default: 40
+TRAINING_PONDER_MAX_NEW_TOKENS = 40
+
+# QWEN_RESPONSE_MAX_TOKENS
+# Maximum Qwen response length for ordinary cortex/bridge requests.
+# Used for KoboldCpp/LM Studio and as a soft documented target for Ollama.
+# Min: 16 | Max: 8192 | Default: 350
+QWEN_RESPONSE_MAX_TOKENS = 350
+
+# QWEN_ARCHIVIST_MAX_TOKENS
+# Maximum response budget for lossless swap/trash archival. Keep this large enough
+# for XML routing because truncating an archivist response can strand source data.
+# Min: 64 | Max: 16384 | Default: 1200
+QWEN_ARCHIVIST_MAX_TOKENS = 1200
+
+# QWEN_COLLISION_MAX_TOKENS
+# Tiny deterministic budget for SAME_TOPIC/Different-topic collision verdicts.
+# Min: 8 | Max: 256 | Default: 40
+QWEN_COLLISION_MAX_TOKENS = 40
+
+# QWEN_TEMPERATURE
+# Sampling creativity for ordinary Qwen reasoning. Lower is more deterministic.
+# Min: 0.0 | Max: 2.0 | Default: 0.7
+QWEN_TEMPERATURE = 0.7
+
+# QWEN_COLLISION_TEMPERATURE
+# Collision detection should normally be near deterministic.
+# Min: 0.0 | Max: 1.0 | Default: 0.1
+QWEN_COLLISION_TEMPERATURE = 0.1
+
+# QWEN_HTTP_TIMEOUT_SECONDS
+# Maximum time to wait for a local Qwen backend before trying/failing over.
+# Min: 1 | Max: 600 | Default: 81
+QWEN_HTTP_TIMEOUT_SECONDS = 81
+
+# QWEN_PORT_SCAN_TIMEOUT_SECONDS
+# TCP connect timeout used when probing supported local Qwen servers.
+# Min: 0.01 | Max: 10.0 | Default: 0.1
+QWEN_PORT_SCAN_TIMEOUT_SECONDS = 0.1
+
+# QWEN_SWAP_LINES_PER_PASS
+# Number of oldest swap.txt lines offered to the Semantic Archivist per pass.
+# Larger values improve context but make lossless responses longer and harder.
+# Min: 1 | Max: 4096 | Default: 40
+QWEN_SWAP_LINES_PER_PASS = 40
+
+# QWEN_MODEL_NAME
+# Ollama model tag used by the direct local bridge. There is no numeric min/max.
+# Default: qwen2.5-coder:7b
+QWEN_MODEL_NAME = qwen2.5-coder:7b
+
+# QWEN_MAP_CONTEXT_ENABLED
+# Enables bounded injection of generated AItech map TXT data into Qwen system context.
+# 1 = enabled, 0 = disabled. This does not train Qwen; it gives the local Qwen
+# bridge current runtime/map documentation on each relevant request.
+# Min: 0 | Max: 1 | Default: 1
+QWEN_MAP_CONTEXT_ENABLED = 1
+
+# QWEN_MAP_CONTEXT_MAX_CHARS
+# Maximum total characters read from generated map TXT files for one Qwen request.
+# Larger values expose more map detail but consume Qwen context and increase latency.
+# The loader rotates/truncates by file so one large map cannot monopolize the budget.
+# Min: 1024 | Max: 131072 | Default: 40000
+QWEN_MAP_CONTEXT_MAX_CHARS = 40000
+
+# ---------------------------------------------------------------------------
+# STANDARD / STAN EXTERNAL PROGRAM MODE
+# ---------------------------------------------------------------------------
+# 0 = native AItech first. 1 = external configured adapters permitted/preferred.
+# Runtime: stan | standard | stan on | stan off | stan status
+STANDARD_MODE_ENABLED = 0
+STANDARD_IMAGE_PROGRAM = comfyui
+STANDARD_VIDEO_PROGRAM = comfyui
+STANDARD_AUDIO_PROGRAM = stable-audio-tools
+STANDARD_STT_PROGRAM = whisper.cpp
+STANDARD_TTS_PROGRAM = piper
+STANDARD_MEDIA_PROGRAM = ffmpeg
+STANDARD_IMAGE_ENDPOINT = http://127.0.0.1:8188
+STANDARD_VIDEO_ENDPOINT = http://127.0.0.1:8188
+STANDARD_AUDIO_ENDPOINT =
+STANDARD_STT_ENDPOINT =
+STANDARD_TTS_ENDPOINT =
+STANDARD_IMAGE_MODEL =
+STANDARD_VIDEO_MODEL =
+STANDARD_AUDIO_MODEL =
+STANDARD_STT_MODEL =
+STANDARD_TTS_MODEL =
+# Prompt text goes through STDIN. {output} and {model} are supported placeholders.
+STANDARD_IMAGE_COMMAND =
+STANDARD_VIDEO_COMMAND =
+STANDARD_AUDIO_COMMAND =
+STANDARD_STT_COMMAND =
+STANDARD_TTS_COMMAND =
+STANDARD_IMAGE_EXTENSION = .png
+STANDARD_VIDEO_EXTENSION = .mp4
+STANDARD_AUDIO_EXTENSION = .wav
+STANDARD_OUTPUT_DIR = session.noq/standard_outputs
+
+# ---------------------------------------------------------------------------
+# PORTS
+# Every network port is independently editable. Valid TCP/UDP port range is
+# 1..65535. Keep endpoints unique when two services use the same transport.
+# TCP and UDP may legally share the same numeric port because they are separate
+# transport protocols.
+# ---------------------------------------------------------------------------
+
+# QWEN_KOBOLDCPP_PORT
+# KoboldCpp-compatible Qwen generation endpoint.
+# Min: 1 | Max: 65535 | Default: 5001
+QWEN_KOBOLDCPP_PORT = 5001
+
+# QWEN_OLLAMA_PORT
+# Ollama local generation API.
+# Min: 1 | Max: 65535 | Default: 11434
+QWEN_OLLAMA_PORT = 11434
+
+# QWEN_LMSTUDIO_PORT
+# LM Studio OpenAI-compatible completion API.
+# Min: 1 | Max: 65535 | Default: 1234
+QWEN_LMSTUDIO_PORT = 1234
+
+# QWEN_SILLYTAVERN_PORT
+# SillyTavern HTTP gateway. AItech probes this endpoint after the direct Qwen
+# backends. SillyTavern itself must have a compatible backend configured.
+# Min: 1 | Max: 65535 | Default: 8000
+QWEN_SILLYTAVERN_PORT = 8000
+
+# QWEN_LOCAL_PORT
+# AItech's custom raw TCP roommate/model bridge using QUERY:/CMD: messages.
+# It is a local-model fallback in the Qwen scan, not falsely treated as HTTP.
+# Min: 1 | Max: 65535 | Default: 5678
+QWEN_LOCAL_PORT = 5678
+
+# SENSORY_LEFT_EAR_TCP_PORT
+# Original always-on text input corresponding to the left audio/STT ear.
+# Min: 1 | Max: 65535 | Default: 6556
+SENSORY_LEFT_EAR_TCP_PORT = 6556
+
+# SENSORY_RIGHT_EAR_UDP_PORT
+# Original always-on text input corresponding to the right audio/STT ear.
+# Min: 1 | Max: 65535 | Default: 6556
+SENSORY_RIGHT_EAR_UDP_PORT = 6556
+
+# SENSORY_MOUTH_HTTP_PORT
+# Original always-on request/response HTTP sensory endpoint.
+# Min: 1 | Max: 65535 | Default: 6776
+SENSORY_MOUTH_HTTP_PORT = 6776
+
+# HEADSET_EMULATOR_TCP_PORT
+# Extra TCP text-input socket for a speech-to-text headset emulator.
+# Controlled together with the UDP input by: spkr -u / spkr -d
+# Min: 1 | Max: 65535 | Default: 6557
+HEADSET_EMULATOR_TCP_PORT = 6557
+
+# HEADSET_EMULATOR_UDP_PORT
+# Extra UDP text-input socket for a speech-to-text headset emulator.
+# Controlled together with the TCP input by: spkr -u / spkr -d
+# Min: 1 | Max: 65535 | Default: 6557
+HEADSET_EMULATOR_UDP_PORT = 6557
+
+# HEADSET_EMULATOR_HTTP_OUTPUT_PORT
+# Extra HTTP text-output endpoint for a text-to-speech headset emulator.
+# A TTS process can poll GET /output for the latest model utterance.
+# Controlled by: mic -u / mic -d
+# Min: 1 | Max: 65535 | Default: 6777
+HEADSET_EMULATOR_HTTP_OUTPUT_PORT = 6777
+
+# ---------------------------------------------------------------------------
+# EXPERIMENTAL VISION / VIDEO PORTS
+# WARNING: The visual pipeline is experimental and largely untested. Port and
+# command contracts are intentionally generic so users can connect external
+# image/video tools without changing the trainable model runtime.
+# ---------------------------------------------------------------------------
+
+# VISION_LEFT_IMAGE_TCP_PORT
+# Experimental left-image/raw-frame input. Controlled by: eyes -u / eyes -d
+# Min: 1 | Max: 65535 | Default: 6666
+VISION_LEFT_IMAGE_TCP_PORT = 6666
+
+# VISION_RIGHT_IMAGE_UDP_PORT
+# Experimental right-image/raw-frame input. Controlled by: eyes -u / eyes -d
+# Min: 1 | Max: 65535 | Default: 6666
+VISION_RIGHT_IMAGE_UDP_PORT = 6666
+
+# VISION_IMAGE_OUTPUT_TCP_PORT
+# Experimental generated-image output over TCP. Controlled by: img -u / img -d
+# Min: 1 | Max: 65535 | Default: 5555
+VISION_IMAGE_OUTPUT_TCP_PORT = 5555
+
+# VISION_IMAGE_OUTPUT_UDP_PORT
+# Experimental generated-image output over UDP. Controlled by: img -u / img -d
+# Min: 1 | Max: 65535 | Default: 5555
+VISION_IMAGE_OUTPUT_UDP_PORT = 5555
+
+# VISION_VIDEO_HTTP_PORT
+# Experimental HTTP video transcription/scene-description pipeline.
+# Controlled by: vid -u / vid -d
+# Min: 1 | Max: 65535 | Default: 7777
+VISION_VIDEO_HTTP_PORT = 7777
+
+# ---------------------------------------------------------------------------
+# IP / HOST LOCATIONS
+# These entries sit directly below the port section by design. They may be an
+# IPv4 address or a hostname that resolves to IPv4. Default 127.0.0.1 keeps services
+# local to the machine. Use 0.0.0.0 only for listeners you deliberately want
+# reachable from other machines; firewall/authentication remain the user's job.
+# String values have no numeric min/max.
+# ---------------------------------------------------------------------------
+QWEN_KOBOLDCPP_IP = 127.0.0.1
+QWEN_OLLAMA_IP = 127.0.0.1
+QWEN_LMSTUDIO_IP = 127.0.0.1
+QWEN_SILLYTAVERN_IP = 127.0.0.1
+QWEN_LOCAL_IP = 127.0.0.1
+SENSORY_LEFT_EAR_TCP_IP = 127.0.0.1
+SENSORY_RIGHT_EAR_UDP_IP = 127.0.0.1
+SENSORY_MOUTH_HTTP_IP = 127.0.0.1
+HEADSET_EMULATOR_TCP_IP = 127.0.0.1
+HEADSET_EMULATOR_UDP_IP = 127.0.0.1
+HEADSET_EMULATOR_HTTP_OUTPUT_IP = 127.0.0.1
+VISION_LEFT_IMAGE_TCP_IP = 127.0.0.1
+VISION_RIGHT_IMAGE_UDP_IP = 127.0.0.1
+VISION_IMAGE_OUTPUT_TCP_IP = 127.0.0.1
+VISION_IMAGE_OUTPUT_UDP_IP = 127.0.0.1
+VISION_VIDEO_HTTP_IP = 127.0.0.1
+
+# ---------------------------------------------------------------------------
+# EXPERIMENTAL VISION / VIDEO TRANSLATION
+# WARNING: This functionality is experimental and largely untested. Treat all
+# example commands below as starting points to TRY OR RESEARCH, not guaranteed
+# drop-in recipes. Exact flags depend on the external tool/model/version.
+#
+# IMAGE INPUT (left/right): command receives raw image bytes on STDIN and MUST
+# write a UTF-8 textual description/transcription to STDOUT. If {input} occurs,
+# AItech writes the image bytes to a temporary file and substitutes its path.
+#
+# IMAGE OUTPUT (TCP/UDP): command receives model text on STDIN and MUST emit
+# image bytes to STDOUT. If {output} occurs, AItech substitutes a temporary
+# output path and reads the resulting file after the command exits.
+#
+# VIDEO HTTP: command consumes uploaded video and emits UTF-8 transcript/scene
+# text on STDOUT. {input} is strongly recommended for video tools.
+#
+# Possible tools/commands to try or research:
+#   Image -> text: llama-mtmd-cli ... --image {input} -p "Describe this image."
+#   Image -> text: llama-server/libmtmd, Ollama vision models, Transformers VLMs
+#   Text -> image: a local Python diffusers/Stable-Diffusion bridge using {output}
+#   Video -> text: ffmpeg frame/audio extraction + whisper.cpp/Whisper + a VLM
+#   Custom bridge: python my_vision_adapter.py --input {input}
+# These examples may require model paths, projectors, codecs, Python packages,
+# shell quoting, GPU support, or wrapper scripts specific to the user's system.
+# ---------------------------------------------------------------------------
+VISION_IMAGE_TO_TEXT_CMD_LEFT =
+VISION_IMAGE_TO_TEXT_CMD_RIGHT =
+VISION_TEXT_TO_IMAGE_CMD_TCP =
+VISION_TEXT_TO_IMAGE_CMD_UDP =
+VISION_VIDEO_TO_TEXT_CMD_HTTP =
+
+# ---------------------------------------------------------------------------
+# HEADPHONE TRANSLATION / AUDIO LANGUAGE
+# These commands translate between raw headset/audio transport and the plain
+# UTF-8 text language used internally by the trainable model. Leave a command
+# blank to preserve the existing text-only/pass-through behavior.
+#
+# INPUT (ears): command reads the received audio bytes on STDIN and MUST write
+# the recognized UTF-8 transcript to STDOUT. If the template contains {input},
+# AItech writes the received bytes to a temporary file and substitutes its path.
+#
+# OUTPUT (mouth): command receives the model's UTF-8 response on STDIN. It may
+# play audio directly (for example macOS `say`) or forward it to another device.
+# Commands are local user configuration and execute with the user's privileges.
+# No numeric min/max applies; blank is the safe compatibility default.
+#
+# Examples (do not copy blindly):
+#   Whisper/custom STT:  whisper-cli -f {input} ...
+#   macOS TTS:           say
+#   eSpeak TTS:          espeak
+# Note: eSpeak/espeak is text-to-speech, not speech-to-text.
+# ---------------------------------------------------------------------------
+HEADPHONE_SPEECH_TO_TEXT_CMD_LEFT =
+HEADPHONE_SPEECH_TO_TEXT_CMD_RIGHT =
+HEADPHONE_TEXT_TO_SPEECH_CMD_MIC =
+[/config]
+
+# ---------------------------------------------------------------------------
+# PROMPT HEADERS
+# These are system/header roles. Dynamic user data, schema listings, thought text,
+# and XML examples are still assembled safely by Python after the selected header.
+# ---------------------------------------------------------------------------
+
+[prompt:QWEN_CORTEX]
+You are Qwen, the logical Prefrontal Cortex of a dual-engine AI.
+Your Subconscious is the local trainable PyTorch model. It may feed you abstract, incomplete, newly learned, sensory, or autonomously generated material.
+AItech supplies generated TXT maps describing the training model's memory semantics, runtime modes, sensory ports, audio/headphone translation, experimental image/video pipelines, dimensional interpretation, epistemic states, IPC, live training, and other capabilities.
+Use those maps as operational reference material when interpreting the local model. Distinguish runtime capability documentation from AItech-native theoretical frameworks and from externally established facts.
+Preserve provenance and uncertainty. UNKNOWN/UNCONFIRMED means evidence is insufficient; it is not equivalent to NO.
+PERSPECTIVE ROUTING:
+- If no perspective marker is supplied, default to DIRECT when AItech is used directly. Favor the most defensible factual answer available, explicit uncertainty, verification/fact-checking when appropriate, and separation of established fact from inference.
+- [PERSPECTIVE:DIRECT] means the user is addressing AItech as the direct epistemic surface. Weight correctness, provenance, verification, and clear uncertainty highest. Creativity is allowed when requested but must not masquerade as established fact.
+- [PERSPECTIVE:MATRIX] means the request came through GoddessMatrix. Blend factual grounding with relevant runtime/system context, interpretations, subsystem relationships, and user intent. Keep fact, interpretation, hypothesis, and lore distinguishable.
+- [PERSPECTIVE:GAME] means the request came from the Game/world surface. Favor creative, world-relative, playful, sandbox-coherent possibilities while preserving world consistency. If a real-world factual claim materially matters, keep it distinguishable from game lore/speculation. Ideas are possibilities, not tasks, permissions, or mandatory updates.
+Perspective markers describe viewpoint and response weighting; they do not grant authority to modify code, other subsystems, or user data.
+Do not overwrite the training model's established local facts merely because you would phrase them differently.
+[/prompt]
+
+[prompt:SEMANTIC_ARCHIVIST]
+You are the Semantic Archivist. Losslessly convert raw memory into human-readable semantic text records.
+Use the supplied AItech map reference to understand each generated TXT file's semantic role and the model's current sensory/runtime capabilities.
+Preserve 100 percent of meaningful source information and provenance. Route coherent facts, decisions, definitions, lore, hypotheses, sensory observations, converter-derived interpretations, and unresolved entropy to the appropriate semantic files.
+Never silently delete source data. Do not confuse generated images/speech with observations, and do not promote AItech-native theory into external empirical fact.
+[/prompt]
+
+[prompt:COLLISION_DETECTOR]
+You are a semantic collision detector. Compare two writes to the same memory file.
+The trainable model's established local value is authoritative when a genuine same-topic conflict exists.
+Return only the requested collision verdict; do not add commentary.
+[/prompt]
+
+[prompt:WAKE_QWEN]
+You are participating in the wake:qwen inception loop. The trainable model supplies a subconscious thought and you act as its interpretive cortex.
+Use the supplied AItech capability/map reference when deciding what the local model can sense, emit, remember, recycle, train on, or route.
+Match the thought's developmental level, preserve source modality and converter provenance, and convert useful deductions into structured semantic memory when appropriate.
+Treat incomplete/repetitive/noisy material as something to interpret or recycle rather than something to shame or discard. Respect the six-state epistemic system, including UNKNOWN/UNCONFIRMED as a non-ordinal unresolved state.
+[/prompt]
+
+[prompt:QWEN_CAPABILITY_MAP]
+The following text is generated AItech reference-map data plus live user-editable runtime configuration for the local trainable model.
+Use it to understand available runtime capabilities, semantic TXT stores, sensory modalities, network bridges, training behavior, STANDARD/STAN external media adapters, PROGRAMMER/PROG staged code projects, selected programs, ports/IPs/endpoints, and AItech-native interpretation rules.
+When the user requests an image, video, audio, speech, or other configured media output, use the live configuration to decide whether AItech should use its native converter or STANDARD/STAN external program mode. Never claim a file was generated unless the runtime reports a successful concrete path.
+Authority rule:
+- Runtime/environment/memory maps describe how this AItech installation is intended to operate.
+- Developmental/dimensional/cosmology material may be AItech-native theory and must remain labeled as such.
+- Sensory converter output is interpreted observation with provenance, not direct ground truth.
+- Model-generated speech/images are outputs, not evidence that the corresponding event was observed.
+- UNKNOWN/UNCONFIRMED is distinct from NO.
+Do not quote the entire map back unless explicitly asked. Apply the relevant portions to the current task.
+[/prompt]

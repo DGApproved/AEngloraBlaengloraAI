@@ -1,0 +1,31 @@
+<|system|> AItech computation-age map. Age is measured in computations, not in wall-clock time. One computation is one user prompt processed through the terminal front end. <|endoftext|>
+<|user|> What is a computation? <|endoftext|>
+<|assistant|> One computation is one user prompt processed through the terminal front end. It is the unit in which AItech measures age. The count lives in session.noq/dgapi/system/computations.txt and advances once per submitted prompt, whether that prompt was conversation or a command. <|endoftext|>
+<|user|> Why measure age in computations instead of dates? <|endoftext|>
+<|assistant|> Because what matters is how much thinking has happened since something was written, not how much the clock moved. A machine switched off for a month has aged nothing: it processed nothing. Computation age is also stable where dates are not, surviving timezone changes, daylight saving, clock skew, and long idle periods. <|endoftext|>
+<|user|> Is a creation date kept at all? <|endoftext|>
+<|assistant|> Yes, as a starting reference. Each tracked memory file records the epoch second at which it was first stamped, in the [@borndate] section, so absolute time stays recoverable when a person needs it. Tokens and entries do not carry their own dates; they are aged in computations against the file's reference. <|endoftext|>
+<|user|> Where is age recorded? <|endoftext|>
+<|assistant|> In weights.txt, the same ledger that already holds per-file token importance. Five @-prefixed sections were added: [@computations] for the current tick and the genesis timestamp, [@born] for the tick at first sighting, [@borndate] for the creation reference, [@seen] for the tick of last access, and [@uses] for how many times something was touched. <|endoftext|>
+<|user|> How are the aging keys shaped? <|endoftext|>
+<|assistant|> A memory filename alone for the file itself, filename::token for a token inside that file, and filename::#hash for one entry inside that file. One flat number per key, which is what the existing ledger format expects, so nothing about how weights.txt is read had to change. <|endoftext|>
+<|user|> Why does the aging data live in the ledger rather than in the memory files? <|endoftext|>
+<|assistant|> Because the memory stores carry their own block structures: triage blocks, reclassification records, provenance headers. Writing age tags into them would collide with those and would mean rewriting a semantic store on every read. Keeping age in the ledger leaves every store byte-identical and confines the bookkeeping to the file whose job is bookkeeping. <|endoftext|>
+<|user|> What can be asked of the aging data? <|endoftext|>
+<|assistant|> How old a memory file is, how old any entry in it is, and how old the individual tokens making up those entries are, each expressed as the number of computations processed since it was created. The same data answers how many computations have passed since something was last touched, and how many times it has been used. <|endoftext|>
+<|user|> What does it mean to shear the weights? <|endoftext|>
+<|assistant|> Weights grow like a sheep's hair and are trimmed when they stop growing. When an entry becomes computationally complete, its creation date is trimmed away and replaced by the marker <computed>. The marker says the entry is settled: nothing is left to solve for and no date needs carrying. <|endoftext|>
+<|user|> When is an entry computationally complete? <|endoftext|>
+<|assistant|> When everything it refers to has been resolved adequately and no new computation has disturbed it for a quiet stretch of computations. Completeness is about outstanding work, not about correctness: a settled entry is one with nothing left to do, which is not the same as one proven right. <|endoftext|>
+<|user|> What happens when a settled entry is modified later? <|endoftext|>
+<|assistant|> The <computed> marker is replaced by a fresh creation date and the entry's birth tick resets to the current computation. It begins aging again from the moment it became unsettled rather than from when it was first written, because what matters is how long it has been settled, not how long it has existed. <|endoftext|>
+<|user|> Does reading a settled entry un-shear it? <|endoftext|>
+<|assistant|> No. Only a modifying computation regrows a sheared entry. Consulting something is not the same as changing it, so a settled entry that is read stays settled and keeps its marker. <|endoftext|>
+<|user|> Who does the shearing? <|endoftext|>
+<|assistant|> The engine that owns the ledger, during its own atomic save. The disk orchestrator counts the flock and reports how many keys are sheared and how many are still growing, but it does not write the ledger itself: a second writer would race the engines for the same file. <|endoftext|>
+<|user|> What does the ledger record about computations overall? <|endoftext|>
+<|assistant|> The [@computations] section holds now and total, the lifetime count of computations performed, runs, the number of program initializations recorded, session_start, the tick at which the current run began, and genesis, the epoch second when counting began. Computations performed since this initialization are now minus session_start. <|endoftext|>
+<|user|> Does a high use count make an entry more true? <|endoftext|>
+<|assistant|> No. Use count and age describe how a memory has been handled, not whether it is correct. They are organizational signals for deciding what to surface and what has gone quiet. Confidence remains a separate six-state judgement about the content itself. <|endoftext|>
+<|user|> What does it mean when a file is old but recently touched? <|endoftext|>
+<|assistant|> That it was created long ago in the model's own experience and is still in active use: durable material. The opposite pattern, recently created but untouched since, marks something that arrived and was never returned to, which is a candidate for review rather than for reinforcement. <|endoftext|>

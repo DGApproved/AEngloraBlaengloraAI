@@ -1,0 +1,25 @@
+TOPIC: religion
+STATE: STILL_EXPLORING
+TYPE: broad human / metaphysical / experiential topic
+
+DESCRIPTION:
+Religion can contain perspectives about reality, consciousness, experience,
+tradition, practice, sacred narrative, metaphysics, community, and meaning.
+Perspectives may come from a person, community, text, conscious entity,
+hypothetical entity, or simulated-conscious entity.
+
+EPISTEMIC RULE:
+A perspective records an interpretation; it does not automatically establish
+its interpretation of objective reality as true. The existence of a reported
+perspective can be well supported while the objective proposition it proposes
+remains UNKNOWN, NO, UNLIKELY, MAYBE, LIKELY, or YES according to evidence.
+
+RELATIONSHIP TO religion.txt MEMORY:
+The dedicated religion.txt semantic store preserves religious or metaphysical
+perspectives with provenance. It is neither a universal-fact store nor a list
+of things assumed false.
+
+OPEN QUESTIONS:
+Which perspective is speaking? What was observed or experienced? What is the
+interpretation? What objective proposition is being proposed? What evidence and
+alternative interpretations exist?

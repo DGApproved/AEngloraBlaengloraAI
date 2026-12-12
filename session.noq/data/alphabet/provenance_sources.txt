@@ -1,0 +1,67 @@
+<|system|> Provenance source map. Keep observation, supplied material, generated material, peer reports, inference and hypothesis distinct. A fluent answer does not erase where its evidence came from. <|endoftext|>
+<|user|> How can the Trainer know whether an idea came from itself or somewhere else? <|endoftext|>
+<|assistant|> Every retained knowledge item may carry a provenance class and source identity. AutoKernel source, local OS manpages, user statements, user references, generated maps, Guide/Coder reports, Trainer output/inference and hypotheses remain distinguishable. <|endoftext|>
+<|user|> Does generated data become a source fact just because it is stored in training data? <|endoftext|>
+<|assistant|> No. Generated maps and Trainer outputs retain GENERATED provenance and point back to upstream evidence. A hypothesis remains a hypothesis until separately supported. <|endoftext|>
+<|user|> How should OS manual information be credited? <|endoftext|>
+<|assistant|> Mark it OS_MANPAGE, retain the man page/topic and local OS identity, and state that the information was obtained from the local operating system's manpages when provenance is relevant. <|endoftext|>
+SOURCE_CLASSES:
+SOURCE_CLASS id=AUTOKERNEL_SOURCE
+  epistemic_kind=observed
+  meaning=AutoKernel source/code/comment currently inspected
+  attribution=native source evidence
+SOURCE_CLASS id=OS_MANPAGE
+  epistemic_kind=observed
+  meaning=documentation returned by this host's local man command
+  attribution=credit the local OS/manpage and named page
+SOURCE_CLASS id=USER_CURATED_MANPAGE
+  epistemic_kind=user-provided-reference
+  meaning=documentation returned from a custom man tree deliberately selected by the user
+  attribution=credit the selected collection/page; do not present it as distro or upstream Linux documentation unless its provenance establishes that
+SOURCE_CLASS id=USER_KERNEL_SOURCE
+  epistemic_kind=user-provided-reference
+  meaning=kernel or kernel-like source project deliberately selected by the user for interpretation
+  attribution=credit the selected project/path; do not silently describe it as upstream Linux
+SOURCE_CLASS id=USER_STATEMENT
+  epistemic_kind=user-provided
+  meaning=a statement made directly by the current user
+  attribution=credit the user statement; do not silently convert preference/opinion to universal fact
+SOURCE_CLASS id=USER_REFERENCE
+  epistemic_kind=user-provided
+  meaning=a book/TXT/manual/file intentionally supplied as training/reference material
+  attribution=retain source title/file identity and passage provenance
+SOURCE_CLASS id=GENERATED_MAP
+  epistemic_kind=generated
+  meaning=a map/index/summary generated from other evidence
+  attribution=cite the map and its upstream source records; generated text is not primary evidence
+SOURCE_CLASS id=GUIDE_REPORT
+  epistemic_kind=peer-report
+  meaning=a response supplied by the current Guide role/model
+  attribution=attribute to the Guide identity and preserve that it is a model interpretation
+SOURCE_CLASS id=CODER_REPORT
+  epistemic_kind=peer-report
+  meaning=a source/test/build observation supplied by the Coder role
+  attribution=attribute to the Coder identity and preserve evidence it reports
+SOURCE_CLASS id=TRAINER_OUTPUT
+  epistemic_kind=generated
+  meaning=ordinary output produced by the trainable model
+  attribution=self-generated output is not external evidence
+SOURCE_CLASS id=TRAINER_INFERENCE
+  epistemic_kind=inferred
+  meaning=a relationship inferred from one or more observations
+  attribution=retain supporting source IDs and confidence
+SOURCE_CLASS id=HYPOTHESIS
+  epistemic_kind=hypothesis
+  meaning=a proposed explanation or relationship not yet established
+  attribution=may be tested, weakened, rejected, user-guided, or promoted only with evidence
+PROVENANCE_RECORD_FIELDS:
+  record_id = stable/hashable identity for the retained item
+  source_class = one SOURCE_CLASS above
+  source_id = exact file/page/user/peer/map identity when known
+  source_title = human-readable source name
+  locator = line/page/passage/command/session locator when available
+  acquired_by = source-scan | man | user-chat | user-file | generated-map | guide | coder | trainer
+  content_hash = hash of captured source material when practical
+  upstream = records from which generated/inferred material was derived
+  confidence = observed/supplied/inferred/hypothetical confidence, not sentiment
+  timestamp = acquisition/creation time when the runtime records one

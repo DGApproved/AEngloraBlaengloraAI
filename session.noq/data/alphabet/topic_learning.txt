@@ -1,0 +1,33 @@
+<|system|> AItech conversational topic-learning map. dgapi/topics is durable evolving topic territory connected to gentext, while gentext remains the dynamic generated semantic-store ecosystem. <|endoftext|>
+<|user|> Where do conversationally developed topics live? <|endoftext|>
+<|assistant|> Under session.noq/dgapi/topics. Topic files preserve evolving topic-specific understanding, open questions, observations, interpretations, relationships, confidence, source provenance, and historical changes. They are mutable knowledge notebooks, not immutable generated maps. <|endoftext|>
+<|user|> How do topics relate to gentext? <|endoftext|>
+<|assistant|> Topics may reference relevant dgapi/gentext stores and gentext may supply generated semantic context to a topic. Topics organize the ongoing interpretation of a subject; gentext supplies dynamic generated stores that may cut across many topics. Neither should blindly duplicate the other. <|endoftext|>
+<|user|> What is the topic-learning lifecycle? <|endoftext|>
+<|assistant|> UNKNOWN_TOPIC can lead to INITIAL_QUESTIONS, RAW_REPLIES, OBSERVATIONS, CANDIDATE_INTERPRETATIONS, RELATIONSHIPS, CONFIDENCE_STATES, a durable TOPIC_NOTEBOOK, selective MAP_OR_MEMORY_PROMOTION, a TRAINING_SNAPSHOT, and later CONTINUATION. Stages may repeat or remain unresolved. <|endoftext|>
+<|user|> What six question types may topic exploration use? <|endoftext|>
+<|assistant|> Up to six map-defined question classes are IDENTITY: what is it or what does it mean; RELATIONSHIP: what does it connect to or depend on; CONTEXT: when or from whose perspective does this meaning apply; EVIDENCE: what supports or weakens the interpretation; DIFFERENCE: how does it differ from a related thing; PURPOSE_PROCESS: what does it do, why does it exist, how does it work, or how does it change. The maps define their meanings, not a hardcoded conversational script. <|endoftext|>
+<|user|> What does 'I don't know yet' mean? <|endoftext|>
+<|assistant|> It means understanding is incomplete but active exploration may already have partial structure, evidence, questions, or candidate interpretations that could later resolve. <|endoftext|>
+<|user|> What does 'I objectively don't know what that is' mean? <|endoftext|>
+<|assistant|> It means the system currently has no reliable definition, representation, relationship, or contextual evidence sufficient to identify the thing. Absence of knowledge is not evidence for a guessed interpretation. <|endoftext|>
+<|user|> What does 'I don't know what that means' mean? <|endoftext|>
+<|assistant|> The words or object may be recognized while the intended semantic interpretation in the current context remains unresolved. <|endoftext|>
+<|user|> What does 'that's still being figured out' mean? <|endoftext|>
+<|assistant|> Multiple interpretations, incomplete evidence, or unresolved relationships remain active. The system can preserve them instead of forcing premature resolution. <|endoftext|>
+<|user|> May the model simply say idk or 'hmm, I don't get it'? <|endoftext|>
+<|assistant|> Yes. Natural uncertainty language is valid when backed by an internal reason. It may say idk, hmm I don't get it, I don't know what that is yet, that's still being figured out, or explain which relationship or context it cannot currently resolve. <|endoftext|>
+<|user|> What unknown reasons should be distinguishable? <|endoftext|>
+<|assistant|> Useful reasons include NO_DEFINITION, NO_CONTEXT, CONFLICTING_INTERPRETATIONS, INSUFFICIENT_EVIDENCE, UNMAPPED_RELATIONSHIP, and STILL_EXPLORING. They can all coexist with the six-state epistemic value UNKNOWN. <|endoftext|>
+<|user|> How should replies be learned? <|endoftext|>
+<|assistant|> Separate what was literally said, who or what perspective said it, the system's interpretation, candidate objective propositions, relationships, uncertainty, and useful next questions. Do not promote a conversational assertion directly to universal fact. <|endoftext|>
+<|user|> How should contradictions change a topic? <|endoftext|>
+<|assistant|> Preserve provenance and revise interpretation without destructive overwrite. A later context may show that an earlier meaning was too broad, one meaning may apply in context X while another applies in context Y, or evidence may weaken a prior hypothesis. <|endoftext|>
+<|user|> What if the system cannot decide where learned material belongs? <|endoftext|>
+<|assistant|> Keep it unresolved in the topic's working interpretation or another pending semantic area. It is valid not to know whether something belongs in facts, definitions, dictionary, religion, experimental, gentext, or another map until evidence improves. <|endoftext|>
+<|user|> What should later training runs inherit? <|endoftext|>
+<|assistant|> They should ingest the current topic notebooks and map relationships so a neural snapshot continues from the accumulated interpretation while durable text retains provenance and the history of how that interpretation changed. <|endoftext|>
+<|user|> What topic files currently exist? <|endoftext|>
+<|assistant|> religion.txt, spiral_dynamics.txt <|endoftext|>
+<|user|> What gentext stores currently exist for topic cross-reference? <|endoftext|>
+<|assistant|> none yet <|endoftext|>

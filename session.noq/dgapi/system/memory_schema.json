@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "files": {
+    "active_context.txt": {
+      "role": "ACTIVE_CONTEXT",
+      "purpose": "Current work, immediate goals, unresolved details, and short-term working context.",
+      "accepts": "currently relevant tasks, active goals, unresolved immediate context",
+      "rejects": "material that is only historical or belongs to a specialized long-term store"
+    },
+    "persona.txt": {
+      "role": "PERSONA",
+      "purpose": "Persistent self-description, identity, behavioral preferences, and stable character traits.",
+      "accepts": "persistent identity and behavioral characteristics",
+      "rejects": "temporary mood, random facts, or unrelated event history"
+    },
+    "creatures.txt": {
+      "role": "CREATURES",
+      "purpose": "Entities, species, companions, characters, and their relationships.",
+      "accepts": "entity descriptions, species, characters, companions, and relationships",
+      "rejects": "unrelated general reference material"
+    },
+    "decisions.txt": {
+      "role": "DECISIONS",
+      "purpose": "Accepted architectural, behavioral, or operational decisions and their rationale.",
+      "accepts": "choices that have actually been accepted and the reasons for them",
+      "rejects": "unresolved ideas, speculation, or ordinary chronological events"
+    },
+    "facts.txt": {
+      "role": "FACTS",
+      "purpose": "Stable observations and verified or intentionally accepted factual propositions.",
+      "accepts": "verified facts and deliberately accepted factual statements",
+      "rejects": "unresolved hypotheses, brainstorming, and unverified claims"
+    },
+    "encyclopedia.txt": {
+      "role": "ENCYCLOPEDIA",
+      "purpose": "Developed explanatory knowledge organized around subjects and topics.",
+      "accepts": "descriptive and explanatory topic knowledge",
+      "rejects": "unrelated chronological logs or unclassified speculation"
+    },
+    "dictionary.txt": {
+      "role": "DICTIONARY",
+      "purpose": "Words, terms, lexical meanings, spelling, and usage notes.",
+      "accepts": "terms, lexical meanings, spelling, and language-reference entries",
+      "rejects": "random conversation, speculative theories, and unrelated event logs"
+    },
+    "definitions.txt": {
+      "role": "DEFINITIONS_RAW",
+      "purpose": "Raw tokens awaiting analysis, triage provenance records, and explicit concept-to-definition relationships. Primary holding area for content from invented files before redistribution.",
+      "accepts": "raw tokens, triage records (TRIAGE_RECORD TRIAGE_RAW GENTEXT_CREATED tags), explicit definitions, any content awaiting semantic classification",
+      "rejects": "nothing — all content is accepted as raw material or provenance"
+    },
+    "thesaurus.txt": {
+      "role": "THESAURUS",
+      "purpose": "Synonyms, antonyms, similarity, alternatives, and semantic-neighbor relationships.",
+      "accepts": "word and concept relationships",
+      "rejects": "general facts and unrelated prose"
+    },
+    "almanac.txt": {
+      "role": "ALMANAC",
+      "purpose": "Compact structured reference information, timelines, measurements, and recurring lookup data.",
+      "accepts": "dates, measurements, timelines, recurring reference data, concise lookup information",
+      "rejects": "free-form personal history and unresolved speculation"
+    },
+    "religion.txt": {
+      "role": "RELIGION",
+      "purpose": "Specifically religious, spiritual, theological, or metaphysical framework material.",
+      "accepts": "religious, spiritual, theological, and metaphysical concepts",
+      "rejects": "generic theories merely because they are called theories"
+    },
+    "errors.txt": {
+      "role": "ERRORS",
+      "purpose": "Failures, diagnoses, corrections, regressions, and successful repairs.",
+      "accepts": "errors, causes, corrections, debugging findings, and regression notes",
+      "rejects": "ordinary successful events unrelated to debugging"
+    },
+    "experimental.txt": {
+      "role": "EXPERIMENTAL",
+      "purpose": "Hypotheses, experiments, tentative ideas, brainstorms, and unverified concepts.",
+      "accepts": "speculation, experiments, tentative ideas, and material still under evaluation",
+      "rejects": "material already established as fact or accepted as a decision"
+    },
+    "journal.txt": {
+      "role": "JOURNAL",
+      "purpose": "Chronological interactions, events, session history, and provenance.",
+      "accepts": "timestamped or sequential interactions and historical events",
+      "rejects": "use as a replacement for specialized semantic memory"
+    },
+    "amdream.txt": {
+      "role": "DREAM_LOG",
+      "purpose": "Ponder, dream, hyper-dream, and memory-reorganization process history.",
+      "accepts": "dream cycles, ponder results, defrag activity, and dream-state observations",
+      "rejects": "general facts or definitions merely because they were encountered during a dream"
+    },
+    "images.txt": {
+      "role": "IMAGE_LOG",
+      "purpose": "Visual-generation and visual-reference events.",
+      "accepts": "image generation, visual descriptions, and visual-reference events",
+      "rejects": "audio, video, or unrelated semantic memory"
+    },
+    "audio.txt": {
+      "role": "AUDIO_LOG",
+      "purpose": "Auditory-generation, soundscape, frequency, and audio-reference events.",
+      "accepts": "audio generation, sound descriptions, frequencies, and auditory-reference events",
+      "rejects": "video or unrelated semantic memory"
+    },
+    "video.txt": {
+      "role": "VIDEO_LOG",
+      "purpose": "Video-generation, frame-sequence, and temporal visual-reference events.",
+      "accepts": "video generation, frame sequences, and temporal visual-reference events",
+      "rejects": "audio or unrelated semantic memory"
+    },
+    "text_logs.txt": {
+      "role": "GENERATED_TEXT_LOG",
+      "purpose": "Generated textual-output events and provenance for generated text artifacts.",
+      "accepts": "generated text events, filenames, provenance, and output summaries",
+      "rejects": "use as a dictionary, fact store, or general journal"
+    },
+    "output_vocabulary.txt": {
+      "role": "OUTPUT_VOCABULARY",
+      "purpose": "Preferred output forms, learned presentation terms, and output-shaping vocabulary.",
+      "accepts": "presentation vocabulary, output forms, and learned output terminology",
+      "rejects": "general world knowledge unrelated to output behavior"
+    }
+  }
+}

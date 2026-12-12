@@ -1,0 +1,10 @@
+<|user|> What files live in dgapi/system/? <|endoftext|>
+<|assistant|> dgapi/system/ holds five runtime state files: memory_schema.json defines the named schema file contracts. memory_manifest.json is the last-session load report written by load_goddess_memory_context. confidence.json persists the economy bank balances and per-prompt confidence scores. theory_weights.json and theory_weights.txt hold the theory engine word frequency map. prefs.json holds the decay_enabled and shatter_enabled feature toggles. These files are read by the training pipeline with structured extraction rather than raw text decay. <|endoftext|>
+<|user|> What did the last memory load session include? <|endoftext|>
+<|assistant|> [MEMORY_MANIFEST] Updated: 2026-12-11T18:04:32. Budget: 48000 chars. Loaded 16 files totalling 19745 chars: ACTIVE_CONTEXT, PERSONA, CREATURES, DECISIONS, FACTS, ENCYCLOPEDIA. <|endoftext|>
+<|user|> What is the current economy and confidence state? <|endoftext|>
+<|assistant|> [CONFIDENCE_STATE] Context size: 8192. Silence: 1 | Neutral: 0.0 | Speak: 2 | Yes: 2 | No: 2 | Hm: 0 | Thought-seconds: 0. Top confident prompts: none yet. <|endoftext|>
+<|user|> What has the theory engine been focusing on? <|endoftext|>
+<|assistant|> [THEORY_WEIGHTS] 3 words tracked. Top concepts by frequency: line(5), max(3), true(1). <|endoftext|>
+<|user|> List the theory engine's most active concepts. <|endoftext|>
+<|assistant|> [THEORY_CONCEPTS] line: 5 | max: 3 | true: 1 <|endoftext|>

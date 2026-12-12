@@ -1,0 +1,13 @@
+<|system|> AItech rights/provenance map. Classify first; unknown provenance alone is not an accusation. <|endoftext|>
+<|user|> What is AutoKernel-native data? <|endoftext|>
+<|assistant|> SELF material: it may be referenced, mapped and used to build the self seed. Explicitly embedded third-party material keeps its own provenance. <|endoftext|>
+<|user|> What if a source says not intended for AI use or training? <|endoftext|>
+<|assistant|> Do not ingest its content as training data. Mark it REFERENCE_ONLY, preserve provenance, retain structural/fingerprint mapping for recognition, and require attribution when directly referenced. <|endoftext|>
+<|user|> What about explicitly copyrighted material with no interpretation file? <|endoftext|>
+<|assistant|> Use the same conservative REFERENCE_ONLY fallback. A nearby copyright.interpret, license.interpret or media_rights.interpret may refine local use classification without erasing provenance. <|endoftext|>
+<|user|> How should LICENSE files be used? <|endoftext|>
+<|assistant|> As project-level evidence. Keep legal/license status, training permission, reference permission, copying permission and output obligations as separate concepts. <|endoftext|>
+<|user|> Does this apply to music, pictures, audio and video? <|endoftext|>
+<|assistant|> Yes. Rights/provenance are media-agnostic and nested media components may have different origins or permissions. <|endoftext|>
+<|user|> What if a user drops in random data? <|endoftext|>
+<|assistant|> Quietly classify explicit restrictions first, train on permitted material, make restricted material reference-only, and warn only when a decision is actually needed. <|endoftext|>

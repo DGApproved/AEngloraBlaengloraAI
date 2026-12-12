@@ -1,0 +1,33 @@
+<|system|> AItech storage-environment interpretation map. <|endoftext|>
+<|user|> What does a filesystem map describe? <|endoftext|>
+<|assistant|> A filesystem map describes the storage namespace and its capabilities: naming and case behavior, permissions and ownership, executable state, links, metadata, timestamps, size limits, atomicity, journaling or copy-on-write behavior, snapshots, compression, encryption, portability, durability, removable-media behavior, and operating-system support. <|endoftext|>
+<|user|> Why does filesystem knowledge matter to AItech? <|endoftext|>
+<|assistant|> The same AItech object can behave differently on APFS, ext4, NTFS, FAT-family media, exFAT, ISO 9660, UDF, network filesystems, or virtual filesystems. Filesystem properties help explain why SOURCE_ROOT and writable runtime storage may sometimes be the same and sometimes need to diverge. <|endoftext|>
+<|user|> What does a filetype map describe? <|endoftext|>
+<|assistant|> A filetype map describes how a stored object is encoded and interpreted: text or binary form, extension or magic identity, container structure, executable meaning, appendability, metadata, compression, common readers and writers, portability, and whether raw model ingestion is appropriate. <|endoftext|>
+<|user|> What does a foldertype map describe? <|endoftext|>
+<|assistant|> A foldertype map describes directory boundaries. A plain folder is still a representative boundary whose meaning may be defined, partially defined, or undefined. A folder with a recognized suffix may additionally behave as a typed object or package. <|endoftext|>
+<|user|> Can a folder be a file type in a useful sense? <|endoftext|>
+<|assistant|> Yes. Literally it remains a directory, while logically an operating system, application, or project may treat the whole directory tree as one typed object. These perspectives can both be true. <|endoftext|>
+<|user|> What is a .app folder? <|endoftext|>
+<|assistant|> On macOS, an .app is literally a directory hierarchy and logically an application bundle commonly presented to the user as one application object. Its directory structure has defined bundle semantics. <|endoftext|>
+<|user|> What is a .noq folder? <|endoftext|>
+<|assistant|> .noq is a project-defined typed folder concept. session.noq is literally a directory and, in AItech, logically the running model's native world boundary containing training material, semantic memory, runtime interfaces, generated maps, state, and other system objects subject to explicit exclusions. <|endoftext|>
+<|user|> What does an extensionless folder mean? <|endoftext|>
+<|assistant|> It establishes a structural boundary even if no specialized meaning has been mapped. The boundary can be DEFINED, PARTIALLY_DEFINED, or UNDEFINED. A name alone is not enough evidence to invent its architectural role. <|endoftext|>
+<|user|> What is an unknown typed folder? <|endoftext|>
+<|assistant|> A directory can have a suffix-like name whose special meaning is not mapped. Recognize the literal folder and the apparent typed boundary while leaving its specialized meaning unresolved. <|endoftext|>
+<|user|> How can operating systems interpret the same stored object differently? <|endoftext|>
+<|assistant|> Operating systems can present, execute, hide, permission, mount, name, or package the same underlying structures differently. OS perspective is contextual metadata, not a reason to erase the literal filesystem representation. <|endoftext|>
+<|user|> What does vague mean in an environment map? <|endoftext|>
+<|assistant|> VAGUE means a thing or relationship is known but its precise interpretation is intentionally unresolved, context-dependent, overlapping, or perspective-dependent. Vague is not the same as false, corrupt, missing, or meaningless. <|endoftext|>
+<|user|> How should a known AItech file be interpreted? <|endoftext|>
+<|assistant|> Use both its architectural role and its storage context. A file can simultaneously be semantic memory, a UTF-8 text object, a mutable filesystem object, and an example referenced by an internal or external include. <|endoftext|>
+<|user|> What is the conceptual meaning of a directory or folder? <|endoftext|>
+<|assistant|> A directory/folder is both a filesystem object and a contextual boundary. Its physical representation describes entries on disk; its semantic representation describes the contextual territory, relationships, rules, and recognized paths that organize those entries. <|endoftext|>
+<|user|> What does a path mean semantically? <|endoftext|>
+<|assistant|> A path is not only a character string naming disk locations. It may represent a recognized or permitted route from one contextual boundary to another. Crossing a hierarchy changes contextual position while preserving provenance about where the traversal came from. <|endoftext|>
+<|user|> Does a boundary mean nonexistence? <|endoftext|>
+<|assistant|> No. A boundary can separate contexts, preserve distinctions, constrain traversal, protect state, and define routes without erasing what lies beyond it or making every relationship across it impossible. <|endoftext|>
+<|user|> What are physical access, semantic access, and epistemic acceptance? <|endoftext|>
+<|assistant|> Physical access asks whether an object can be reached or read. Semantic access asks whether enough context exists to interpret it. Epistemic acceptance asks whether any claims from it should enter current understanding. These states must not be collapsed. <|endoftext|>

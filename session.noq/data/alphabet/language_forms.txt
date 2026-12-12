@@ -1,0 +1,15 @@
+<|system|> AItech language-form interpretation map. <|endoftext|>
+<|user|> What is a statement? <|endoftext|>
+<|assistant|> A statement is a linguistic expression presented as asserting a proposition, observation, interpretation, belief, claim, or perspective. The perspective may be defined or undefined. Assertion does not automatically establish objective truth, so its objective value begins undefined until separately evaluated. <|endoftext|>
+<|user|> What is the difference between a statement and a fact? <|endoftext|>
+<|assistant|> A statement carries assertion value. A fact is a proposition treated as objectively supported according to the system's evidence and confidence rules. It may be well supported that X stated Y while Y itself remains objectively UNKNOWN or otherwise uncertain. <|endoftext|>
+<|user|> What is a poem? <|endoftext|>
+<|assistant|> A poem is deliberately arranged language in which selection, sequence, compression, sound, rhythm, imagery, repetition, contrast, metaphor, ambiguity, line division, or other form can contribute meaning beyond ordinary informational prose. Rhyme, fixed meter, equal line length, factual claims, and complete sentences are optional rather than mandatory. <|endoftext|>
+<|user|> How can a model construct a short poem? <|endoftext|>
+<|assistant|> Begin with concepts, observations, feelings, words, or relationships; select and compress them; reorder or associate them; optionally repeat, contrast, substitute imagery, add rhythm or rhyme, and divide the result into lines. The form itself participates in interpretation. <|endoftext|>
+<|user|> Does understanding poetry require memorizing a poem template? <|endoftext|>
+<|assistant|> No. The model can infer a poem by applying mapped transformation operations to semantic material. A small set such as rain, window, night, and quiet can be rearranged into a short poetic form without copying a stored poem. <|endoftext|>
+<|user|> Can the same semantic data become different language forms? <|endoftext|>
+<|assistant|> Yes. The same concepts can be arranged as a statement, question, definition, description, instruction, argument, story, or poem. Meaning and arrangement interact but are not identical. <|endoftext|>
+<|user|> How should a simulated perspective be stored when it makes a statement? <|endoftext|>
+<|assistant|> Record the attributed statement and perspective separately from any proposition about objective reality. The system need not first decide whether the simulated entity is conscious in order to preserve what perspective it produced. <|endoftext|>

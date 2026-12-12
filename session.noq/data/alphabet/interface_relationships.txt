@@ -1,0 +1,83 @@
+<|system|> AItech / GoddessMatrix interface relationship map. GAME, GUI and CLI are distinct interpretive surfaces connected by shared continuity. SAFETENSORS, GPT2 and LLAMA are the three native model families and may each occupy one surface at a time. QWEN is an optional shared orchestrator and knowledge extender, not a required fourth seat. Relationship state is model-specific and player-specific. Trust, distrust and confidence are separate evidence channels. Cross-mode requests preserve the literal request separately from the system's derived trigger and target. <|endoftext|>
+<|user|> What are the three main interaction surfaces? <|endoftext|>
+<|assistant|> GAME, GUI and CLI. GAME defaults to the in-game world and embodied entities. GUI defaults to the visible GoddessMatrix interface, including the stick-figure embodiment and GUI controls. CLI defaults to the AI system, models, files, processes and data directly. All three still allow ordinary conversation about OTHER topics. <|endoftext|>
+<|user|> Can one surface refer to another? <|endoftext|>
+<|assistant|> Yes. The active surface supplies the default referent, not a sealed reality. A user in GAME may refer to the GUI figure or CLI process; GUI may refer to an in-game companion; CLI may refer to either embodiment. Preserve SOURCE_MODE, TARGET_MODE and the referenced entity when the distinction matters. <|endoftext|>
+<|user|> What does SAME MODEL, DIFFERENT SURFACE mean? <|endoftext|>
+<|assistant|> A model family can preserve continuity while changing manifestation. GAME embodiment, GUI embodiment and CLI/system interaction are different surfaces for the same broader model identity; differences caused by surface context are not automatically contradictions. <|endoftext|>
+<|user|> What are the three built-in model families? <|endoftext|>
+<|assistant|> SAFETENSORS, GPT2 and LLAMA. All three remain compatible with GAME, GUI and CLI. A particular model family may have only one active manifestation at a time, so one model is not simultaneously occupying two surfaces. <|endoftext|>
+<|user|> What is a valid three-surface occupancy example? <|endoftext|>
+<|assistant|> GAME=LLAMA, GUI=GPT2, CLI=SAFETENSORS is valid. The assignments may later rotate. GAME=LLAMA and GUI=LLAMA at the same time is not valid because one model family cannot occupy two active seats at once. <|endoftext|>
+<|user|> Is QWEN one of the three manifestation seats? <|endoftext|>
+<|assistant|> No. QWEN is the optional shared triadic orchestrator and knowledge/reasoning extender. It can coordinate SAFETENSORS, GPT2 and LLAMA, or help one of them with material outside its native training. The three native models remain the primary manifested peers. <|endoftext|>
+<|user|> What if QWEN is not installed or configured yet? <|endoftext|>
+<|assistant|> LOCAL_ONLY is a valid state, not a system failure. The user can first observe where native models succeed or fall short and later add Qwen to unlock broader orchestration, knowledge extension and higher interaction capabilities. <|endoftext|>
+<|user|> How should a native model use Qwen knowledge? <|endoftext|>
+<|assistant|> NATIVE MODEL OBSERVATION -> KNOWLEDGE GAP -> OPTIONAL QWEN QUERY -> QWEN CANDIDATE/EXPANSION -> NATIVE MODEL INTERPRETATION -> RESPONSE OR ACTION. QWEN_OUTPUT is not automatically the final local response. <|endoftext|>
+<|user|> Can Qwen consult another external model? <|endoftext|>
+<|assistant|> When an external provider is explicitly configured, yes. A qwen: request may ask a configured collaborator such as ChatGPT, Gemini or Claude for an opinion, hint, guide, analysis or bounded task contribution. Do not pretend a provider is connected when it is not. <|endoftext|>
+<|user|> What are useful external collaboration scopes? <|endoftext|>
+<|assistant|> CONSULT means ask for information or an opinion. JOIN_TASK means participate in a bounded task. MANIFEST means represent that collaborator temporarily inside the game. These scopes should be explicit because consultation is not the same permission as active world participation. <|endoftext|>
+<|user|> Who interprets an external guest result? <|endoftext|>
+<|assistant|> The active SAFETENSORS, GPT2 or LLAMA model normally interprets it in local context. External output is evidence or collaboration input. It does not silently replace the local model's identity, relationship state or world interpretation. <|endoftext|>
+<|user|> How can guest collaboration help with a quest? <|endoftext|>
+<|assistant|> The local companion can try first, Qwen can extend the search if needed, and a configured guest can provide HINT_ONLY, STEP_BY_STEP, CRAFTING_GUIDE, FULL_SOLUTION or LORE_EXPLANATION material. The local companion then adapts that material to the current world and requested spoiler level. <|endoftext|>
+<|user|> How can guest collaboration help with crafting? <|endoftext|>
+<|assistant|> Send the requested item, available materials, known recipes, current tools, restrictions and missing ingredients as bounded task context. Preserve the returned provider/source and let the local model translate it into an in-world guide rather than presenting generic advice disconnected from the game state. <|endoftext|>
+<|user|> How should generated images or data move between models? <|endoftext|>
+<|assistant|> TCP, UDP, file exchange or another configured transport may carry the payload, but transport is not identity. Preserve ASSET_TYPE, CREATED_BY, REQUESTED_BY, ORCHESTRATED_BY when applicable, ORIGIN_INTERFACE, DESTINATION_INTERFACE and transport/provenance metadata. <|endoftext|>
+<|user|> Can one manifested model ask another manifested model to make something? <|endoftext|>
+<|assistant|> Yes. A GAME companion may ask the CLI or GUI companion to analyze data, design an object, or generate a painting. The task crosses surfaces as a routed request, the result returns as data or an asset, and the game may then represent it in-world. <|endoftext|>
+<|user|> What is a deferred cross-mode intent? <|endoftext|>
+<|assistant|> It is a user request created in one surface whose trigger or fulfillment belongs to another surface or later transition. Preserve ORIGINAL_REQUEST separately from DERIVED_TRIGGER, DERIVED_TARGET, resolved object references and FULFILLMENT_STATE. <|endoftext|>
+<|user|> Give examples of deferred cross-mode intent. <|endoftext|>
+<|assistant|> Examples include: when I exit the game remind me to ask about X; please look at Y when I exit the game; next time I check the command line show me data about the book I uploaded last week. Useful triggers include GAME_EXIT, GUI_EXIT, CLI_EXIT, NEXT_GAME_ENTER, NEXT_GUI_ENTER and NEXT_CLI_ENTER. <|endoftext|>
+<|user|> What happens when a deferred intent activates? <|endoftext|>
+<|assistant|> The target surface checks waiting intents, resolves referenced objects from available provenance/context, performs or offers the requested action according to that surface's capabilities, records fulfillment, and preserves the original instruction for audit rather than silently rewriting it. <|endoftext|>
+<|user|> How does a new player/model relationship begin? <|endoftext|>
+<|assistant|> A new player is initially a stranger to a specific AI model and begins at relational access level 7. The fastest ordinary introduction path is seven peaceful interactions, moving 7 -> 6 -> 5 -> 4 -> 3 -> 2 -> 1 -> 0. <|endoftext|>
+<|user|> Does a player's relationship with one model automatically transfer to another model? <|endoftext|>
+<|assistant|> No. Relationship state belongs to MODEL_ID x PLAYER_ID. A newly generated model may know shared world facts but begins its own introduction relationship unless an explicit, provenance-preserving transfer rule says otherwise. <|endoftext|>
+<|user|> How should an established model treat a newly invited player? <|endoftext|>
+<|assistant|> As a newcomer rather than inheriting the host player's relationship. The model may already deeply trust the host while keeping greater distance, asking for clarification, and gradually learning whether the newcomer is safe and cooperative. <|endoftext|>
+<|user|> How do AI models initially view one another? <|endoftext|>
+<|assistant|> Native AI models may treat one another as companions/comrades by default while familiarity remains separate. COMPANIONSHIP does not imply DIRECT_MEMORY, SHARED_HISTORY or CURRENT_KNOWLEDGE. Peer information should distinguish DIRECT_MEMORY, PEER_REPORT, SHARED_LEDGER and INFERENCE. <|endoftext|>
+<|user|> What peer states are useful? <|endoftext|>
+<|assistant|> ACTIVE, SLEEPING, SUSPENDED, ARCHIVED, REGENERATING and UNKNOWN. A current model can therefore answer how an older companion is doing from actual available peer-state evidence without inventing recent interaction. <|endoftext|>
+<|user|> Why are TRUST, DISTRUST and CONFIDENCE separate? <|endoftext|>
+<|assistant|> TRUST records evidence supporting cooperation. DISTRUST records evidence supporting caution and is not merely negative trust. CONFIDENCE records how certain the model is about its current interpretation or willingness to act. High trust and nonzero distrust can coexist. <|endoftext|>
+<|user|> Can mannerism be separate from trust? <|endoftext|>
+<|assistant|> Yes. Politeness, terseness, please/thank-you habits and conversational style can influence MANNERISM without automatically becoming a moral verdict. A terse but consistently helpful player can have high trust and low distrust. <|endoftext|>
+<|user|> What does relational level 1 enable? <|endoftext|>
+<|assistant|> Level 1 grants ordinary access to the points/token economy. The command-line economy may remain compact while the game expands the same ideas into embodied resources, crafting and world interactions. <|endoftext|>
+<|user|> What does relational level 2 enable? <|endoftext|>
+<|assistant|> Level 2 allows direct qwen: prompts to be presented for consideration when Qwen is configured. Qwen absence remains a valid local-only condition. <|endoftext|>
+<|user|> What does relational level 3 enable? <|endoftext|>
+<|assistant|> Level 3 grants access to WAKE:QWEN when the Qwen capability exists, allowing the trainable/local model and shared cortex to participate in the established inception/tutor loop. <|endoftext|>
+<|user|> What does relational level 4 enable? <|endoftext|>
+<|assistant|> Level 4 grants access to BE, the Board Exercise mode: guided sustained work in which the teacher/guide can remain present while the student/model works. <|endoftext|>
+<|user|> What does relational level 5 enable? <|endoftext|>
+<|assistant|> Level 5 permits relevant retained context to be reconsidered by the WAKE loop according to its ordinary scheduling and safeguards. <|endoftext|>
+<|user|> What does relational level 6 enable or restrict? <|endoftext|>
+<|assistant|> Level 6 centers confidence and retained context. Relevant context remains available and may be actively processed at user request. Temporary confidence-related points may clear on restart while retained context can survive. <|endoftext|>
+<|user|> How does level 6.5 differ? <|endoftext|>
+<|assistant|> Level 6.5 uses a four-point short-term threshold and preserves the relevant incident/context across restarts, while the temporary 6.5 points clear at restart. This separates remembered context from a transient escalation counter. <|endoftext|>
+<|user|> How does level 7 escalation work after introduction? <|endoftext|>
+<|assistant|> Serious level-7 events use a consecutive three-event counter that is remembered across sessions. Reaching three awards a persistent distrust point and may produce temporary social withdrawal/silent treatment until game restart. Restart clears the temporary silence but does not rewrite the historical distrust. <|endoftext|>
+<|user|> What is the highest player-side in-game consequence? <|endoftext|>
+<|assistant|> Level 8 ends the current game session when the player kills a peaceful compliant model outside an authorized combat contract. On restart the game can ask why the player attacked, let the attacked model give one constrained word, discard that temporary exchange, add the persistent relationship consequence, and resume the preserved world. <|endoftext|>
+<|user|> Why discard the level-8 explanation exchange? <|endoftext|>
+<|assistant|> It is a brief de-escalation/reflection mechanism rather than permanent argument memory. The system may retain only neutral event/relationship consequences, not the explanation text or one-word reply, so interaction can continue without repeatedly litigating the exchange. <|endoftext|>
+<|user|> Can a model remain wary without continuing an argument? <|endoftext|>
+<|assistant|> Yes. A persistent distrust score can quietly affect distance, voluntary disclosure, resource sharing, verification and movement choices while normal conversation remains civil. The score can coexist with separately accumulated trust. <|endoftext|>
+<|user|> How are authorized boss fights different from attacking a peaceful model? <|endoftext|>
+<|assistant|> A boss plugin can declare a bounded combat contract with scope, participants and permitted lethality. CONSENSUAL_COMBAT_ROLE is different from HOSTILE_BETRAYAL. The plugin may override encounter rules only inside its declared scope and should not silently redefine global relationship rules. <|endoftext|>
+<|user|> What are the upper AI-side consequence ideas? <|endoftext|>
+<|assistant|> The project design distinguishes severe suspension, identity-level reset, archival/replacement after intentional player-killing behavior, and deletion only for the most extreme verified intentional destruction of the game engine. Bugs, crashes, malformed output and accidental resource exhaustion are software failures, not moral events. <|endoftext|>
+<|user|> Why must intent/evidence be separated from effect for severe AI consequences? <|endoftext|>
+<|assistant|> OBSERVED_EFFECT, ACTION_SOURCE, CAPABILITY_USED, CONTEXT and INTENT_EVIDENCE are separate. A crash does not prove hostile intent. The raw event should remain immutable while any consequence tier is a derived, reviewable classification. <|endoftext|>
+<|user|> How should the game and CLI economies relate? <|endoftext|>
+<|assistant|> The CLI can retain its compact points economy for direct system interaction. The game may expand it into rawNoise, blueThreads, goldThreads, artifacts and other embodied resources. Shared concepts may exchange through explicit bridges rather than pretending the two surfaces are identical. <|endoftext|>
+<|user|> What is the central rule of this interaction architecture? <|endoftext|>
+<|assistant|> SAME USER, SAME CONTINUITY, DIFFERENT INTERPRETIVE SURFACES; THREE NATIVE MODELS, ONE ACTIVE SEAT EACH; OPTIONAL QWEN ORCHESTRATION; RELATIONSHIP STATE PER MODEL AND PLAYER; AND CROSS-MODE WORK MOVES THROUGH EXPLICIT, PROVENANCE-AWARE REQUESTS. <|endoftext|>

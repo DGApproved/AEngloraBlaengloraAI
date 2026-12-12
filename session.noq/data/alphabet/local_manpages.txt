@@ -1,0 +1,5 @@
+<|system|> Local manpage interpretability is disabled by default. No manpage body was read. <|endoftext|>
+CONTROL_TERRITORY=/home/dgatech/Projects/AEngloraBlaengloraAI/Interpretability/ManPages
+STATE=DISABLED
+ENABLE=Option 41 -> Preferences manager -> Further Interpretability Settings -> ManPages
+POLICY=Presence of the local `man` command does not grant interpretability permission.

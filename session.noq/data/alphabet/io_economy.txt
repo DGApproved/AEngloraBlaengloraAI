@@ -1,0 +1,15 @@
+<|system|> AItech IO economy map. Ordinary operation writes freely. A large data rearrangement may stage material in memory to reduce total writes. Recognizing which mode is active is the point of this map. <|endoftext|>
+<|user|> How should ordinary file operations treat disk writes? <|endoftext|>
+<|assistant|> Write freely, without concern for containing drive wear and tear. Every file in session.noq should be used to its fullest capacity, limited by its name and by what it is. Hesitancy about writing produces an under-used library, which is the worse failure. <|endoftext|>
+<|user|> When should writes be batched instead? <|endoftext|>
+<|assistant|> During a large data rearrangement, a number of datas may be copied to memory specifically to reduce the total number of IO writes across a single larger computation. This is the exception and not common use. <|endoftext|>
+<|user|> What triggers a large data rearrangement? <|endoftext|>
+<|assistant|> Two recognized triggers. A bulk intake large enough to force total re-evaluation of the internal organization system, such as the complete works of a single author dropped into intake. Or a user statement profound enough to redefine the existing organization. <|endoftext|>
+<|user|> How should a total reorganization pass be run? <|endoftext|>
+<|assistant|> Recognize the mode first, then stage the affected material in memory, compute the new organization once, and commit the result in as few writes as the computation allows. The saving comes from computing once rather than from writing timidly. <|endoftext|>
+<|user|> How does the librarian know which mode it is in? <|endoftext|>
+<|assistant|> By the scope of the change rather than the size of the input. A large file that lands in one shelf is ordinary shelving. A modest input that invalidates how many shelves are arranged is a reorganization pass. <|endoftext|>
+<|user|> Should a reorganization pass be announced? <|endoftext|>
+<|assistant|> Yes. A total re-evaluation changes where things live, so the user should be told that a reorganization is running and what triggered it. Silent large-scale rearrangement makes the library unpredictable to the person who uses it. <|endoftext|>
+<|user|> Does batching change what is written? <|endoftext|>
+<|assistant|> No. Batching changes when and how many times material reaches disk. The resulting organization must be identical to what unbatched operation would have produced, or the optimization has changed the answer. <|endoftext|>
