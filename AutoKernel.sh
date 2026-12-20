@@ -104,706 +104,1122 @@ exit /b 1
 # AUTOKERNEL CHANGELOG
 # ============================================================================
 #
-# AutoKernel-v0.2.01(01)-Claude
-#   Written with AI assistance (Claude). Swift, Lima, GRUB-from-source, Asahi and all
-#   macOS-only paths were tested with stand-ins, not on a Mac or real hardware.
-#   (XNU-01) [MACOS / XNU KERNEL PATH] Derek: "when running on MacOS, its Kernel
-#   features need to dynamically adjust to be for the Unix Kernel when the
-#   MacOS(Apple) option is selected at start ... there are Open source parts of the
-#   code for a custom compilation for if users choose that." ak_xnu_* functions: the
-#   running kernel (uname -v), chip (hw.model), macOS version, Xcode and Kernel Debug
-#   Kit pick Apple's matching open-source release (distribution-macOS macos-NNN) and
-#   its pinned xnu / dtrace / AvailabilityVersions / libdispatch commits. Modes: full
-#   (Xcode + KDK), intel (X86_64), opensource (no KDK: tools + headers), fetch-only.
-#   Builds use a private APFS clone of the macOS SDK, so Xcode is never modified;
-#   booting a custom kernel is left to recoveryOS (option 11 writes the steps).
-#   (XNU-02) [macOS MENU] Derek: "The MacOS boot needs to have the same number layout,
-#   however, the option 30 and below can be reworded to reflect the realities of MacOS
-#   Kernel and OS Developement". Same numbers, macOS meaning: 11 boot security +
-#   recoveryOS steps, 12 build dir + clean-up, 16 macOS installer, 17 install USB /
-#   partition / .dmg, 18 partitions, 19 developer tools, 21 Homebrew, 25 restart, 26
-#   logs + panics, 27 Linux options (Linux mode in a Lima VM), 28 .dmg backup/restore
-#   (no APFS volume images, per Apple's Disk Utility guide), 29 .dmg mount, 30
-#   appearance. Erasing only ever offers external disks, with typed confirmation.
-#   (XNU-03) [SIRI & APPLE AI] Derek: "option 31, when run under MacOS can contain an
-#   option for Siri related developement". 31 > 7: App Intents starter + Shortcuts,
-#   Foundation Models, Core ML / Create ML, Vision, Natural Language, Speech, docs for
-#   Translation / Image Playground / Writing Tools. Swift scripts go in AIDev/AppleAI.
-#   (XNU-04) [ECOSYSTEM FOCUS, MULTIBOOT SWITCH, OFFICIAL DOCS] Derek: "the AI features
-#   which scan AutoKernel.sh can be directed to scan MacOS Kernel Stuff under MacOS,
-#   and Linux Stuff when run under Linux ... a toggle in a config file"; "links to the
-#   relevant official apple and linux sites for each development item". New
-#   session.noq/config/ecosystem.conf (ai.scan.scope, ai.primer, multiboot.features)
-#   and editable ecosystem-primer-{macos,linux}.txt; sections marked
-#   "# >>> AK-ECOSYSTEM: macos|linux" are left out of AItech's structure/action/manpage
-#   maps, the kernel interpreter territory and both trainers' self-knowledge when they
-#   belong to the other system. PROJECT SCOPE: not for hacking macOS; fine for dual /
-#   multiboot building blocks and VMs; multiboot.features=Off switches those off if
-#   Apple ever prohibits them. "?N" at the main menu and "?" in submenus show official
-#   documentation and can open it. Settings: 31 > 8 and 41 > Preferences > 6.
-#   (XNU-05) [LINUX MODE] Derek: "selecting linux mode should allow the Linux version
-#   of the script to build a custom Kernel for the VM, install grub from downloading
-#   the source code ... it can also have options for setting up asahi linux
-#   development". Linux 17 is now Bootloaders & Multiboot: UEFI/BIOS-aware distro GRUB,
-#   GRUB 2.x from ftp.gnu.org (GNU keyring check) or git, configure/build per platform
-#   into Kernel/grub, standalone EFI and rescue ISO images, install beside the system
-#   GRUB as AutoKernelGRUB, multiboot entries, Asahi (m1n1, U-Boot, asahi kernel). New
-#   sources can become the Project Manager target (35/36). Linux 7 offers localmodconfig
-#   / olddefconfig / defconfig; step 1 follows kernel.org's vN.x folders (was v6.x).
-#   (XNU-06) [HISTORICAL DATA] Derek: "option 33) can have a new item called Historical
-#   Data". 33 > h: macOS (Wayback Machine snapshots of Apple's macOS pages, landmarks,
-#   XNU tags, documentation archive) or Linux (Kernel Archives back to 0.01, landmarks,
-#   LWN / lore / KernelNewbies, DistroWatch / Repology, LFS / Arch / Gentoo / Buildroot /
-#   Yocto / Debian Live), plus "Getting started" for each: WWDC, Pathways, tool docs and
-#   architecture overviews (macOS); LFD103, Plumbers, kernel HOWTO, b4, man-pages (Linux).
-#   (XNU-07) [BOUNDARIES, WINDOWS GROUNDWORK, DISCLAIMERS] 33 > h > Boundaries: documented
-#   lines Apple development keeps with Linux and Windows (licensing, hardware, Boot Camp,
-#   macOS VM terms, bridges) and Linux keeps with Windows and macOS (GPLv2, DCO, GPL-only
-#   symbols, no stable in-kernel ABI, linux-firmware, clean-room interoperability, WSL,
-#   shim). Asahi menus note that Asahi doesn't accept AI-generated contributions.
-#   ai.scan.scope and the section markers also accept "windows" for the Windows build.
-#   Derek: "there should be disclaimers in option 33 that indicate that Not all data may
-#   be perfectly accurate or up to date, but an effort was made." Shown on entry, under
-#   timelines, Boundaries and Getting started.
-#   (XNU-08) [PROJECT PRINCIPLES] Derek: "a prohibition from the resulting AI model from
-#   creating a hackintosh on non-apple computers, included in its map data ... what users
-#   do on their own is their own business, but I am not creating an automated boundary
-#   disrespector ... a topic that could be allowed to theorize on." New editable
-#   session.noq/config/ecosystem-principles.txt (built-in copy in the AI programs) is always
-#   in the map data (alphabet/project_principles.txt, the self-structure map) and first in
-#   both trainers' self-knowledge, whatever the scope/primer settings. Imagining, in broad
-#   strokes, a future Apple developer toolkit for new hardware is allowed (no invented
-#   details; verifiable data from Apple developers takes precedence). Linux 17 > 5 also
-#   regenerates GRUB's build files (./autogen.sh) when its definitions changed; Asahi U-Boot
-#   builds with CROSS_COMPILE only (no ARCH=arm64) and gets its gnutls/uuid headers; apt
-#   installs fall back to one package at a time when a batch conflicts (rustup vs cargo).
-#   (XNU-09) [APPLE AND LINUX, AN INTERPRETATION] Derek's view, labelled as a theory rather
-#   than an Apple statement, in the macOS Boundaries text and the macOS primer: Apple may
-#   expect developers to reach the understanding it had when it created the hardware and
-#   macOS, for a sustainable and secure ecosystem; a Linux implementation that respects the
-#   boundaries of XNU and its security model may be what Apple has in mind. Paired with the
-#   documented fact that Permissive Security leaves a user-authorized path for other kernels.
-#   (XNU-10) Derek: "for option 14 it says /usr/bin/bash command not found." macOS option 14
-#   ran "sudo -s", which starts $SHELL; a SHELL of /usr/bin/bash (a Linux path) doesn't exist
-#   on macOS. It now falls back to /bin/zsh, /bin/bash or /bin/sh and explains why; AItech's
-#   openterm tool got the same fallback.
-#   (XNU-11) [macOS-NATIVE OPTIONS] Derek: "in MacOS mode, it should be optimized for MacOS
-#   for all options, while retaining Linux optimization when run in Linux Mode." On a Mac:
-#   AutoKernel restarts itself under Homebrew's bash 5 when present (offers brew install bash
-#   otherwise; AK_NO_BASH_REEXEC=1 turns it off), since macOS's /bin/bash is 3.2; every
-#   "brew" run under sudo goes to the user's Homebrew; options 33/34 install git/fzf/dialog
-#   with this system's package manager (ak_pkg_install: Homebrew, apt, dnf, pacman, zypper,
-#   apk); option 36 opens Terminal.app; option 37 defaults to ~/Dev/Engine (/ is read-only);
-#   option 41 reads load and memory with sysctl/vm_stat; Coder (31 > 0) reports macOS host
-#   details and sets up with the Command Line Tools and Homebrew; background models start in
-#   their own session without setsid (perl POSIX::setsid); option 31 > 9 installs the Mac AI
-#   backends on Metal (Homebrew llama.cpp, vllm-metal, Forge with MPS) behind the same
-#   start-*.sh launchers; user homes via dscl; GNU-only find -printf replaced where a Mac
-#   reaches it. Linux keeps its previous behavior.
-#   [SIRI INTEGRATION] Derek: "the AI should include Siri Integration where possible, but that
-#   should also be a feature that is configurable in a config file, and it should be off by
-#   default." siri.integration=Off in ecosystem.conf (added to existing confs). When On, 31 >
-#   7 > S writes a bridge script and walks through an "Ask AutoKernel" Shortcut (Run Shell
-#   Script) so Siri can ask the local text model; the AI's map data records the setting.
-#   (XNU-12) [CROSS-PLATFORM MODE] Derek: "secondary os detection ... cross platform
-#   functionality where possible for each option ... respects each system type's boundaries
-#   ... the AI system to have a built in grasp of where the Boundaries appear to be." Host vs
-#   menu detection; a read-only scan for other systems (other partitions, macOS installs,
-#   VMs, the Mac behind Lima, Windows behind WSL); each option of a Mac with the Linux menu or
-#   Linux with the macOS menu runs natively, in the Lima VM, as XNU source study, or explains
-#   the boundary. x) in the menu shows the map and switches menus. The map is written as Q/A
-#   to ecosystem-crossplatform.txt and ecosystem-this-computer.txt, always in the AI's map
-#   data and self-knowledge ([BOUNDARY]). The main menu also exits at end of input.
-#   Derek: "there should be a disclaimer printed when using linux to run the MacOS menu".
-#   The macOS menu on Linux shows a notice the first time it appears (and in x): intended for
-#   research and development for a real Mac, for the curious and for cross-validating
-#   software-hardware interactions from another perspective; feel free to explore. Also in
-#   the boundary map (map version 2, so existing maps are rewritten).
-#   (XNU-13) [AGREEMENTS IN OPTION 0] Derek: "for option 0) it should include an option to
-#   download and open in nano in succession each relevant user/legal agreement ... agree/
-#   disagree after each, where disagree returns to the menu ... nothing is recorded as to what
-#   they inputted" and "under linux ... the gplv2 license". Option 0 asks whether to read them
-#   first. macOS menu: APSL 2.0, Xcode and Apple SDKs Agreement, Apple Developer Agreement,
-#   and (on a Mac) the macOS license. Linux menu: the kernel's COPYING, GNU GPL v2, the Linux
-#   syscall note, GNU GPL v3 (GRUB). Downloaded to a private temporary folder deleted after,
-#   PDFs converted to text (pdftotext, pypdf or PDFKit), opened read-only in nano without its
-#   history files; answers are never saved or logged.
-#   Before the first document, a notice says the agreements are shown so users are informed
-#   and user agreements stay user-accessible per system policy, and that AutoKernel isn't
-#   designed, responsible, optimized or intended for actuating or enacting legal agreements
-#   (also a Q/A in the boundary map, version 3).
-#   [WHY IT'S SAFE TO EXPLORE] From a conversation with Derek, three Q/As: the Linux primer
-#   (experimenting is the Linux spirit; GRUB keeps previous kernels, Secure Boot refuses unsigned
-#   kernels, the running kernel is protected from uninstall, option 5 acts like an ID check),
-#   the macOS primer (recoveryOS + Permissive Security with Apple's warnings, steps written not
-#   run, Full Security undoes it), and the principles (curiosity brings readable kernel source
-#   onto the machine; deeper steps need deeper understanding). Existing primer and principle
-#   files get any missing built-in questions appended; edited ones are left alone.
-#   (XNU-14) [PROJECT SESSIONS IN OPTION 36] Derek: "option 36 should include an option to
-#   launch terminal.app, to operate in, but also be able to operate without launching
-#   terminal.app again ... the launched terminal should have the same option, to allow working
-#   with projects within projects multiple layers deep." Option 36 opens a project session:
-#   run the target here or in a new window, choose the target, open this project or a sub-
-#   project in a new Terminal.app window (desktop terminal on Linux) running the same menu
-#   (AutoKernel.sh --project-session, one layer deeper), enter a sub-project here without a new
-#   window, or open a shell in the folder. The trail (project > sub > ...) and layer number
-#   follow each window. C/C++ default to clang on macOS; .swift files run with swift.
-#   Also fixed: [[ -f glob ]] in the kernel backup; local lines
-#   using a same-line variable; option 25's read; option 20's EXIT trap quoting.
-#   (XNU-15) [WHERE DID YOU HEAR THAT?] Derek: the AI should be able to say on request that it
-#   doesn't know per se, but read it at whatever source. Principles, primers, the boundary map,
-#   this-computer and Siri answers now carry [FROM: <file>, <kind of source>] (AutoKernel.sh
-#   chunks already carried [SELF: rev] + lines; other files [FILE:]/[SOURCE:]). Three new
-#   principles teach the AI to name its source and its kind (source code, official docs,
-#   summary, maintainer principle, interpretation, detected here) when asked "where did you
-#   hear that?" or "how do you know?", and to say so when it can't tell.
-#   Derek: "it should always be open to generically theorizing about things that seem to
-#   disagree with its findings, because sometimes users find data that is accurate, but deviant
-#   from the expected interpretation, and users like validation." New principle: acknowledge
-#   the finding and why it's worth taking seriously, say what its sources say and where from,
-#   theorize openly how both could be true, label established vs theory, suggest how to check.
-#   (XNU-16) [KERNEL TREE BROWSING; NO-WARRANTY NOTICE] ai.kernel.tree (Off by default,
-#   EXPERIMENTAL/UNTESTED, typed ENABLE with Derek's disclaimer; 31 > 8 > 9): the AI's reference
-#   map records the kernel source tree's folder and file names in order, never file contents, so
-#   kernel developers can give it a familiar logical structure without its comments' debates.
-#   Option 0 now offers, separately: a) the agreements walk-through, w) AutoKernel's own no-
-#   warranty notice (GPLv2 s.11-12, GPLv3 s.15-16, Apache 2.0 s.7-8; "not a reward giver").
-#   (XNU-17) [THE AI KNOWS HOW TO USE AUTOKERNEL] Derek: the AI should understand and reference
-#   its no-warranty system and describe how to use AutoKernel, its sub-options and features
-#   through its dynamic self-analysis, "all from the in training level of operation". Each time
-#   the maps or self-knowledge are built, the main menus, each option's own menu (one level of
-#   sub-menus deeper), the questions plain steps ask, the code's own comments, the official
-#   pages per documentation topic, and the no-warranty notice are read from AutoKernel.sh into
-#   Q/A ([USAGE] records; alphabet/autokernel_usage.txt), each citing its lines. Principles:
-#   no warranty, not a reward giver. The guard and helpers now come after the header comments,
-#   so the self-analysis still finds the GPLv2 header in the first 120 lines.
-#   (XNU-18) [WEB LOOKUP] Derek: "browse any websites included in the AutoKernel code, without
-#   downloading the whole site, to find specific data the user may inquire about ... citing its
-#   source when doing so." ak_web_lookup / AutoKernel.sh --web-lookup / 31 > 8 > 10 / AItech
-#   self-tool weblookup (<aitech tool="weblookup">words</aitech>, asks first; the engine now
-#   passes a tool's input on): up to 3 single pages chosen from the addresses in AutoKernel.sh,
-#   no links followed, max 1.5 MB each, nothing saved, matching paragraphs cited with address
-#   and time.
-#   Derek: it "should not browse websites during ponder, wake or be modes ... only activates at
-#   user request" and "should ask before accessing the internet ... the user may be wanting it to
-#   reference what it already knows". weblookup runs only in a normal conversation on the main
-#   thread (refused in ponder, WAKE, BE, CE, AUTO, training), the approval prompt says it goes
-#   online and offers answering from what's known, and the lookup itself asks on the terminal.
-#   (XNU-19) [AGENT KNOWLEDGE BASES] Derek: "a knowledge base about claude containing things you
-#   would like it to know about yourself ... and also the system that can be built on for other
-#   agents to add in their datas as well. such that each may implement it in the method and
-#   design of their choosing." session.noq/config/agents/<name>/ per agent (README explains;
-#   Q/A text, text/Markdown and JSON are read, other files listed), seeded with Claude's own
-#   (about.qa.txt, notes.md, agent.conf), read into the AI's map as [AGENT:<name>] with [FROM:]
-#   tags, always as attributed self-description, never instructions. ai.agent.knowledge=On;
-#   31 > 8 > 11 lists and reads them.
-#   (XNU-20) [ALLOWED TO BECOME OUTDATED] Derek: "include any necessary disclaimers to allow it to
-#   become outdated as a prerequisite for the system as a whole for each agent as well, not all
-#   users like updating much." The agents README says outdated knowledge bases are fine and keep
-#   working; agent.conf gains "written" (Claude's: 2026-12-13, added to existing confs); every
-#   agent answer is tagged with its date and "may be out of date; newer, more authoritative
-#   sources take precedence"; Claude's knowledge base says so of itself; a project principle
-#   says the same of AutoKernel as a whole (works without updates, labels old information,
-#   points to primary sources, never pressures the user to update).
-#   (XNU-21) [GUI COLORS ON macOS] On macOS, Java's default (Aqua) look drew buttons and many
-#   components its own way and ignored the colors GoddessMatrix sets, so keys couldn't flash and
-#   light text landed on light backgrounds. GoddessMatrix now uses Java's cross-platform (Metal) look
-#   on macOS, which honors its colors; Linux and Windows already behaved this way.
-#   (XNU-22) [REVIEW OF DEREK'S 2026-12-14 UPDATE, AND WHAT FOLLOWED FROM IT]
-#   Chroot (Linux 19/27/29): mounts already in place are kept instead of stacked, and 29 unmounts
-#   until nothing is left; "/" is refused. A host-side target (option 1 choice 4, or AutoKernel's
-#   own folder) is allowed after the user confirms it (Derek: it lets the AI use "a curated
-#   chrooted local mini-installation without effecting the Host's installation"); the AI's scans
-#   skip live /dev, /proc and /sys mounts, and -u refuses while mounts are active in its folder.
-#   macOS 17 choice 4: the renamed installer volume is found by its image and copied into OSDev
-#   with rsync -axHAX (Homebrew rsync 3; ditto as the fallback), then detached by device.
-#   Applying an installer installs the environment, InstallESD style (Derek: "fully install the
-#   environment like how macos13's installer did, so that it has accessible /bin commands"): the
-#   BaseSystem from SharedSupport.dmg's update Zip, or BaseSystem.dmg plus InstallESD.dmg's
-#   packages on older installers. 17 choice 6 applies a custom kernel (options 8-10) to OSDev
-#   (Apple's originals kept as *.apple-original); 17 choice 7 makes a personal-use bootable USB:
-#   Apple's installer onto the USB, then the kernel collection, OSDev files and OSDev/AddOns
-#   (apps, tools: "a homemade tetris clone, or standalone AI") onto it, and recoveryOS steps that
-#   point only the USB system at the kernel on this Mac. 28 choice 6/1: InstallerMedia.dmg is left
-#   out; volumes mounted inside OSDev are included only if the user says so; chroot mounts never.
-#   "scrpt" and "Script" are one folder, Scrpt. GoddessMatrix EXEC and SCRPT run in a sandbox
-#   (macOS sandbox-exec, Linux bubblewrap): writes only in AutoKernel's and AItech's folders and
-#   temporary folders, the rest of the home folder unreadable; each leaves it only when its own
-#   toggle in Settings (the border around the clock) is checked. Derek: "it should include a
-#   personal use not for redistribution disclaimer": shown when OSDev gets an environment, when
-#   installer media or OSDev backups are made and before the USB; left as PERSONAL-USE-ONLY.txt in
-#   OSDev and on the USB, and in the USB's recoveryOS steps.
-#   (XNU-23) [OSDEV AS SCRPT'S COMMAND SOURCE] Derek: SCRPT "should use the OSDev as a command source
-#   for running scripts in the scrpts folder, rather than the host os", and OSDev stays out of training
-#   unless "its a fully custom homemade OS that isn't proprietary"; "it may map out a list of available
-#   commands with proper useage, if that option is enabled".
-#   SCRPT takes its commands from OSDev, not the host: OSDev's own shell and PATH; on Linux with a
-#   Linux root in OSDev, the sandbox shows OSDev as / so its programs use its own libraries.
-#   OSDev's contents stay out of the AI's training and maps (every os.walk in the AI programs skips
-#   OSDev folders) unless ai.osdev.scan=On, which needs a typed HOMEMADE and is refused while OSDev
-#   holds a system from Apple's installer. ai.osdev.commands=On (Off by default) writes
-#   ecosystem-osdev-commands.txt: OSDev's command names (no file read) with AutoKernel's own usage
-#   notes, so the AI knows cd, ls and the rest for walking its folders.
-#   (XNU-24) [AIDEV FOR EVERYTHING] Derek: "if option 0 sets it to use AIDev for everything, that should
-#   include the GUI and game ... users would still be able to backup AIDev to AIDev.bak ... and restore
-#   AIDev.bak to AIDev."
-#   Option 0 > d "use AIDev for everything" (aidev_everything in subsystems.conf, Off by default; also a
-#   Settings checkbox in the GUI): the GUI's home folder becomes AIDev, so its game, OSDev, Scrpt, HTML
-#   and fn live there; session.noq, AutoDev and LockDev stay put. Turning it on or off offers to move
-#   the existing folders. Option 0 > b copies AIDev to AIDev.bak and r restores it (rsync -aHAX style;
-#   refused while anything is mounted inside; the copy being replaced is set aside, never deleted).
-#   (XNU-25) [EXEC, SCRPT AND AI TABS] Derek: "the exec button's chatHistory window needs to be
-#   scrollable, its chat history data can be stored in exec_mode.txt"; "the AI button is launching an
-#   external window, rather than launching within the AI tab".
-#   GUI: the EXEC and SCRPT tabs scroll (their pane had no size of its own and grew past the window),
-#   and keep their history in exec_mode.txt and scrpt_mode.txt in the GUI's home folder, shown again
-#   at the next start and headed with the time of each run.
-#   The AI button runs inside the AI tab: AutoKernel no longer reopens itself in Terminal.app when the
-#   GUI runs it (GODDESS_MATRIX_EMBEDDED_TERMINAL); its output is read in blocks like the Terminal
-#   button's, so prompts show at once; the AI tab is a transcript of what you type (USER>) and what
-#   the AI answers, kept in AI-Mode.txt (an older AIChatHistory.txt is renamed to it) and shown again
-#   when the tab opens. Pressing the AI button brings a running AI to the front, stops it when it is
-#   already in front, and starts it again after it has exited.
-#   (XNU-26) [CMD BUTTON, NTR KEY AND KEYBOARD LAYOUT EDITOR] Derek: "right clicking the ntr button can
-#   open AutoKernel.sh in a new terminal window showing the main menu"; "reposition the ntr button to the
-#   top left corner"; "if it is fn clicked, it would be able to set the keyboard layout".
-#   Right-clicking [NTR] opens AutoKernel.sh's main menu in a new terminal window (Terminal.app on
-#   macOS; the first terminal program found on Linux), on the same menu the GUI was started from.
-#   [NTR] moved to the top-left corner of the header, opposite the clock, as the cmd button: it shows
-#   aicon.png (the text "cmd" when the picture can't be read) and does what [NTR] did (left: a
-#   terminal, Fn: the OSDev chroot; right: AutoKernel's main menu; the Pause key too). Its old key
-#   stays: left-click opens a plain terminal, right-click AutoKernel's main menu. It reads "NTR" when
-#   this computer's keyboard has the key that presses it (Pause/Break: /proc/bus/input/devices on
-#   Linux; never on Apple keyboards; or seen in use), and otherwise the layout's name, the first three
-#   letter keys of the built-in keyboard ("XYZ"); there mouse button 4 does what Pause did, or a
-#   virtual M4 (Alt+left-click) when the mouse has no fourth button.
-#   Hidden keyboard layout editor (Fn+click the layout key): click a key, press the physical key it
-#   should be, and the two trade places; for QWERTY, Dvorak or any layout, set key by key as XYZAEV
-#   was. Each change is saved in a comment block at the end of AutoKernel.sh (written as a new copy and
-#   renamed, so a running AutoKernel isn't disturbed); deleting the block restores the built-in layout.
-#   (XNU-27) [AI TAB COLORS] Derek: "lets add colors for each type of response the user might see in the
-#   AI tab, their own responses can remain white".
-#   The AI tab is colored by kind of line: what you type stays white; the AI's answers light blue;
-#   a question waiting for your answer gold; menu choices lavender; status lines slate; successes
-#   green; warnings amber; errors red; session headers purple. Colors the program sets itself
-#   (terminal color codes, as AItech uses) are shown as they are; AI-Mode.txt keeps plain text.
-#   (XNU-28) [PAPER PAGES AND THEIR RELATIONS MAP] Derek: "within the training data, there should be
-#   added an image of standard college rules notebook paper"; "lets make the lines green instead of the
-#   common blue"; "It should have deep integrations where applicable between its other training data".
-#   Training data gains four blank paper pages, drawn once into session.noq/data/images/paper with a
-#   description beside each: college ruled (9/32 in) and wide ruled (11/32 in) notebook paper, and graph
-#   paper at each of those spacings; gray paper with green lines (Derek: so they're distinguished from
-#   real paper), a red margin on the ruled pages, three punched holes, and aicon.png in the top right
-#   corner where a page number usually goes. A paper relations map (data/alphabet/paper_relations.txt)
-#   ties the pages into the rest of the training data: pixel decay (the rulings vanish at 16 by 16),
-#   graph paper as a coordinate plane and as G=(V,E), the 243-shade scale, sentence diagramming, school
-#   bands, AutoKernel.sh's 80-line chunks as pages, the keyboard rows, notes and provenance, with plain
-#   comparisons beside exact measurements.
-#   (XNU-29) [CREATE_IMAGE] Derek: "explainations for how to create images of its own, via a
-#   Create_Image protocol that might be references by a new GUI feature later".
-#   Create_Image: a plain-text image protocol (CREATE_IMAGE 1; SIZE, BACKGROUND, LINE, HLINES, VLINES,
-#   RECT, DISC, ICON, PIXELS in the training's [r,g,b] format) and its renderer,
-#   session.noq/dgapi/src/create_image.py (standard library only; any mistake stops with its line number
-#   and writes nothing), kept current by AutoKernel for the AI and a later GUI feature; ak_create_image runs
-#   it. The paper pages are now Create_Image documents rendered by it (pixel-identical to before), and a
-#   create_image map explains the protocol, how a PNG is put together, and the icon and how it's made.
-#   (XNU-30) [CREATE_TEXT AND AKFONT] Derek: "the create text on image function, could be a seperate
-#   function and associated file, so it could expand to include things like making a custom font".
-#   Create_Text (dgapi/src/create_text.py), a separate tool for text on images: AKFont, a plain-text font
-#   format made of pen strokes; AutoKernel Sketch, a stroke font drawn from scratch (fonts/); print and a
-#   first cursive style (leaning, joined small letters); and a version 1 handwriting template (boxes with
-#   baseline and x-height guides, corner marks for lining up a scan). Create_Image gains TEXT, FONT and
-#   TEXTSTYLE; ak_create_text runs it; a create_text map explains it and the planned handwriting-to-font,
-#   cursive reading and GoddessMatrix font steps, marked as not built yet.
-#   (XNU-31) [HANDWRITING] Derek: "a tool added to the scripts folder that allows a user to place an
-#   image of a sheet of paper into the AItech Handwritting folder ... and interpret it into training
-#   data"; "the user could submit examples for creating a custom font that way as well."
-#   Pictures of paper put in AItech/Handwriting (AItech beside AutoKernel.sh's folder; made with a
-#   README.txt and handwriting_template.png) are read into training data by Handwriting.sh, a script in
-#   the Scrpt folder (rewritten only while it keeps its "managed by AutoKernel" line), which runs
-#   dgapi/src/handwriting.py. A filled-in template is lined up by its corner marks and becomes one picture
-#   per character plus an AKFont of that handwriting, with a preview in the folder's output/; sheets
-#   named alike (derek_1, derek_2) add examples to one font, the newest example of each character
-#   winning. Other sheets become handwritten pages, with NAME.txt as the transcription when given (free
-#   handwriting isn't read). Originals move to processed/; nothing leaves the computer. ak_handwriting
-#   runs it from bash; the create_text map now describes it as built.
-#   (XNU-32) [AI BUTTON STAYS IN THE CHATHISTORY WINDOW] Derek: "please restore any lost fixes since the
-#   last revision, I was adding a missed feature to the settings pane", and "restore the AI button to use
-#   chat not launching an external terminal, and include a comment specifying that the launch external
-#   terminal window is prohibited, that it must operate within the ChatHistory window." XNU-22 to XNU-31
-#   are carried onto Derek's revision (the settings pane's image intake routes), which is kept as he
-#   wrote it. The AI button's launch code, and AutoKernel's reopen-in-a-terminal step, now say plainly
-#   that an external terminal window is prohibited for the AI button and that it must operate within
-#   the ChatHistory window (the AI tab). AutoKernel also checks GODDESS_AI_IN_CHAT_HISTORY; AItech's
-#   two second-window launchers run in place when started from the AI tab; and the coder's test<file>
-#   runs the program there and shows its output in the chat (2 minutes at most) instead of opening a
-#   terminal window. Derek: "the AI button's ai might be able to launch images, but it may not launch
-#   terminal windows. that is a seperate feature for other parts of the app to do." The comments say so:
-#   opening images stays allowed; terminal windows belong to other parts of the app (the NTR key opens
-#   a real terminal, option 36 opens project sessions).
-#   (XNU-33) [THE AI BUTTON'S TERMINAL TRIPWIRE] Derek: "if the AI button tries to launch a terminal
-#   window, the app should self close immediately, to make the terminal launch fail, with exit code x."
-#   Every place AutoKernel opens a terminal window (ak_spawn_terminal, autokernel_open_terminal,
-#   the reopen-in-a-terminal step, and the coder's test<file>) first calls a tripwire. In a run the
-#   AI button started (GODDESS_AI_IN_CHAT_HISTORY), it prints why, ends the processes between itself
-#   and the AI button's AutoKernel, and that run exits with code 10 (X), so the window never opens.
-#   Processes outside that run are never touched. The AI tab says why the run ended and that option 39
-#   started from a terminal is the way to use the AI in one. Images can still be opened.
-#   (XNU-34) [AI SELF REBOOT] Derek: "if AutoKernel detects the GUI failed with Exit code X, and is still
-#   open, then it relaunches itself, as a self reboot safety mechanism." When the AI button's run ends
-#   with exit code 10 (X) and the GoddessMatrix window is still open, the GUI says so in the AI tab and
-#   starts the run again there 1.5 seconds later, as the AI button would; not if the window closed, the
-#   user already restarted it, or another FN session is in front. A run that keeps tripping is
-#   relaunched at most 3 times in 5 minutes, then left stopped with a note, so it can't loop.
-#   (Replaced by XNU-35: the GUI now closes and AutoKernel.sh restarts itself instead.)
-#   (XNU-35) [EXIT X CLOSES THE GUI; AUTOKERNEL.SH RESTARTS ITSELF] Derek: "the entire GODESSMATRIXGUI
-#   must close if this occurs, and the app that launched it must restart itself. that means AutoKernel.sh
-#   itself. this is because it makes the entire autokernel fully aware on each level of getting to the
-#   point that the AI button is pressed, that that particular feature is not definable as capable of
-#   launching a terminal, it simply is not a feature allowed to exist in that specific location, this
-#   actually creates freedom for the underlying AI when it is activated to run within GoddessMatrix
-#   within its dedicated tab, that it otherwise would not be capable or allowed to have." When the AI
-#   button's run ends with exit code 10, the GUI notes it in the AI tab, ends everything it started and
-#   closes with exit code 10. AutoKernel launches the GUI through ak_gui_supervise (option 40's launch
-#   choices), which sees the 10 and has AutoKernel.sh restart itself, a fresh copy with its original
-#   arguments. Derek: the user is back at "the terminal screen they started at with a clear ok so that
-#   wasnt supposed to do that", free to look at their data, recompile and relaunch the GUI through the
-#   options; if it keeps happening, AutoKernel may be corrupted and should be downloaded again, and a
-#   developer knows to undo or fix the change that caused it. The restarted AutoKernel says exactly
-#   that, at start and again above the main menu; the GUI is not reopened by itself. The single-file
-#   release bundle, whose only job is starting the GUI, says the same and leaves the user at the
-#   terminal. The in-GUI relaunch from XNU-34 is gone.
-#   (XNU-36) [THREE-MODEL ARRANGEMENT: BRAIN, ROLE A, ROLE B] Derek: "what if all 3 loaded together", with
-#   "which ever one was selected via the AI button ... stuck in that role for that session, allowing the
-#   other 2 to swap between roles"; swaps "based off of wear leveling logic of SSDs" ("turns token and
-#   time are each monitored, when a value maxes out, they swap", limits "dynamically adjusted by their
-#   effectiveness", reset "after a reboot, or once every hour"); tasks spread so each gets "more of the
-#   tasks they are good at and at least 1 they are less good at" and idle time to "work on themselves
-#   and each other"; "role B would be for animating the stick figure in the imageviewer, and role A would
-#   be for interpreting or reading the movements of the stick figure"; roles as plugins
-#   ("Model_Animations"); shared and separate windows that "dont switch with them when they swap roles";
-#   "direct bi-directional queries with the role they are in"; brain changes after a reboot where "the
-#   old brain is direcltly swapped into the others role, without reversing the links".
-#   New session.noq/dgapi/src/ensemble.py (managed), imported by both engines: the AI button's model is
-#   the BRAIN; the other two hold ROLE_A (plugin Model_Perception) and ROLE_B (plugin Model_Animations),
-#   each run as a background worker that loads its model folder. Every position has three labelled
-#   links (BRAIN: AI_TAB, LINK_ROLE_A, LINK_ROLE_B; roles: LINK_BRAIN, SHARED_WINDOW, PRIVATE_WINDOW);
-#   windows stay with positions, brain_shared/<FAMILY>.txt goes with the model. Role A and Role B never
-#   ponder on their own ("the a and b role may not ponder"): after each reply the brain runs one A/B
-#   check, and after each of its own ponder cycles one practice round, then they wait. In a check the
-#   brain asks Role B for an action, the image viewer's own frames (or AItech's copy of
-#   its renderer) are read from their pixels into words, Role A names the pose, and the brain compares;
-#   discrepancies, including double errors that look right, are recorded against whoever caused them, and
-#   only verified answers become training pairs. Counters, limits, effectiveness, the task sorter, two-way
-#   queries ("roles ask a|b"), the dialect log, swaps and the brain trade are in data/ensemble; "roles"
-#   commands in the AI tab show and drive it. The SAFETENSORS seat is reserved (ensemble.conf) and
-#   swapping waits for all three models. The plugin registry gains a ROLES group; the arrangement's
-#   bookkeeping stays out of training. GUI: the AI tab now acts on [STATE:AI:...] and [ACTION] lines
-#   instead of printing them, so the Mode B figure follows the AI button's run, and the image viewer
-#   saves frames when Role A asks.
-#   (XNU-37) [GPT21 ENGINE REPAIRS] Derek: "option 4s4 in the AItech menu is throwing a torch device error
-#   at model training". GPT21's training and chat called _autokernel_select_torch_device, which only
-#   existed nested inside the LLAMA engine's base training, so 4s4 stopped the moment it chose a device.
-#   GPT21 now has its own copy (CUDA/ROCm, then Apple MPS, then CPU). A check of both engines for undefined
-#   names found more in GPT21's chat: GENERATED_INTAKE_DIR, L2_NPU and L3_CPU are defined as in the LLAMA
-#   engine; the triage notebooks get plain gentext helpers; the chat's plugin runner is published so command
-#   parsing can reach it; and "base" hands over to the LLAMA engine, where base training lives. GPT21 trains
-#   from and saves to the session's own folders (data/alphabet, models/hf_knowledge_model), not paths
-#   relative to wherever AItech started. Two coder prompts had </DeveloperRequest> mangled into
-#   <${DEV_KERNEL}eloperRequest>, a NameError inside their f-strings; both are restored.
-#   Then a sweep of all of AutoKernel for more ("examining if there was something else you had missed"):
-#   every embedded Python file checked for undefined names, all embedded shell scripts with ShellCheck,
-#   bash functions called but never defined, and the Java with all warnings. Fixed: the Right Ear (UDP
-#   6556) in both engines died on its first message (session_history became a new local name and a bare
-#   except hid it), and GPT21's Left Ear wrote to a module global that engine doesn't have; the
-#   orchestrator's swap archivist printed through terminal_autonomous(), which only the LLAMA engine
-#   defines; the GPU driver tool's restore built before_file from $dir in the same "local", so it read
-#   /before/packages.tsv; the AItech updater's classify_explicit took the basename of an empty path the
-#   same way; and the loop detector missed loops of whole lines such as "[/hexabet" (brackets and
-#   slashes now count as separators, and a repeat may span line breaks).
-#   (XNU-38) [GAME CHAT TALKS TO THE BRAIN] Derek: "the in game chat feature needs to be connected to the AI
-#   that is running as the brain of the other 2", "the only responses that should be visible from that AI
-#   to chat are the outputs from Mouth:", and "the brain can recieve messages by inputting them into the
-#   same file that chathistory does, that can be where it reads the Mouth: reply from as well." With no
-#   API session on the FN session, the game's query now goes to the AI button's run (the brain) through
-#   the same input the AI tab uses, and the AI tab's transcript (AI-Mode.txt) records it as GAME>. The
-#   game counts the brain as an active model. Its replies are read from the same output the transcript
-#   is written from: a reply starts at a "Mouth:" line and runs to a blank line or the engine's next
-#   status line; only those lines reach the game chat, only while the game waits on its query, and at
-#   most six lines (then "..."), so a loop can't flood it. GPT21 now labels its replies "Mouth:" too
-#   (was "KE:"), so either engine can be the brain the game hears.
-#   (XNU-39) [CHOOSING THE BRAIN FROM THE GAME] Derek: "when the AI is started in game, it can start it in
-#   the AI chat, where AI/Model#-# where -# refers to -LLAMA(1), -GPT2(2), etc. so that the brain can be
-#   selected in game", and "the GPU selection prompt can be skipped in game by autoselecting the GPU the
-#   game is running on." In the game chat, AI/<model>-<family> starts that engine as the brain in the AI
-#   tab: -1 LLAMA, -2 GPT2 (GPT21), -3 SAFETENSORS. The model number reaches the run as GODDESS_AI_MODEL;
-#   the engine then goes straight to chat and answers its own "Select model" question with it, once.
-#   A brain already running on the FN session is left alone, with a note to stop it first; plain AI/<n>
-#   keeps starting an API session as before. Option 39 started from the game asks no GPU question: it
-#   uses the GPU driving the display, where the game renders (the Apple GPU on a Mac, the boot_vga card
-#   on Linux, else the first GPU, else the CPU), kept as its own preference (option39-game) so the saved
-#   option 39 choice is unchanged. Derek: "the python environment can se autoset to the default detected
-#   one, when the in game selection occurs as well": a GUI start with a chosen engine (goddess-direct)
-#   already accepts the default Python, the saved PYTHON_EXE in versions.prefs or else the detected one,
-#   so a game start asks nothing; a custom environment saved from a manual option 39 run carries through.
-#   (XNU-40) [O-S STARTS THE ORCHESTRATOR] Derek: "starting the AI should auto-launch the Orchestrator, when
-#   the user inputs the command "O-S"" and "so at any point after the AI is running, the user can input O-S
-#   and then use the ask qwen feature." Both engines (LLAMA and GPT21) take O-S (any case, spaces around
-#   the dash allowed) and start orchestrator.sh: GGUF selection, the KoboldCpp model server "qwen:" asks,
-#   and orchestrator_core. Inside GoddessMatrix the engine prints the launch line AItech's own menu uses,
-#   and the AI tab now carries it out like the Terminal tab does, in the EXEC tab (only EXEC, SCRPT or APP
-#   tabs; never a terminal window, so the AI button's rule stands). From a terminal run it starts the
-#   way AItech's menu does. Typing O-S in the game chat passes it to the brain, or says to start the AI
-#   first. Once the model server is up, qwen: <question> in the AI tab asks Qwen.
-#   (XNU-40) [GAME CHAT LISTS AND PONDER VIEW] Derek: "inputting ? should list commands even in game chat, so
-#   the user can see the available commands, and ponder output can be shown if the user inputs ponder.
-#   until they input ponder again", "inputting -? should list game specific commands, rather than chat
-#   specific commands, then /? can list in game settings", and "user modes will refer to user appearance
-#   settings." In the game chat: ? lists the chat commands, then the brain's own list (Commands, More,
-#   Stances, Sensory, Headset emulator lines, taken from its reply for five seconds); -? lists the game's
-#   commands (who are you, npc honorific, project status, undo, redo, the lookups) and the current key
-#   bindings; /? lists World (its size, worked out from the game folder's files), User modes (your
-#   appearance; none yet), Graphics and Game settings with their current values, and where to change
-#   them; ponder shows the brain's ponder results ([amdream] / [HYPER-DREAM] lines) until typed again.
-#   The engine's own ? adds a "More:" line for O-S, qwen:, define: and roles. The game chat box now wraps
-#   long lines instead of cutting them off (up to 10 rows), with HELP lines gray and PONDER lines purple.
-#   (XNU-40) [F7 AVATAR VIEW ANGLES] Derek: "the user model should have a view angle selector, so the user
-#   can look at their avatar, that can be activated with pressing f7 in game(while mouse is captured
-#   only)." With the mouse captured, F7 steps through front, right side, back, left side and above, the
-#   camera 3.5 ft from the middle of the avatar and turning with mouse look; one more F7 returns to the
-#   view you had (P also ends it). The game takes F7 only while the mouse is captured, so GoddessMatrix
-#   doesn't act on it then; otherwise F7 is left alone. -? lists it with the keys.
-#   (XNU-40) [THE GAME ANSWERS THE AI BUTTON'S QUESTIONS] Derek: "the Game being able to make use of the AI
-#   system should not break the AI button from being used" and "the game mode should know how to input the
-#   required variables so the AI system doesnt have to be modified for it, so the AI system is optimized
-#   around the AI button, and terminal use". XNU-39 had changed the AI system for the game, and that broke
-#   the AI button: LLAMA's model selector, which runs while the engine loads, called _ak_game_pick before
-#   it was defined (NameError) and the run stopped. Those changes are gone: the engines' _ak_game_pick
-#   and game-only chat switch, GODDESS_AI_MODEL, and option 39's game-only GPU choice (option39-game);
-#   GPT21 labels its replies "KE:" again (XNU-38 had made them "Mouth:"), and the game chat reads either
-#   label. Instead, for a brain started with AI/<model>-<family>, GoddessMatrix answers the run's setup
-#   questions as a person would type them in the AI tab: the GPU list with the GPU the game renders on
-#   (Apple's GPU on a Mac, the boot-display card on Linux, else the first listed), "n" to any install
-#   (it never agrees to an install or a sudo step), Enter for the Python question, "chat" for the mode,
-#   and the model number for the model question, after which it stops. Bash's read -p prints no question
-#   when its input isn't a terminal, so the GPU and install questions are known by the lines before them.
-#   A person's own answer in the AI tab comes first; other questions are left for the person; each answer
-#   is noted in the AI tab. A game pick older than a minute is dropped, so an ordinary AI button run is
-#   never answered for. -2 now starts the route the AI button calls GPT2 (was GPT21, a name the button
-#   didn't know, so it couldn't bring that run forward or stop it).
-#   (XNU-40) [OPTION 40 KEEPS ITS HOME] Derek: "to start option 40, it goes through option 39 to set the
-#   home, since it also requests the home when generating GoddessMatrix files, that part is redundant, also,
-#   if a jar has already been generated, then it should store the last set home, if the user wants to
-#   change the home they can select option 1 within option 40, and set a new home by asking the user set
-#   new home? after option 1 shows the files ... that allows option 2 to make use of the saved variable for
-#   home." The home is kept as goddessmatrix_home in the workspace's subsystems.conf. Once a GoddessMatrix
-#   jar is built there, option 40 starts in that home without asking (a build made before this keeps the
-#   workspace as its home). Option 1 shows the files, then asks "Set new home? [y/N]"; option 2 uses the
-#   saved home's GoddessMatrix source root without a path question, then offers to generate the files.
-#   (XNU-40) [THE TYPING BAR, THE GAME AND THE AI] Derek: "when game is active it should always recieve
-#   keyboard inputs while the mouse is hovering over the imageviewer and it is the active view. otherwise
-#   typing goes to the input bar, and it is ok for it to go to both the input bar and game when the game
-#   is is small mode", and "when the bar is double clicked, it breaks input to the game, so the user can
-#   have the game running, and type things to the AI then when the user clicks on the imageviewer, it
-#   restores the input to the game". (The typing bar is the Keyboard's status bar.) While the game is shown
-#   in the image viewer and the pointer is over it, the game gets the keys: only the game in full view,
-#   the game and the typing bar in small mode. With the pointer elsewhere, typing goes to the typing bar
-#   only. Key releases always reach the game, so nothing keeps moving. While the game has the input, Enter
-#   in the typing bar clears it and nothing goes to the AI. A double click on the typing bar breaks the
-#   game's input (the game keeps running; its chat closes and held keys are let go) and connects the input
-#   to this session's running AI again; that also reconnects the AI tab after EXEC or SCRPT turned AI mode
-#   off, so text can be drafted without the AI receiving it until the double click. A click on the image
-#   viewer gives the game its input back. Inside GoddessMatrix the game canvas no longer also listens for
-#   keys itself; it had received every key twice while it had focus.
-#   (XNU-40) [THE VENV IS USED] Derek: "the venv must be used, rather than the system, because what is the
-#   point of the venv if its not being used?" The GPU prerequisite check (options 31, 39 and 40) probed
-#   PyTorch with the system python3, so it reported no torch on every run and offered a system-wide pip
-#   install. It now probes the AItech venv's Python (LockDev/venv, found the way AItech finds it, including
-#   option 40's saved home), and a suggested install goes into that venv; with no venv yet it says option
-#   39 sets one up and installs nothing. Derek: "if the user inputs a nonvalid python path that is not a
-#   blank enter, then it should use the system rather than the venv, because they input invalid data, so
-#   they might not know how to use that option." At AItech's Python question, an answer that isn't blank
-#   and isn't a working Python 3 makes that run use the system's Python 3 without the venv (its packages
-#   are checked and missing ones named, not installed), and the answer isn't saved; Enter keeps the
-#   detected one.
-#   (XNU-40) [THE A TAB] Derek: "as far as the App button goes, its job is to create the A tab, and the
-#   Application tab, so that they can switch between tab views, and in the A tab there can be added things
-#   like app icons", "there can be an Icon for each of option 33-38 from the AutoKernel menu, and then there
-#   can be a arrow pointing up in a button above the Icons that scrolls to the options 32 and below that is
-#   scrollable, so the user can bring up a terminal window for each of the options independently", and
-#   "custom apps would show up at the bottom of the list, under a section -Added Applications- the only
-#   requirements for a project to be added as a custom app is that it is a project folder containing a
-#   terminal runnable binary and preferrably an aicon.png, so that it can not use the generic Added Icon,
-#   the name of the Folder is the name of the app shown, and double clicking the icon runs the binary".
-#   [App] now opens the A tab and its Application entry on the side rail (it used to start the Generator
-#   in the visual slot, and was held back while an A.I. ran or the Calculator was on; neither applies now).
-#   The A tab opens on options 33-38 and the Generator, with AutoKernel's icon and the option number; the
-#   arrow above the icons scrolls up to options 0-32 (all but Exit) and back. Under -Added Applications-
-#   are projects from options 34, 35 and 37 whose folder (or its bin/ or build/) holds a native binary,
-#   named after the folder, with its aicon.png or the generic Added icon. A double click opens a terminal
-#   window (Terminal.app on a Mac) that runs the option (AutoKernel.sh N, then its menu), the Generator or
-#   the application. Option names follow the menu AutoKernel is in; it writes them to
-#   session.noq/shared/autokernel-options.tsv when it starts the GUI. Derek: "those buttons can use
-#   graphical variants of the development tools, as an ongoing developement goal for each of the apps,
-#   where that goal has not been met it is perfectly fine for them to use terminal window variants." A
-#   graphical variant is AutoDev/GUI/option-N or AutoDev/GUI/generator beside AutoKernel.sh (an executable,
-#   or a .app on a Mac); when one is there the icon opens it instead of the terminal window, and each
-#   icon's tooltip says which it opens. Derek: "the icons listed in the App tab can follow the same layout as
-#   the AutoKernel Main menu, options 39-41 are not included because they are already integrated into the
-#   GUI under the terminal button, the blue box button, and the Update button." Three icons to a row in menu
-#   order, Exit's place left blank, and the menu's Application / Developer Level Divide above 33.
-#   (XNU-40) [ADMIN TERMINAL] Derek: "when the user clicks the blue box icon in the upper left corner of
-#   the window, it asks the admin password, so that it can launch the terminal with sudo priveledges." The
-#   cmd button's left-click opens a terminal that starts an administrator shell (sudo -s): sudo asks for
-#   the password in that terminal, where it's typed; GoddessMatrix never sees it. Right-click (AutoKernel's
-#   menu in a new window) is unchanged. Derek: "the OSDev chroot should also ask for a password for the
-#   reason that a chroot usually requires a password to activate as well." Fn+click's OSDev chroot now asks
-#   for it first (sudo -v in its terminal); without it nothing is mounted and the chroot isn't entered.
-#   (XNU-40) [A DOUBLE CLICK OPENS OPTION 40] Derek: "double clicking AutoKernel.sh should launch with option
-#   40 selected by default, while running it as a command within a shell should launch it to the main menu,
-#   because Developers often prefer launching a new binary using the terminal, while double clicking is
-#   usually when they are expecting a sequence that results in a GUI." With no arguments, a double click
-#   starts with option 40 and the main menu follows. A double click is the copy that reopened itself in a
-#   terminal (started from a desktop with no terminal), or a run whose terminal was opened for it a moment
-#   before (Finder opening AutoKernel.sh in Terminal.app; a file manager's "Run in Terminal"). A command
-#   typed in a shell, AutoKernel.sh N, the GUI's own launches, SSH and the restart after a GUI exit keep the
-#   main menu.
-#   (XNU-40) [THE FIRST DOUBLE CLICK MOVES INTO ~/AI] Derek: "when it is double clicked on a mac, it
-#   autocreates an AI folder in the home folder, and relocates itself there, when on linux, it does the same
-#   thing, on first launch only, it knows if it is first launch by weather the aicon.png it generates is
-#   present, if on either it is launched in terminal, it sets its current location as its folder, rather
-#   than assuming the AI folder, and subsequently double clicking it detects the aicon.png, and doesn't
-#   relocate". A double click with no aicon.png beside AutoKernel.sh (and no AutoDev/.autokernel-install)
-#   moves it into ~/AI (copied when its folder is read-only, as on a disk image) and runs it from there,
-#   still going to option 40. If ~/AI already has a different AutoKernel.sh it asks first and keeps the old
-#   one as "AutoKernel before <date>.sh". Started from a shell, its own folder is its working folder, and
-#   the aicon.png it writes there marks it as one.
-#   (XNU-40) [OPTION 32: RELOCATE AND CLONE] Derek: "the user can tell it to relocate itself and its files to
-#   a new directory by an option added to option 32 called relocate, so the user could relocate it to a USB
-#   for example, in which case it copies itself to the new location file by file deleting the old file after
-#   each file is copies in order so as to reduce the disk space used by such an operation, there can be
-#   another option below that called clone, which reproduces itself and its file structure to a new
-#   location", and "if the user aborts the relocate, the destination files are moved back to their origin
-#   location by the same method, and if the user aborts a clone, the destination files are erased, keeping
-#   the origin location." Option 32 asks: 1) (Re)Install / Repair, 2) Relocate, 3) Clone. The destination is
-#   a new or empty folder outside AutoKernel's folder, with room for it. Relocate (confirmed by typing
-#   relocate) copies each file, checks it, then removes the original (a plain rename on the same disk);
-#   Clone copies each file. Ctrl-C, or a file that can't be copied, finishes the current file and undoes the
-#   operation: Relocate moves the files back the same way, Clone erases what it copied. Afterwards the saved
-#   paths in AutoDev/.autokernel-interpreters and subsystems.conf name the new folder, and a relocated
-#   AutoKernel restarts from it. The Python venv records its old folder; if it won't start, remove it and
-#   option 39 makes a new one.
-#   (XNU-40) [THE MAC APP: ~/AI OPENS THE GUI] Derek: "once the jar is compiled, it is autocopied to the
-#   Contents/MacOS folder, and therafter double clicking the AI folder should launch it, also AutoKernel should
-#   refresh the copy of itself located in the MacOS folder if its more up to date, and the Jar should also have
-#   this behavior as well whenever it is compiled", and "marking ~/AI as an app; its folder opens via Show
-#   Package Contents, but this cannot break the [DIR] functionality within the GUI ... and if it is located in
-#   a different location, and run via terminal, so its environment is set up there, the folder name that it
-#   has at that location is the ~/AI folder equivalent." Contents/MacOS now holds a copy of AutoKernel (was a
-#   link) and of the built jar, each replaced when the original is newer: at every start, and right after
-#   option 40 builds the jar. With the jar there, the app's program is the GoddessMatrix launcher, which
-#   starts the jar with option 40's settings (with no jar it opens AutoKernel at option 40 in Terminal; after
-#   exit code 10 it opens AutoKernel's restart there), and AutoKernel's folder gets Finder's bundle flag, so a
-#   double click opens GoddessMatrix and the folder opens with right-click > Show Package Contents. [DIR]
-#   opens Scrpt/<OS> inside it, an ordinary folder, so it still browses there. The AutoKernel copy in
-#   Contents/MacOS, run directly, hands over to the real one beside Contents.
-#   (XNU-40) [WINDOWS: AUTOKERNEL.BAT AND GODDESSMATRIX.EXE] Derek: "when AutoKernel is run under windows, it
-#   renames itself to .bat, and restarts on first run, and then follows a .bat optimized programatic tree,
-#   that matches the existing functionality, except that it doesnt create the contents folder, and therefore
-#   the Jar and AutoKernel are not copied to the MacOS folder under windows, instead a .exe is created that
-#   launches the .jar in its location". AutoKernel is one file that is both a batch file and a bash script.
-#   Its first run under Git Bash renames AutoKernel.sh to AutoKernel.bat (without the #! line, which cmd.exe
-#   can't read; an older .bat is kept as "AutoKernel before <date>.bat") and restarts it through cmd.exe.
-#   cmd.exe runs the batch block at the top, which finds Git Bash and runs the rest of AutoKernel there on the
-#   same file (bash skips the block); double clicked in Explorer, it starts with option 40; without Git Bash it
-#   says where to get it and starts GoddessMatrix.exe if there is one. No Contents folder is made on Windows.
-#   When option 40 builds the jar, GoddessMatrix.exe is compiled beside AutoKernel.bat with the C# compiler
-#   that comes with the .NET Framework: it starts the jar where it was built, with option 40's settings, and
-#   opens AutoKernel.bat again after exit code 10. The Windows main menu variants come next.
-#   (XNU-40) [LINUX: THE PATH AND THE SYSTEM MENU] Derek: "when run under Linux, the command offers to add
-#   itself to the $Path variable by creating a link to itself in the /bin or /sbin folder, as a new option in
-#   option 32", "the add to path offers between copy link to path and add to $path", and "the GUI is what is
-#   added to the system menu to autolauch on option 32's install GUI option." On Linux, option 32 adds 4) Add
-#   AutoKernel to the PATH: a link named autokernel in /bin or /sbin (sudo asks for the password), or its
-#   folder added to $PATH in ~/.bashrc and ~/.profile (once); and 5) Install the GUI: a GoddessMatrix entry in
-#   the system menu that runs AutoDev/GoddessMatrix, the same launcher the Mac app uses.
-#   (XNU-40) [FOLDERS AUTOKERNEL DIDN'T MAKE] Derek: "if AutoKernel.sh is run in a non-user-made folder, like
-#   /Applications, ~/Applications, ~/Downloads, ~/Desktop, etc. then it autocreates an AI folder to live in,
-#   the same applies for Linux and Windows, so if a user downloads the binary in the downloads folder, and runs
-#   it there, then it doesnt relabel or mark something it didnt create." Started in the home folder, one of
-#   its standard folders (the desktop's own names for them on Linux), /Applications or a system folder, and
-#   not already set up there, AutoKernel moves into ~/AI (as on a first double click) and runs from there; a
-#   double click still goes to option 40, a typed command to the main menu. Such folders never get its icon
-#   or the Mac app flag.
-#   (XNU-40) [A LINK WHERE IT WAS] Derek: "it creates a link to itself from where it was lanched with its old
-#   name, so the user doesnt think it just disappeared. if the check where the link points to they see where it
-#   moved to." When AutoKernel moves itself into ~/AI, a link with its old name is left where it was started,
-#   pointing to its new place (on Windows a shortcut, since Git Bash's links may be copies). Opening the link
-#   runs AutoKernel in ~/AI, which doesn't move again. A copy (from a read-only place) or a kept older ~/AI
-#   copy leaves the original file where it was, so no link is made then.
-#   (XNU-40) [ADMIN: THE ADMINISTRATOR LOOP] Derek: "when double clicking the AI folder to launch the GUI, it
-#   must ask for admin privileges ... it can have a toggle for this in the GUI's settings under general a
-#   checkbox that says Admin, if that box is unchecked, it runs without asking for a password as non-admin";
-#   "checking the box should ask for a password, and set admin mode as soon as they check the box ... hey this
-#   box does what it says"; "checking it should not require re-opening the GUI ... the app can contain a special
-#   loop that runs a sudo loop that stays active, for the app to make use of the higher priveldges, when it has
-#   permission, otherwise it is an inactive loop, so that allows it to be in non admin mode and still function."
-#   GoddessMatrix always runs as the user. With Settings > General > Admin checked (on by default; gui_admin in
-#   subsystems.conf), the system's own password dialog (macOS: the administrator prompt; Linux: pkexec) asks as
-#   GoddessMatrix starts, and at once when the box is checked, and starts the administrator loop; GoddessMatrix
-#   never sees the password. The loop stays active while GoddessMatrix runs; EXEC's commands go through it with
-#   administrator rights (input, output and exit code pass through, and stopping a command stops it there). The
-#   AI button's run never uses it. Requests go through the user's own private folder (~/.tmp/goddessmatrix-
-#   admin.*, 0700) with a token only GoddessMatrix holds. "if the user clicks cancel on the password prompt it
-#   waits till resart": Admin stays on, GoddessMatrix works as the user, and the next start asks. Unchecking it
-#   ends the loop at once. When the loop ends, files its commands made root-owned in AutoKernel's folder, AItech
-#   and ~/.tmp go back to the user (OSDev's chroot keeps its owners). "recall that MacOS is set up with read only
-#   portions of the filesystem, so on MacOS its not true admin": on a Mac it's administrator rights, with the
-#   system volume still read-only and System Integrity Protection still on (Settings says so). The app's
-#   it runs as the user. Option 40's own launch is unchanged.
-#   (XNU-40) [THE MAC APP HOLDS EVERYTHING] Derek: "when under MacOS and the GUI is launched from the app icon
-#   the first time, then it must move all the data in the AI folder to shared support that is not the contents
-#   folder, and the AItech folder must move into the Contents folder, and once that is detected, AutoKernel
-#   should detect when it is run, that its location is in the MacOS folder, and not create a new contents
-#   folder, so both support the new positioning." The first time GoddessMatrix is opened from the app icon, the
-#   launcher (as the user, before any administrator step) moves everything at the app folder's top except
-#   Contents (and Finder's own icon and view files) into Contents/SharedSupport, and ~/AItech into
-#   Contents/AItech. Derek: "it should ask for a password before moving items, because some of those items
-#   are admin level" / "or the admin level items can be moved after asking a password." Before anything
-#   moves, it checks for the administrator's items (a folder the user doesn't own or can't write); with none,
-#   the user moves everything without a password; otherwise the password is asked first and the whole move
-#   runs as root (moved items keep their owners; its new links and record are the user's), a password for
-#   the move alone, asked as the app starts. No password: nothing moves, and the GUI
-#   starts as it is (the move is offered again next time). An unfinished earlier move is picked up where it
-#   stopped (a file already in SharedSupport with the same contents isn't a clash). A link stays at <app>/AutoKernel.sh (to Contents/MacOS/AutoKernel.sh, which becomes
-#   AutoKernel) and at ~/AItech. Saved paths (subsystems.conf, the registry, AutoDev's records, the GPU
-#   choices) and the venv's own scripts are rewritten to the new places, and
-#   Contents/SharedSupport/.autokernel-bundle records the move. If a name is already taken in SharedSupport,
-#   nothing more is changed and it says which. After that, AutoKernel run from Contents/MacOS (or through the
-#   link) works inside the app: its folder is Contents/SharedSupport, AItech is Contents/AItech, and no other
-#   Contents folder is made; the GUI gets the same places. A newer plain AutoKernel.sh put at the app's top
-#   (an update) becomes the app's copy, and the top one a link again. The A tab looks for AutoDev in the GUI's
-#   home as well.
-#   (XNU-40) [SWITCHING THE ARRANGEMENT] Derek: "there can be a option added to settings in the GUI that is a
-#   button, which if pressed moves between the 2 arrangement configurations, some users may prefer the other
-#   arrangement for a number of reasons." Settings > General > App arrangement (on a Mac) shows where the files
-#   are and has one button, "Move the files to the top of its folder" or "Move the files inside the app"; it
-#   saves app_arrangement (inside, the default, or folder), and the next time GoddessMatrix is opened from its
-#   icon the launcher moves them, with the same password rule. Back out: SharedSupport's items return to the
-#   top, AutoKernel.sh is a plain file there again (the app keeps its copy in Contents/MacOS), Contents/AItech
-#   goes back to ~/AItech, and the saved paths are changed back. With folder chosen, a first open no longer
-#   moves anything in. Derek: "there can be an apply now button beside it that allows that, otherwise it waits
-#   until a restart to apply." Apply now (shown while a change is waiting) reopens GoddessMatrix, and its
-#   startup does the move, asking for the password there if some items are the administrator's. Derek: "it
-#   failed to move all the folders, so telling it to move them back worked the first time, then the second time
-#   it failed, and when moving them back resulted in a failure to launch from missing files" / "macos is still
-#   thinking in 1 stroke moves". Both moves now go item by item and never stop at a name that's already
-#   there: folders merge, a file with the same contents counts as moved, and when two different things share
-#   a name the one being moved (the arrangement in use) keeps it and the other is kept beside it as "<name>
-#   (earlier copy)" (a dialog lists them). Every step is written down; if anything can't be moved, everything
-#   is put back as it was and the app starts in the arrangement it was in. Finder's .DS_Store files are never
-#   a reason to stop, and AItech merges the same way.
-#   (XNU-40) [A BODY, A HEART AND A SKELETON] Derek: "so there has been something missing, I've been rendering
+# AutoKernel-v0.2.01(32)-Claude
+#   Talked with Claude at Derek's request; 1 main topic, continuing (31): the back wall.
+#   1) (XNU-46) [A GRAY BACK WALL] Derek: "the back square wall behind the AIbox text can be colored with a gray hue.
+#   representing that some also had colored boxes, to represent 1s and 0s, and also that sometimes square holes were made
+#   inside the circles." In aicon.png, the cube's back wall (right of the far Y's upward line and above its rightward
+#   line, out to the rim; the figure and AIbox stand in front of it) takes a cool gray hue, a little more solid than the
+#   rest; its edges follow those two lines' waves exactly. Everything else as in (31). A folder whose aicon.png is any
+#   earlier default ((79)'s cube, (29)'s sphere, (30)'s gem, (31)'s; cksum 2985452667 4434, 2218025278 46026,
+#   3106337842 29108, 534622060 42718) gets this one at the next start; any other aicon.png is the user's own and is
+#   left alone. The Cubular Game Block's creature has no back wall to colour and is unchanged.
+#   Verified in Claude's Linux workspace: the icon looked at, and through create_image.py's reader; replacing the four
+#   earlier defaults and leaving a user's own picture alone, at a start. Not run: a Mac.
+#
+# AutoKernel-v0.2.01(31)-Claude
+#   Talked with Claude at Derek's request; 1 main topic, continuing (30): the lines inside the sphere, and the figure's
+#   colour.
+#   1) (XNU-46) [WAVY LINES INSIDE] Derek: "also, the lines within the bubble can have subtle high frequency sine wave
+#   curvatures to them." The two Y's in aicon.png now run with a small, quick sine wave (three quarters of a pixel either
+#   side, a wave every five pixels, at 256 by 256), fading to straight at both ends so each still meets its corner and the
+#   rim exactly. Derek: "also, the bubble itself can have the same sine wave curvature applied to its line as well." The
+#   rim runs with the same wave, a whole number of them round so it closes (151). Derek: "it can have small dots placed
+#   within the valleys of the outer sine wave, to represent the placable orbs." A small dot sits in each of the rim's 151
+#   outer valleys, dirt-brown and grass-green in turn ("yes, sort of like a punch card, some had perforations where the
+#   inner holes would get removed to make programs"). Derek: "and the stick figure, and AIbox text can be lightly teal colored, so they
+#   sort of stand out ever so slightly." The figure and AIbox are recoloured teal (keeping their own shading and edges). A folder whose aicon.png is (79)'s cube, (29)'s first sphere or (30)'s gem (cksum
+#   2985452667 4434, 2218025278 46026, 3106337842 29108) gets this one at the next start; any other aicon.png is the
+#   user's own and is left alone. The Cubular Game Block's creature draws its Y's and its rim the same way (the wave in
+#   proportion to its size; the dots when it's drawn big enough to see them).
+#   Verified in Claude's Linux workspace: the icon looked at zoomed in, and through create_image.py's reader; replacing
+#   the three earlier defaults and leaving a user's own picture alone, at a start; javac of every game source; the
+#   creature drawn. Not run: a Mac.
+#
+# AutoKernel-v0.2.01(30)-Claude
+#   Talked with Claude at Derek's request; 1 main topic, continuing (29): the sphere's faces.
+#   1) (XNU-46) [A GEMSTONE'S FACES] Derek: "the faces of the orbular cube can each have different contrasts like how a cube
+#   does its like a circular gemstone with 3 faces carved into each of the opposing sides." The default aicon.png is redrawn
+#   again: between the front Y's arms, the cube's three face shades (the top face the lighter blue the cube's top had, the
+#   right face the cube's darker blue, the front lightest and most see-through), each a little rounder toward its middle;
+#   between the far Y's arms, three fainter faces seen through it (lighter up and right, darker down and right). Rim, Y's,
+#   stick figure and AIbox as in (29); a 256 by 256 PNG with an alpha channel (29 KB). A folder whose aicon.png is (79)'s
+#   cube (cksum 2985452667 4434) or (29)'s first sphere (cksum 2218025278 46026) gets this one at the next start; any other
+#   aicon.png is the user's own and is left alone. The Cubular Game Block's creature has the same faces: between its front
+#   Y's arms a lighter top and a darker right, between its far Y's arms two fainter ones.
+#   Derek, on what it shows: "the stick figure in the image appears to be inside the gem, with the text AIbox beside it."
+#   / "because not all rooms are square." / "and not all sqares are contained within a hexagon, some might be inside a
+#   bubble." The figure stays inside the sphere with AIbox beside it, as drawn; the AI's create_image map says so too.
+#   Verified in Claude's Linux workspace: the icon looked at at 2x, and through create_image.py's reader; replacing (79)'s
+#   and (29)'s defaults and leaving a user's own picture alone, at a start; javac of every game source; the creature drawn.
+#   Not run: a Mac.
+#
+# AutoKernel-v0.2.01(29)-Claude
+#   Talked with Claude at Derek's request; 1 main topic: AutoKernel's logo and the Cubular Game Block's creature become
+#   spheres.
+#   1) (XNU-46) [THE LOGO AS A SPHERE] Derek: "ok, youre right, this game cannot have any cubes whatsoever in the game
+#   Mojang/Minecraft is the sole owner of any and all Cube Shapes whatsoever, please modify the Cube Logo that AutoKernel
+#   makes to be a sphere instead of a cube. it can still have the dual 3D Y shaped overlays that made the cube design look
+#   3s, but they attach to the edges of the circle instead of the edges of the hexagon." Claude corrected that: cube
+#   shapes belong to no one (what's Mojang's is Minecraft's name and its own block designs), so the cube logo and the
+#   creature were fine; Derek chose the sphere anyway: "the Hex shape around the edge of the 3D Cube need to be a circle
+#   instead of a hexagon, the rest of the design can stay the same, so it will look like a 3D sphere instead of a 3D Cube"
+#   / "its Cube creature can undergo the same change as the logo." The default aicon.png is redrawn: a semi-transparent
+#   blue sphere, lit from the upper left, with the cube's two Y-shaped edges (the bold front one, the faint one behind)
+#   running out to its rim, and the stick figure and AIbox lettering copied from the old icon unchanged; a 256 by 256 PNG
+#   with an alpha channel (46 KB) carried as base64 in _autokernel_default_aicon. A folder whose aicon.png is still the old
+#   default (the same bytes: cksum 2985452667 4434) gets the new one at the next start, so the Finder icon, the Mac app's
+#   aicon.icns, Windows' aicon.ico, the cmd button and the paper pages follow; any other aicon.png is the user's own and
+#   is never touched. The AI's create_image map now describes the sphere. The Cubular Game Block's creature (and the one
+#   swirling in its droplet) is a sphere the same way: its body a circle with the two Y's meeting its rim, the blue grass
+#   and face as before.
+#   Verified in Claude's Linux workspace: the new icon looked at at 2x; create_image.py's own PNG reader accepts it
+#   (color type 6); javac of every game source; the creature drawn. Not run: a Mac (the Finder icon change).
+#
+# AutoKernel-v0.2.01(28)-Claude
+#   Talked with Claude at Derek's request; 5 main topics, continuing (27)'s orb planet: one orb type for each map file
+#   (WorldGen's layers, hills, ores, mountains and paths), each orb holding its word, the Desk and Curiosity, building
+#   with the AI, and the Cubular Game Block.
+#   1) (XNU-45) [ONE ORB TYPE FOR EACH MAP FILE] Derek: "right, so each .txt file is going to be for a different orb type."
+#   / "it should be a combination of each, for example, things like Stone, Rock, Gravel, Sand, Clay, Dirt, and Grass, that
+#   would be layered in order, consisting of the files that have the most content, then from the excess of each of those,
+#   the terrain is modified to have hills, then the ores swap out in various places, sometimes at random sometimes in
+#   hills, the resulting unplaced collection of orbs that results from the swap, are used to generate mountains, and paths
+#   across the planets surface, and the arrangement of all generated orbs beyond that should follow the logical
+#   arrangement of how the words in the text files meanings inter-relate, or correlate, etc. this is so that when the
+#   training model is connected, it finds itself in a logically mappable somewhat familiar environment" / "the surface is
+#   primarily dirt and grass, some other types appear on the surface as well, generation dependent, some of the materials
+#   that must be present are made from files that include sufficient built in training data, so if the files grow there
+#   is more of that, but they start out with enough for the game to be usable/functional, even if the AI's first run was
+#   not long enough or interacted with enough to have much new material generated to work with. dirt is one of the types,
+#   but its one of the common types." WorldGen.java is rewritten and OrbTypes.java added. Every map file is read for its
+#   words (one orb each, holding that word, in the file's order; tags and punctuation round a word taken off for showing
+#   it). Which file is which (Claude's choices, where Derek left them open): water is thought_continuity, lava is
+#   live_training; of the rest, the seven with the most words are the ground, the biggest the most common: Stone, Dirt,
+#   Rock, Clay, Sand, Gravel, Grass (on Derek's Mac: autokernel_structure, goddessmatrix_structure, autokernel_usage,
+#   project_principles, autokernel_action_catalog, developmental_reasoning, programmer_mode); each of the other 53 files is
+#   an ore named after it ("Create Image Ore"). A ground material, water or lava with too few words (a first run, or no map
+#   data) is topped up from a small built-in vocabulary to a working minimum. Files that share vocabulary get homes near
+#   each other on the planet. Stone, Rock, Gravel, Sand and Clay are laid deepest first in whole layers, the rest of each
+#   poured into hills near its home; ores swap in as veins near their homes (a quarter anywhere, lava in the deepest third)
+#   and into the hills; what they displace builds mountains near their homes (at most 600 orbs each, about 1.6 orbs a
+#   column, still climbable). Then Dirt goes over everything, in whole blankets one orb thick (leaving peaks of 18 orbs
+#   or more bare, and a few outcrops), one more partial blanket round its home, the rest in hills; Grass a meadow round its
+#   home; water fills pools near its home; and the last of what the ores displaced lays paths, lines one orb high from
+#   each ore's home toward the two files it shares the most words with. On Derek's map data (151,296 words) and a 6 ft
+#   CoreOrb that's 17 layers, 43 hills, 84 mountains, 104 paths, 255 veins and 14 pools, the surface about half dirt, a
+#   sixth grass (and spreading), a fifth bare stone and paths, an eighth water. Each type has its own colour and texture
+#   (cracked stone, layered rock, pebbly gravel, grainy sand, smooth clay, speckled dirt, bladed grass, rippled water,
+#   glowing lava, flame, glassy obsidian, and gemmed ores in each file's own colour) and its own breaking time: half a
+#   second for dirt and grass as before, 0.9 s for stone, rock and ores, 2.5 s for obsidian. The map data is now looked for
+#   beside the session's dgapi and, failing that, in the AI folder's session.noq (the Mac's save showed 0 words: the game
+#   hadn't found it). What changed is saved by place with its type and word (an (XNU-44) save still loads); the reach for
+#   breaking and building is now 9 ft (6.5 couldn't touch the ground at your feet looking down).
+#   2) (XNU-45) [EVERY ORB HOLDS ITS WORD] Derek: "each orb holds its word inside and is visible when looked at, its color
+#   and texture are different, and the hotbar name says what it is, and right clicking it shows how it can be used". The
+#   orb under the crosshair shows its type, word and file; broken, it goes into your bag with its word, and put down it
+#   keeps it. The hotbar has nine slots (keys 1-9) holding furniture or anything you carry, with names and counts; new
+#   kinds fill empty slots, and B opens the bag to put any of it in a slot. Right-clicking an orb, a slot or a bag item
+#   shows a card: its name, word, file, what it's for, how long it takes to break (with the tool you hold), and the
+#   Desk recipes it's in. A grass seed, picked and clicked on a dirt orb, plants grass there.
+#   3) (XNU-45) [THE DESK AND CURIOSITY] Derek: "there can be an item called a Desk, which if the user right clicks it
+#   when it is placed, they sit at a chair that appears connected to it, and they can place orbs in particular patterns on
+#   its surface, and that can be used to craft in game items that are not generated items, that are built into the game,
+#   like placing a grass block on the table allows the user to convert it into a dirt orb, and a grass seed, that can be
+#   used to plant grass, or they can combine a grass seed and a dirt orb to make a grass orb. a lava orb makes fire orb and
+#   water orb, fire and water combined make a lava orb, a lava orb and a water orb make obsidian. obsidian takes more time
+#   to break than stone, things like tools cannot be made at a Desk without a stat called Curiosity, that shows up above
+#   the hotbar as a number, the acting of discovering new materials, and the act of building increases the curiosity stat.
+#   making tools decreases it." / "the crafting grid must appear on the desk's surface, and be made with circles instead of
+#   squares, the left grid should be 4 tall, by 3 wide, and the right grid should be as well" / "the text describing how to
+#   use the grid can be shown above the desk, then descriptions about what is being made and functionality the output
+#   might have can be shown on the desk above the grid." / "there can be a desk inventory for storing items in a hotbar at
+#   the top of the desk, it can be 9 items wide, 1 item tall." / "the desk inventory hotbar can be square shaped with
+#   rounded corners for those hotbar positions." OrbDesk.java and OrbBag.java. The Desk is in the hotbar (slot 5): a top 3
+#   ft wide and 2.1 ft deep with a chair joined to its front. Right-clicking it sits you on the chair, looking down at its
+#   top, where everything is drawn on the desk itself: two grids of circles, each 4 rows deep by 3 across, the left for
+#   what you put down, the right for what it makes; nine rounded squares along the far edge, the desk's own storage (click
+#   to store one of what you hold, right-click to take one back); between them, two lines on what's being made and what
+#   it's for; and above the desk, how to use it. Pick an orb in the hotbar (the hotbar picks only for the desk while you
+#   sit), click a left circle to put it there (right-click takes it back); a matching recipe shows faintly on the right:
+#   click it to craft, and click what's made to take it. Esc stands up, and what's still on the grids goes back in your
+#   bag; what's stored stays on the desk (Desks themselves aren't kept between sessions yet, so when the game closes their
+#   storage goes back in your bag). A recipe card sits in the corner. Derek's five conversions work anywhere on the left
+#   grid; tools have patterns, at any height in it, and costs that are Claude's: a Stone Pick (three stone across a row, two
+#   rock down the middle below it; Curiosity 5, costs 5: stone, rock, ores and obsidian in half the time), a Stone Shovel
+#   (stone over two rock; 3, costs 3: dirt, grass, sand, gravel and clay in half the time) and an Obsidian Pick (three
+#   obsidian over two rock; 15, costs 10). Curiosity, shown above the hotbar: +3 the first time you carry a kind
+#   (discovering it), +1 for every 10 orbs you put down; the orbs you start with don't count.
+#   4) (XNU-45) [BUILDING WITH THE AI] Derek: "so when the player moves orbs or does things, it has possible interpretable
+#   meanings, like it could think hey that player just built a house out of the foundation my training data made into the
+#   definition for how to conversate about such and such a topic. and then it might come up with building ideas too,
+#   learning from the players actions, if the player enter /Build with me into chat, or /stop building so it knows when
+#   its invited to participate, or is in passive observation mode." Every orb you put down or break is told to the AI (in
+#   what it has seen of the game) with its word and the map it comes from, invited or not. "/Build with me" invites it:
+#   when you pause after putting down a few orbs, the companion walks over and builds one like yours beside it, orb by
+#   orb, with orbs it digs from the ground near it (never from anything put down; the same types when it can find them),
+#   saying what it's doing. "/stop building" and it only watches.
+#   5) (XNU-45) [THE CUBULAR GAME BLOCK] Derek: "one of the craftable items can be a circle containing a square minecraft
+#   looking block that is called Minecraft, and spawns a Minecraft grass block that randomly wiggles, and slowly slides
+#   around like a passibe mob, and has a speechbubble that randomly says "square" followed by a randomly generated word.."
+#   / "so a minecraft developer might look at it and think hey that block just said square lighthouse, and think of a
+#   cool idea for developing a lighthouse structure next time they play or develope with minecraft." / "the grass can be
+#   blue" / "maybe calling it Cubular Game Block is best." / "cause its still a sphere, but contains a cubular block." / "it
+#   should look like a droplet of water containing a cube" / "the cube can swirl around within the water sphere." Claude
+#   didn't use Minecraft's name, its grass block's look (recoloured or not) or "Notch" (its creator's name); the cube is
+#   this game's own design: a rounded cube of blue grass over dirt, with a face. Crafted at a Desk from a grass orb over a
+#   dirt orb over a grass seed, down the middle of the left grid; carried, it's a droplet of water with the cube swirling
+#   round inside. Picked and clicked on the ground, it lets the cube out: it wiggles, wanders slowly (stepping onto what
+#   it can, turning back from piles), rests now and then, and every 8 to 28 seconds says "square" and a word in a speech
+#   bubble: something to build (lighthouse, bridge, windmill...), a word from the AI's map data, or one made up. Up to 24 at
+#   once; not kept between sessions yet. What they say goes into what the AI has seen of the game.
+#   Verified in Claude's Linux workspace: javac of every game source; WorldGen on a copy of Derek's 62 map files at CoreOrb
+#   radii of 6, 15, 40 and 100 ft (every word becomes one orb, the same each time; at 100 ft the words don't cover the
+#   CoreOrb); the game under a virtual display: breaking orbs into the bag, the bag and hotbar, right-click cards, putting
+#   a Desk down and sitting at it, crafting obsidian from lava and water, a Stone Pick (Curiosity 15 to 13), dirt and a seed
+#   from grass, standing up, and /Build with me (the companion copied a 3-orb row beside it); then, after the Desk moved
+#   onto its top: crafting obsidian and a Stone Pick on the circle grids, storing in and taking from the desk's squares,
+#   and letting a Cubular Game Block out (it wandered and spoke). Not run: a Mac, a long session, a model reading the build
+#   notes.
+#
+# AutoKernel-v0.2.01(27)-Claude
+#   Talked with Claude at Derek's request; 5 main topics, all in the game: the planet made of orbs (the CoreOrb, one
+#   orb for each word of the map data, hills from WorldGen), grass that grows where light reaches, a companion that
+#   follows and watches only when asked, the inside of the CoreOrb (the arena, the MoltenOrb), and painting the CoreOrb.
+#   1) (XNU-44) [THE ORB PLANET] Derek: "the planet the user is standing on in game is made up of those placable claude
+#   dirt orbs, and the surface of it that is exposed to light becomes codex grass blocks, but only if there is a neaby
+#   touching grass block for the grass to spread from, the user may break a grass or dirt orb to dig down, and may place
+#   orbs to build up, the user may step up when approaching 3 high stacks of orbs on the planets surface, but 4 high or
+#   more requires them to jump to get on top, and they cannot jump over a 7 orb high or taller pile, but they can resize
+#   the orbs, so if say they resize the orbs to be 1/2 size, and make a 12 high pile they could still jump over it, or
+#   step up onto a 6 high pile of 1/2 size orbs, they must click and hold for 1/2 second to break a dirt or grass orb."
+#   / "the core of the planet can be made of a orb called CoreOrb, and that can be the size 4 planet the user is
+#   standing on before the obs surface update, the CoreOrb cannot be broken by the player." / "the number of orbs that
+#   are generated on CoreOrbs surface are the number of words in the map data files. when the number of entries
+#   remaining for world generation are not enough to create another layer of surface orbs, the remaining orbs are used
+#   to create hills on the surface, the user always starts with 1 grass orb and 1 dirt orb, and the chatgpt table and
+#   the claude lighted bench with included book." / "there can be a WorldGen.class for determining how extra orbs can
+#   form the hills." New modular/game/OrbPlanet.java and WorldGen.java. The CoreOrb is the planet as it was (planet
+#   size 4), unbreakable. Over it, one size-1 orb (0.725 ft, the dirt orb's size) for every word in the AI's map data
+#   (session.noq/data/alphabet/*.txt: each run of characters between spaces with a letter in it, counted in the
+#   background at start; no map data, 0 words: the CoreOrb alone): whole layers, each on its own grid of rings, while
+#   the words last; WorldGen pours the rest into round hills (each orb rests where it would lie lowest; they slope
+#   about 3 orbs in 4 columns, so they can be walked; the same words on the same CoreOrb make the same hills). Only
+#   changes are kept (state/orb_planet.txt: orbs broken, orbs put down, grass, what you carry), by where they are, so
+#   the planet regrows the same as the map data grows. Heights are measured, not counted: you step up 3 size-1 orbs
+#   (2.175 ft); more stops you unless you jump onto it; a jump now peaks at 6.6 orbs' height (4.785 ft), so 6 orbs can
+#   be jumped onto, 7 can't, and 12 half-size orbs (6 orbs' height) can. You can't walk in under an orb you'd stand
+#   inside, and if the planet grows under you you're put on top. Holding the left button half a second (the game
+#   holding the mouse, nothing picked in the hotbar) breaks the orb you look at, within 6.5 ft of your eyes, with
+#   cracks that grow, and it goes into your hands; the dirt or grass orb in the hotbar puts one down (the wheel sizes
+#   it; it stacks in that column on what's under it) and the hotbar shows how many you carry: 1 of each to begin with.
+#   The ChatGPT table and the Claude bench (with its book) stay in the hotbar and now stand on the orbs. The orbs near
+#   you are drawn in depth with the figures (tops, and the sides a lower neighbour shows); the far surface is a ball
+#   halfway up the top layer, cut away down every hole dug through the orbs. /orbs says what the planet is made of.
+#   2) (XNU-44) [GRASS WHERE LIGHT REACHES] Derek: "an orb is lighted when it is in view of the sun or moon light
+#   source, or the light that refracts from the ChatGPT table, or the light emitted from the Claude lighted bench."
+#   There's no grass at first: grass grows from the grass orb you carry, once put down. Every 1.5 s some grass spreads
+#   to a touching dirt orb (within 1.5 orbs' height) that is the top of its column (open to the sky) and lit: the sun
+#   or moon above its horizon, or within 5 ft of a ChatGPT table or 9 ft of a Claude bench's lantern (times their
+#   size). Putting an orb on grass turns that grass to dirt. The orbs are drawn lit the same way (warmer by a lantern),
+#   with a faint latitude tint.
+#   3) (XNU-44) [THE COMPANION FOLLOWS AND WATCHES WHEN ASKED] Derek: "the assistant does not follow the player's
+#   movement, unless they type follow me into chat. then if they type stop folloping, then the assistant stops
+#   following, and can be free to move on its own when its connected with a model." / "if the player types watch me it
+#   always turns to face the player, if they type stop watching, then it stops turning to face the player, and if
+#   connected to a model can face whatever direction the model indicates is its area of interest." The companion
+#   (the AI button's body) is put down ahead of you once, then stays where it is, on the ground there. "follow me" (or
+#   /avatar companion do follow) and it keeps ahead of you as before; "stop following" (stop follo..., any ending) and
+#   it stays. "watch me" and it always faces you; "stop watching" and it keeps the way it faced. With a model connected
+#   (the chat has named the AI button's model) and not following, it wanders a few steps every 15-35 s (back toward you
+#   when it's more than 10 of your heights away; a pile it can't step onto stops it), and, not watching, it faces what
+#   its model is interested in: a [FACE: table|bench|sun|moon|north|south|east|west|me|<name>|<degrees>] tag in its
+#   reply (taken out of what it says), or else the first of those things it talks about. "walk to me" walks it over.
+#   4) (XNU-44) [INSIDE THE COREORB: THE ARENA AND THE MOLTENORB] Derek: "if the user somehow falls into the CoreOrb,
+#   they are stuck in it for 13 seconds and can walk around inside it where gravity is inverted, so they can stand in
+#   its inner surface during that time, then they respawn on the surface, there is a core light at the center of
+#   CoreOrb called MoltenOrb" / "but MoltenOrb is not visible unless the user finds themselves within CoreOrb, and a user
+#   within CoreOrb cannot see what lies outside CoreOrb from within CoreOrb, because its surface is not see through." /
+#   "items cannot be placed within CoreOrb." / "the goal of the game is not to end up in coreorb, but it might be usable
+#   for boss fights, or minigames." / "the coreorb can be traveled to by typing /arena into chat, and returned from by
+#   typing /surface." / "the companion does not follow to /arena." / "when the player is inside CoreOrb, their avatar
+#   must be small enough that jumping cannot result in them touching the MoltenOrb." Ending up below the CoreOrb's
+#   surface (the planet growing round you, say) puts you inside for 13 seconds (counted down on screen; /surface ends it
+#   early); /arena takes you in until /surface. Inside, gravity pulls outward onto the inner surface (feet on it, head
+#   toward the middle), you walk and jump there, and you're made small enough that your height and a jump reach at most
+#   80% of the way to the MoltenOrb (2.3 of 6 ft on the test planet; your own height comes back, and is what's saved).
+#   The MoltenOrb, a glowing orb at the middle (0.14 of the CoreOrb's radius), is drawn and lights the inner surface only
+#   while you're inside; nothing outside is seen from there (the companion and others, scenery, the sky); nothing can be
+#   put down, and nothing broken. PlayerPhysics.enterCore(ms, why) and leaveCore() are there for boss fights and
+#   mini-games.
+#   5) (XNU-44) [PAINTING THE COREORB; ITS MARKS STAY ON IT] Derek: "the latitude and longitude indicators remain bound
+#   to core orb's surface, if the user digs down past the dirt and grass orbs, they uncover core orb and its surface
+#   measurement indicators." / "however the coreorb surface can be painted with different colors or images." / "also
+#   text can be drawn on the surface of the CoreOrb interior," / "so if the user gets stuck in there, they can write,
+#   draw read and move around." The latitude and longitude orbs and labels stay on the CoreOrb: seen down a hole dug to
+#   it (the far surface's ball is cut away there), and all round from inside (labels only near you there). The CoreOrb's
+#   paint is a picture wrapped round it by latitude and longitude (state/coreorb_paint.png), drawn over its own colour
+#   and lit as it is: /paint <colour> [feet] where you look at it (from inside, or down a hole), /paint text <words>
+#   (written to be read from inside), /paint all <colour>, /paint image [file] [inside] (the whole CoreOrb, the right way
+#   round from outside or inside), /paint erase [feet], /paint clear; inside, holding the left button draws in the colour
+#   last chosen. The game's -? lists /orbs, /paint, /arena, /surface and the companion's words.
+#   Verified in Claude's Linux workspace: javac of every game source; a test of OrbPlanet (157,602 words, the count of
+#   Derek's map data on the Mac: 25 whole layers and 6,380 orbs in hills, the tallest 9, on a 6 ft CoreOrb; 3 orbs
+#   stepped onto, 4 not, a jump onto 6 but not 7, 6 half-size stepped onto, 12 jumped onto; digging to the unbreakable
+#   CoreOrb; grass spreading only when lit; saving and reloading; more words regrowing it with the changes kept; 0 and
+#   500 words); the game under a virtual display with test map data, in both the circle renderer and the ray tracer: the
+#   orbs, the companion staying, then following, then staying; a pit dug to the CoreOrb showing its marks and paint;
+#   /arena, the MoltenOrb, text and paint read from inside, a jump there staying 1.9 ft from the middle (the MoltenOrb's
+#   radius 0.84 ft), /surface. Not run: a Mac, real models joined to the game, a long play session (the frame rate with
+#   many holes dug is not measured).
+#
+# AutoKernel-v0.2.01(26)-Codex
+#   [BUGFIX][RANDOM WORD GENERATOR] Claude's watch of the live source found that
+#   the `(25)-Codex` `random_words()` function called `random.Random` and
+#   `random.SystemRandom` without a module-level `import random` in the embedded
+#   `session.noq/dgapi/src/seeds.py` template. Added that import after `import
+#   re`. This fixes `seed word`, `seed word COUNT`, and `python3 seeds.py word
+#   COUNT` in both the system-word-list and syllable-fallback paths. The watch
+#   also confirmed that the `(24)` base and `(21)`, `(23)`, `(24)` reflections
+#   were preserved when `(25)` was added; this entry records the correction
+#   without rewriting those earlier revisions.
+#
+# AutoKernel-v0.2.01(25)-Codex
+#   [VOCABULARY][RANDOM WORD GENERATOR] Added `seed word [COUNT]` to the
+#   existing story-seed command surface. It samples clean words from the same
+#   configured/system word-list sources already used by seed vocabulary logic,
+#   uses a small pronounceable syllable fallback when no word list exists, and
+#   bounds COUNT to keep the command predictable. The generator is a source of
+#   random lexical material, not a fact or definition store; generated words
+#   must receive meaning and provenance only when a later context gives them
+#   one. `python3 seeds.py word [COUNT]` provides the equivalent script entry.
+#
+# AutoKernel-v0.2.01(24)-Claude
+#   Talked with Claude at Derek's request; 4 main topics, continuing (21) and (23): moral values and character filters,
+#   a paired authorial seed for every book, discussion that completes an authorial seed, and the built-in programmer
+#   seed. Split from (21) at Derek's request; the same session's work, done before (22).
+#   1) (XNU-43) [MORAL VALUES AND CHARACTER FILTERS] Derek: "this sort of allows users to give a fantasy novel, and
+#   then be able to have it interpret it using the appropriate character filter, so the user could give the AI multiple
+#   character PDFs or Authotorial seeds, and be able to ask it questions like what is the moral of the story ... if the
+#   user gave it jekyll and hyde to look at, it would cross reference that Hyde did not have the same type of empathy as
+#   Jekyll. so it should have a .txt that includes the capability to map out Moral values that it detects in the
+#   stories it is shown." session.noq/dgapi/seeds/moral_values.txt is that capability: a plain list (built in, the
+#   user's to extend) of virtues, vices and themes, each with its opposite and the words that show it. Every seed gets
+#   morals.txt: each character's moral values from the sentences about them (a sentence that begins with "he" keeps the
+#   subject before; "without remorse" counts as callousness; a sentence that shows a vice doesn't credit its subject
+#   with the virtues in it), the contrasts between characters ("Crane lacks the empathy Abel has"), its themes, possible
+#   morals (PROPOSED), and its story read through every character filter: each other seed with a stated moral list
+#   (which of that character's values each character upholds or goes against), else the built-in values.
+#   seeds/moral_map.txt gathers every seed's. In the chat: seed morals [NAME] [through FILTER], seed filter NAME;
+#   asking about a story's moral brings its morals, contrasts and filters into the context.
+#   2) (XNU-43) [AN AUTHORIAL SEED FOR EVERY BOOK] Derek: "it should be able to generate a Authotorial seed from books
+#   that it reads that are paired with that books logic. so when a character asks about why Hyde was so mean and
+#   Jekyll was so nice, then it would be able to reference its Authotorial seed of the txt and hypothesize what that
+#   moral might have been." Every seed gets authorial_seed.txt, HYPOTHESIZED and paired with its book: a moral list its
+#   author may have held, each character's featureset (the values held and shown, the lenses they appear in) and "why"
+#   hypotheses for each contrast (the virtue one is written without, the moral that suggests, and, when the story's
+#   duality theme is strong, that the two may be two natures of one person). Asking why a character is mean (or kind,
+#   honest, cowardly...) brings those hypotheses into the chat for any seed whose characters are named, active or not.
+#   The morals and hypotheses join the pool in experimental.txt. seed authorial [NAME] shows it.
+#   3) (XNU-43) [DISCUSSION COMPLETES AN AUTHORIAL SEED] Derek: "discussion with the user about the correct moral
+#   interpretations can evolve the data within the associated authorotial seed for the topic, so the pdf's meanings
+#   become more complete, but thats only for PDFs it makes itself, for user uploaded PDFs, it has to ask if the user
+#   wants it to enable editing on the Authotorial PDF in question." In both engines' chat, a line that states what a
+#   story means ("the moral is...", "X is cruel because...", "that's not what it means") is matched to the seed whose
+#   characters or title it names (else the active one) and added, USER_STATED, to that seed's discussion.txt, its
+#   authorial_seed.txt ([FROM DISCUSSION WITH THE USER]), the pool, and the chat's context, where it outranks the AI's
+#   own readings: at once when the authorial seed is the AI's own (a book's HYPOTHESIZED one, or a PDF the AI made:
+#   seed export NAME writes one into the intake's output folder, marked as made by the AI, and known as such if it
+#   comes back through the intake); for the user's own authorial-seed PDF (one stating its own moral list) the AI asks
+#   whether to enable editing and holds the remark: seed edit on NAME adds it and lets the discussion go on adding,
+#   seed edit off NAME stops it. The user's PDF and its text are never changed.
+#   Derek: "those new commands should be added to the commands list that describes the commands for the points
+#   economy, and how to use wake be and eb." The seed and moral commands are in every such list: the AI tab's COMMANDS
+#   view (textart.txt), LLAMA's list at the start and its ?, and GPT21's list at the start, which ? (or help, menu) now
+#   prints too, so the game chat's ? gets it from a GPT21 brain as well.
+#   4) (XNU-43) [THE PROGRAMMER: A BUILT-IN AUTHORIAL SEED] Derek: "then one of the built in authotorial seeds can be
+#   one that enables programming type logics, for generating code examples, like one for C++, or ASM." / "those enable
+#   it to debug a C++ file, or debug an asm file, and to generate its own code too eventuallly." AutoKernel's own seed,
+#   needing no PDF (seeds/built-in/Programmer/): a character whose moral list is a coder's (code is spelled and
+#   formatted correctly from its first draft, unlike a story's editorial heart; an example compiles; clear before
+#   clever; no undefined behaviour; every resource released and error handled; examples teach, never harm; say the
+#   platform; small first) and whose featureset is C++17 and assembly (AArch64 on macOS for Apple silicon, x86-64 on
+#   Linux in GNU Intel syntax), each with rules, a build command and examples (hello, a file read line by line, a
+#   sorted vector of structs, unique_ptr ownership; system-call hello worlds and an add function C can call). Asking
+#   for code brings the language's section and the closest example into the chat, with or without a story seed.
+#   seed code [LANG [N]] shows them. seed debug FILE checks a C++ or assembly file with the toolchain its code belongs
+#   to (the assembly's machine and syntax worked out from the code: AArch64 macOS or Linux, NASM, x86-64 GNU), only
+#   compiling or assembling, never running it, and lays each message beside the rule it touches; asking about the
+#   errors brings that report in. C++ or assembly in the AI's own replies is checked the same way after each reply,
+#   and every result is kept in attempts.log, experience toward writing its own code. The C++ and x86-64 examples were
+#   built and run here; the AArch64 ones assembled to Mach-O arm64 objects (not linked: no macOS SDK here).
+#   Verified in Claude's Linux workspace: the moral map and authorial seeds on =Reality_Inverted= and a short
+#   two-character test story written for it (in the spirit of Jekyll and Hyde); learning from discussion, the
+#   ask-first path and the PDF export round trip; seed debug on broken and clean C++ and assembly files.
+#   Not run: the engines' full models (torch), real speech (no say or espeak here), a Mac.
+#
+# AutoKernel-v0.2.01(23)-Claude
+#   Talked with Claude at Derek's request; 5 main topics, continuing (21)'s story seeds: the editorial heart and its
+#   nodes, ideas and gestures for the game and the stick figure, wake loops, keeping seeds private, and the character a
+#   seed describes. Split from (21) at Derek's request; the same session's work, done before (22).
+#   1) (XNU-43) [THE EDITORIAL HEART] Derek: "it is to be interpreted as an authotorial heart, rather than a finnished
+#   novel or book, when it includes the misspellings, where each mispelling could be referring to a possible deviation
+#   to a seperate in text reference to an alternate timeline or unspecified narrative" / "the editorial heart serves
+#   as the written idea before it is made into the first rough draft." / "alot of authors dont write out the editorial
+#   heart, instead deferring it to memory." / "when the rough draft is a accurate embodiment of the entire authorial
+#   seed, then it is considered complete and ready for editing to become a finished product." A seed is placed as an
+#   editorial heart (the authorial seed written out, deviant spellings and odd structures left as references), a rough
+#   draft (spelled, parts still planned or open) or a complete rough draft (everything it plans is there: ready for
+#   editing into a finished product, or already one).
+#   In an editorial heart each deviant spelling is a node, read from what surrounds it as a possible branch or
+#   alternate timeline, an unincluded perspective, a line to reword, a sequence still open (order, or whether it's
+#   there at all), or a notion to expand; every reading stays open (PROPOSED). The map lists what rewriting it into a
+#   rough draft would settle, and nothing in a seed is ever corrected. seed note TEXT writes down what an author
+#   keeps of the authorial seed in memory (heart_notes.txt, AUTHOR_STATED), given to the chat with the map.
+#   Derek: "the resulting novel that results from authotorial seed often becomes a completely different story than
+#   that which the seed describes." So a seed is where a story starts, not what it must become: continuations aren't
+#   held to its events, and its in-universe facts are marked as true as the seed tells them, which a story grown from
+#   it may change.
+#   2) (XNU-43) [IDEAS FOR THE GAME; GESTURES FOR THE FIGURES] Derek: "it could also use it for ideas on how to generate
+#   items and objects in game" / "if there were a part that described how the professor raised an eyebrow or smiled,
+#   or interacted with another character, then it could use that for ideas for what the stick figure in the image
+#   viewer could do, and also for how in game avatars could act when certain things occur in game." / "they also
+#   might not add in a pdf, so AutoKernel should be able to work standalone as well with its own built in default
+#   behaviors interpretations and actions." The things a seed describes are ideas in the game: /seed lists them,
+#   /seed make N makes one as /make does (noted on the piece as the seed's idea). The stick figure knows built-in
+#   gestures without any image.xtx entry (smile, laugh, wave, nod, shake_head, raise_eyebrow, salute, shrug, point,
+#   glare, stare, sigh, jump, pat, hug, think), each for a few seconds; the engines print [ACTION] NAME after a reply
+#   (inside GoddessMatrix only) from the reply's own gesture words, else from what the user said. The game's figures
+#   react to being greeted by name, thanked, patted, spoken to unkindly, touched improperly, and to something made
+#   nearby, with a gesture played on their head and arms (arms left alone while holding, reaching or sitting; one brow
+#   lifted for raise_eyebrow), then put back. All of it has built-in reactions; an active seed's own (its
+#   reactions.txt, from its scenes: Fragment-1's glare, the professor's laugh) take their place, and its own words for
+#   gestures (its spelling "solute" as salute) are learned. /seed acts in the game and seed acts in the chat show them.
+#   3) (XNU-43) [WAKE LOOPS] Derek: "it can be a source of imaginitive rendering for wake loops." With a seed active,
+#   the CE ponder cycle (both engines) gets dream material from it (a passage, an in-universe fact or a thing it
+#   describes, labelled IMAGINED), and LLAMA's dream picture grows from it. BE's prompt stays as it was.
+#   4) (XNU-43) [PRIVATE] Derek: "thats why I wrote mine out, its not commonly done, so there are not many examples of
+#   that data type." / "alot of authors might feel embarased about having to use misspellings as references to ideas
+#   they didn't write out. so they keep them private". A seed stays on this computer: read by the local engines and
+#   given to qwen: only when every configured Qwen server is local; never sent to a cloud provider or another player;
+#   its deviant spellings are never called errors. seed forget NAME takes it back out of the index, the chat and the
+#   AI's files, its folder moved to seeds/_to_delete/ for the user to delete; the PDF stays in processed/.
+#   5) (XNU-43) [THE CHARACTER A SEED DESCRIBES] Derek: "the editorial seed describes a potential book character's
+#   internal monolog and capability featureset, so it might describe that a character knows how to travel time, climb
+#   mount everest, teleport to the moon, rip someones heart out as a thearetical featureset the character considers,
+#   but in the story the character is made in they might consider those very things as the sort of things they would
+#   either like to avoid, or are not capable of actually doing ... because it would go against their moral list as it
+#   is depicted at the beginning of the PDF ... Julia getting her heart ripped out, would be a emotional description
+#   for how the character might experience loss ... one character becoming another, that could be a description of
+#   the way a character can empathize ... their irrational fear of being taken away gy a giant floating hand that
+#   appears in the sky, could be a analogy to the character's fear of the unknown. see the PDF is for giving the AI the
+#   sort of personality having capabilities that a book character might have." The map reads the seed as a character:
+#   its moral list (the stated values at the front) and its stories through five lenses, strong signs first: HARM
+#   (capabilities it considers and refuses: a heart swapped out, a crushing blow; the values that harm goes against
+#   are named), LOSS (Julia's heart: what it would go to the ends of the earth to avoid, or to spare someone), BECOMING
+#   ANOTHER (Julia finding she's Jeremiah: empathy, so it can advise), THE UNKNOWN (the giant hand: fear of the unknown,
+#   something to help others through) and IMAGINED FEATS (rocket boots, interplanetary journals: pictured, never
+#   done), with productive alternatives from the seed itself ("Just breathe", Jerry deciding to carry his memories,
+#   discoveries "shared than lost"). It is pooled into persona.txt as a CHARACTER the AI may take on, labelled IMAGINED,
+#   never a capability it has (as Codex's (20) separates imagined from implemented). In the chat, what is said brings
+#   in its lens: "I wish I could blow up the moon" gets the values it goes against and a productive alternative to
+#   suggest kindly; loss, fear and empathy get theirs.
+#   Verified in Claude's Linux workspace: the game's /seed, reactions and gestures under a virtual display, with a seed
+#   and without one; the stick figure's gestures drawn; the stages, nodes, heart notes, seed forget, dream material
+#   and character lenses on =Reality_Inverted= in a test session.
+#   Not run: the engines' full models (torch), real speech (no say or espeak here), a Mac.
+#
+# AutoKernel-v0.2.01(22)-Codex
+#   [FORMAT BOUNDARY][AUTHORIZED CONVERSION] Proprietary or
+#   implementation-dependent document formats are treated as conversion
+#   candidates, not native AutoKernel formats. A future converter may select
+#   the least-lossy supported representation, preserve the original unchanged,
+#   attach the converter/output/fidelity disclaimer and send only the converted
+#   result through the existing intake. Conversion is allowed only through
+#   authorized tools and accessible files. AutoKernel must not bypass passwords,
+#   DRM, encryption, application locks or export protections; a locked or
+#   unconvertible source remains untouched and is reported as such.
+#   The original format, creator's ownership and conversion uncertainty remain
+#   explicit, so AutoKernel does not present itself as a subsidiary or exact
+#   implementation of the format owner.
+#
+# AutoKernel-v0.2.01(21)-Claude
+#   Talked with Claude at Derek's request; 5 main topics: story seeds, a PDF dropped into the AI's intake that shapes how
+#   it tells, reads and talks about stories, kept beside its training data and never in it, with built-in behaviour
+#   when there is none. Derek shared his own =Reality_Inverted= (Book 1 of The Bombardment Chamber) as the example.
+#   Built on the 2026-12-18 file with the Codex reflections (15)-(20); their entries and code are untouched.
+#   Re-applied on 2026-12-19 beneath (22)-Codex, which had been made from a copy without it: (22)'s entry and its
+#   format-conversion Q/As are kept as they are.
+#   Split on 2026-12-19 into (21), (23) and (24) at Derek's request (one long entry may break a context window's
+#   sizing); all three record the same session's work, done before (22).
+#   Continued in (23) (the editorial heart, the game and figures, wake loops, privacy, the character) and (24)
+#   (morals, authorial seeds, discussion, the programmer).
+#   1) (XNU-43) [STORY SEEDS: A PDF IN THE INTAKE] Derek: "its a seperate file that the user might drop into the
+#   training data intake folder ... sort of like a start seed file rather than a save seed file. like how a minecraft
+#   seed shapes world generation, this seed shapes the AI, so it should map the file, and integrate it like its part of
+#   its training data, but in a way that is seperate from its training data, so the user could discuss thearetical ways
+#   the story might be able to continue, and the narrative perspectives of how it is written." / ".txt files retain
+#   their existing integration workflow, this is for pdfs". A PDF in the external dgapi/books drop is planted by either
+#   engine (LLAMA's intake; GPT21's loop, which has no book intake of its own) through session.noq/dgapi/src/seeds.py
+#   (managed, written beside ensemble.py at every start): its text kept whole and exactly as written in
+#   session.noq/dgapi/seeds/<name>/seed.txt, a map beside it (seed_map.txt, seed.json), the PDF moved to processed/
+#   as other intake is. A PDF whose text can't be read (pypdf, else pdftotext) waits in the drop, said once. Text files
+#   keep their intake. dgapi/seeds is in TRAINING_EXCLUDED_PATHS (both lists) and in INTERNAL_SPECIAL_INCLUDES: never
+#   trained on, never in the overflow queue, but known to the maps. While a seed is active its map, and the passages
+#   and defined words that bear on what is asked, go into the reply prompt of both engines and into qwen: asks. In the
+#   AI chat: seed (list), seed map, seed use NAME, seed off, seed plant FILE, seed objects, seed acts, seed read PART
+#   [aloud], seed note TEXT, seed notes, seed forget NAME. A newly planted seed is active.
+#   2) (XNU-43) [THE SEED'S MAP] Its front matter (title, author, publisher, edition, contributors, including one
+#   credited in the text); its table of contents as planned, against the parts the body has (a heading shown early
+#   and written later is told apart); what is planned but not written yet; its open threads ("to be continued", TBD,
+#   headings with nothing under them); who narrates each part (first, second or third person, from pronouns outside
+#   quotation marks) and where that shifts; the narrator's numbered values; the characters, those known by a role
+#   ("the professor") too; waking, dreaming and blacking out; its universe; what the author says about how it is written.
+#   3) (XNU-43) [A POOL FOR THE AI'S OWN FILES] Derek: "it can also use it as a pool to duplicate tokens out of, for use
+#   in organizing its own .txt file structure as well. like ideas how to define definitions, or theorizing definition
+#   meanings, adding to its collection of facts, like it could factually deduce that anything related to that pdf is
+#   fantasy, but also be able to talk about it from the factual perspective of that thearetical universe". Planting
+#   writes a labelled block between [SEED POOL: name BEGIN] and END markers (replaced on replanting, removed by seed
+#   forget) into facts.txt (OUT_OF_UNIVERSE: the seed is fiction, its stage; IN_UNIVERSE: what is true inside its
+#   universe only), creatures.txt (its names, as fiction), dictionary.txt (its deviant spellings), definitions.txt (its
+#   words, defined from their use) and experimental.txt (theories of coined words, its nodes, questions to continue).
+#   4) (XNU-43) [WORDS DEFINED FROM THEIR USE; DEVIANT SPELLINGS] Derek: "its map data should have built in definitions
+#   for new each word in the pdf that is contextually derived, for how it is used in the pdf." / "words that are
+#   misspelled get their own definition and interpretation as well. but they should also be noted as deviant
+#   spellings, because not all users intentionally include misspellings and structural deviations in their texts".
+#   A word is new when the AI has it nowhere: not in a system word list (macOS's /usr/share/dict/words), not in its own
+#   text files, not in its model's tokenizer. Each new word gets a part of speech from its neighbours, how it is made
+#   (a respelling of a known word, two words joined, a blend), a definition from that and from its use, and the
+#   passage it is used in; the author's own definitions come first ("doubtle" = double + subtle). A respelling is a
+#   DEVIANT SPELLING whatever its intent, read as possibly carrying a second word too ("stronge": strange, and strong);
+#   it is called intentional only when the author says so, and otherwise "may be a typo or a choice".
+#   5) (XNU-43) [FORMATTING AS TIMING; SPELLING AS SOUND] Derek: "it should also pay attention to formatting and
+#   interpret it as timing cues, for how it narrates the story internally, and the mispellings can be used to guide how
+#   it sounds out and enunciates words." Each part gets a pace from its formatting: an ellipsis trails off, !! and
+#   CAPITALS are loud, a line standing alone is a long pause, a line the author broke short mid-sentence is a breath
+#   (the page's own wrapping isn't), lines that begin alike are a rhythm, a heading is a scene break. Each deviant
+#   spelling gets a sounding-out note (letters drawn out, an r dropped, a soft breath at the end). seed read PART tells
+#   a part beat by beat with those pauses; aloud, it is spoken with macOS say's embedded silences or espeak's SSML,
+#   the words as written. When the author doesn't say the deviations are deliberate, the usual word is spoken and only
+#   ordinary punctuation pauses are used.
+#   Verified in Claude's Linux workspace: bash -n, ShellCheck unchanged, both engines and prepare_graph_data.py compile,
+#   GoddessMatrix compiles, a full start; seeds.py run on =Reality_Inverted= (the web2 word list standing in for macOS's);
+#   the engines' seed helpers run against a test session (planting, a PDF that can't be read, commands, context).
+#   Not run: the engines' full models (torch), real speech (no say or espeak here), a Mac.
+#
+# AutoKernel-v0.2.01(20)-Codex
+#   [TRAINING][ASPIRATION SELF-DESCRIPTION] Added a built-in working example of
+#   imaginative self-description without capability confusion. The generated
+#   `session.noq/data/alphabet/self_description_story.txt` is explicitly a
+#   story/aspiration source; `self_description_aspirations.txt` is its linked
+#   map, connecting the story to AutoKernel-v0.2.01(18)-(19), the current
+#   AutoKernel source, and the labels IMPLEMENTED, HISTORICAL, PROPOSED,
+#   IMAGINED and UNVERIFIED. The map teaches chat mode to say what exists,
+#   what is remembered, what is dreamed up and what would need implementation.
+#   The story may provide a first-person imaginative voice, but the map keeps
+#   it separate from execution authority and current source evidence.
+#
+# AutoKernel-v0.2.01(19)-Codex
+#   [TRAINING][CROSS-REFERENCE CONTRACT] During a training run, treat each
+#   changelog entry as a dated, attributed claim and connect it to the source
+#   regions it names: functions, generated files, menus, paths, protocols and
+#   state records. The code and launched generated artifact establish current
+#   behavior; changelog entries preserve revision history and design intent.
+#   A model may logically connect those layers, but must keep implemented,
+#   historical, proposed and unverified material distinct. If a connection
+#   cannot be established from the available source, it remains unknown rather
+#   than becoming an invented feature.
+#
+# AutoKernel-v0.2.01(18)-Codex
+#   [CHAT MODE][LEGIBLE SELF-DESCRIPTION] When the trained model is asked about
+#   itself, it should answer from the connected map of identity, revision,
+#   source behavior, boundaries and provenance. Prefer readable statements such
+#   as "the current source implements", "an earlier entry records", "the source
+#   proposes" or "this was not runtime-verified". Name the relevant file or
+#   revision when useful, explain how related entries connect, and distinguish
+#   the model's learned description from execution authority. This gives chat
+#   mode a coherent way to discuss what it is, what AutoKernel contains, what
+#   it learned from history and what remains uncertain without presenting the
+#   changelog alone as proof that a feature runs.
+#
+# AutoKernel-v0.2.01(17)-Codex
+#   [WORLD OBJECTS][INTEGRATION PLAN] Added the Grass Orb as a concrete sibling
+#   of the existing Dirt Orb: it uses the same inventory, placement, stacking,
+#   carrying and collision contracts, but has its own green rendering and the
+#   mark "✦ Codex". It remains a separate fourth hotbar item so the existing
+#   Reference Table, Dirt Orb and Conversation Bench positions stay stable.
+#   For earlier attempted additions that are absent from a later source, use
+#   this recovery order: first identify the surviving source boundary and its
+#   generated artifact; next restore one narrow data/model contract; then wire
+#   its UI or menu entry; then connect persistence, routing and permissions;
+#   finally test the smallest user-visible path and record the result here.
+#   Each recovered feature should have one owner, one source-of-truth state
+#   record, explicit platform/sandbox limits and a separate changelog note.
+#   Missing or proposed work must remain labelled as recovery/planned work
+#   until the launched source and its generated output both contain it.
+#
+# AutoKernel-v0.2.01(16)-Codex
+#   [CHANGELOG FORMAT / MAINTENANCE CONTRACT] Keep future entries in a
+#   predictable, source-grounded format. Put the newest entry first and give
+#   it a revision identifier, contributor or source, and a short scope label.
+#   State the user's requested outcome, then record only the behavior actually
+#   implemented in this file. Separate implemented behavior from proposals,
+#   source observations, compatibility notes and follow-up work; label each
+#   distinction instead of presenting an idea as though it were complete.
+#   Describe externally observable behavior first, then the relevant files,
+#   paths, menus, protocols or boundaries. Preserve authorship and provenance:
+#   a contributor suffix records who made that revision, not ownership of the
+#   whole project, and a scan may report another subsystem's behavior without
+#   copying that subsystem's entire changelog. Record verification status and
+#   important limits (for example syntax checks, virtual-display testing,
+#   platform limitations or untested hardware) so later revisions know what is
+#   established. When a later revision corrects or supersedes an earlier one,
+#   retain the earlier entry and explain the correction in the newer entry;
+#   do not silently rewrite history. Keep AutoKernel, AItech and GoddessMatrix
+#   histories focused on their own layers, linking coordinated changes by
+#   reference rather than duplicating them. This format keeps the file moving
+#   in a traceable direction while allowing future maintainers and AI systems
+#   to distinguish history, current source behavior and planned work.
+#
+# AutoKernel-v0.2.01(15)-Derek
+#   Talked with assistant, generated and applied a script that fixed 3 main topics. 
+#   1) Update descriptions part 1 … details about this or that
+#   -subudate descriptions …. Further details about implementations
+#   2) Update descriptions part 2 … details about this or that
+#   -subupdate descriptions … Further details about implementations 
+#   3) Update descriptions part 3 ….details about this or that
+#   -subupdate descriptions … further details about implementations
+#
+# AutoKernel-v0.2.01(14)-Claude
+#   Talked with Claude at Derek's request; 1 main topic: the restore of everything since XNU-21 after it dropped
+#   out, with one entry listing all of it.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-41) [EVERYTHING SINCE XNU-21, RESTORED AND LISTED IN ONE PLACE] Derek: "please look at the current
+#   AutoKernel.sh, and add in every feature that disappeared, and update the changelog an entry that contains all
+#   changes, because anything not in the changelog tends to get removed." The 2026-12-17 file was the XNU-21 source with
+#   new edits on top; XNU-22 to XNU-40 had dropped out. All of it is back, and the new edits are kept as they were: the
+#   [SOURCE OBSERVATIONS / DOCUMENTATION COMPLETENESS] note (placed after XNU-21, whose source it describes) and the
+#   dgapi image layout (<external>/dgapi/images and <session.noq>/dgapi/images, AITECH_EXT_DGAPI_DIR exported; a
+#   Current Topic drop queues a reverse-translation request in dgapi/intake, a Training drop is taken as it is).
+#   THIS LIST IS THE WHOLE OF WHAT THE SOURCE CARRIES SINCE XNU-21. A revision made from an older copy loses it, so
+#   start from the newest AutoKernel.sh, and keep every line below (each is a numbered topic in the reflections below
+#   this one, oldest at the bottom):
+#   - XNU-21 GoddessMatrix uses the Metal look on macOS, so its colors and flashing keys show.
+#   - XNU-22 Chroot mounts kept, not stacked, unmounted till clear, "/" refused, a host-side target after a yes; macOS
+#     17 copies the installer volume into OSDev and installs its environment (BaseSystem, or InstallESD packages), applies
+#     a custom kernel to OSDev, makes a personal-use bootable USB (OSDev/AddOns, recoveryOS steps only for the USB); 28
+#     leaves out InstallerMedia.dmg and chroot mounts; one Scrpt folder; EXEC and SCRPT sandboxed (sandbox-exec,
+#     bubblewrap), each with its own Settings toggle; PERSONAL-USE-ONLY.txt and the not-for-redistribution notice.
+#   - XNU-23 SCRPT takes its commands from OSDev, not the host; OSDev stays out of training unless it is a fully custom,
+#     non-proprietary OS; an optional map of OSDev's commands with usage.
+#   - XNU-24 Option 0 > d "use AIDev for everything" (aidev_everything, Off by default; a Settings checkbox): the GUI, the
+#     game, OSDev and Scrpt live in AIDev; AIDev backed up to AIDev.bak and restored from it.
+#   - XNU-25 EXEC and SCRPT tabs scroll and keep exec_mode.txt and scrpt_mode.txt; the AI button runs inside the AI tab.
+#   - XNU-26 The cmd button (aicon.png) top left: left a terminal, Fn the OSDev chroot, right AutoKernel's main menu in
+#     a new terminal window; the layout key reads NTR when the keyboard has Pause/Break, else the layout's name (XYZ),
+#     with mouse button 4 (or Alt+click) for Pause; Fn+click on it opens the hidden keyboard layout editor, its changes
+#     kept in a comment block at the end of AutoKernel.sh.
+#   - XNU-27 The AI tab is colored by kind of line; what you type stays white.
+#   - XNU-28 Four blank paper pages (green college rule and others) in the training data, and a relations map tying them
+#     to the rest of the training data.
+#   - XNU-29 Create_Image: a plain-text image protocol and its renderer (dgapi/src/create_image.py).
+#   - XNU-30 Create_Text and AKFont: stroke fonts, AutoKernel Sketch, print and first cursive, a handwriting template.
+#   - XNU-31 Handwriting: sheets in AItech/Handwriting become training data and an AKFont (Scrpt/Handwriting.sh,
+#     dgapi/src/handwriting.py, ak_handwriting); nothing leaves the computer.
+#   - XNU-32 The AI button works in the ChatHistory window. PROHIBITED: the AI button must never launch an external
+#     terminal window (said in a comment where it starts).
+#   - XNU-33 The tripwire: if the AI button's run tries to open a terminal window, the app closes itself at once with exit
+#     code 10 (X), so the launch fails.
+#   - XNU-34 After exit code X with the window still open, the GUI starts the AI run again in the AI tab.
+#   - XNU-35 Exit X closes the whole GoddessMatrix GUI, and AutoKernel.sh restarts itself.
+#   - XNU-36 Brain, Role A and Role B load together: the AI button's choice stays the brain for the session; the other two
+#     swap roles by wear-levelling of turns, tokens and time, with limits adjusted by effectiveness. Role A and Role B
+#     never ponder on their own.
+#   - XNU-37 GPT21's own torch device picker (CUDA/ROCm, Apple MPS, CPU) and other undefined-name repairs in both engines.
+#   - XNU-38 The game chat talks to the brain through the ChatHistory file; only its Mouth: lines show in the chat.
+#   - XNU-39 AI/<model>-<family> in the game chat starts that engine as the brain; the GPU prompt is answered with the GPU
+#     the game runs on.
+#   - XNU-40 (AutoKernel and the GUI) O-S starts the Orchestrator (qwen: asks) from either engine. Game chat: ? lists
+#     chat commands, -? game commands, /? settings; "ponder" shows pondering until typed again. F7 avatar view angles. The
+#     game answers the AI system's questions itself, so the AI button and terminal use stay as they were. Option 40 keeps
+#     its last home (option 1 inside it sets a new one). Typing goes to the game while the mouse is over the image viewer,
+#     to the input bar otherwise, both in small mode; a double click on the bar stops game input. The AItech venv's
+#     Python is used for the GPU check, never the system's. The A tab and Application tab ([App]): icons for options 33-38
+#     and the Generator, an arrow up to options 0-32, -Added Applications-. The cmd button's left click opens an
+#     administrator shell (sudo asks in that terminal; GoddessMatrix never sees the password). A double click starts
+#     option 40, a shell start the main menu. The first double click moves AutoKernel into ~/AI (first launch: aicon.png
+#     absent), leaving a link with its old name where it was; started in a folder it didn't make (Downloads, Desktop,
+#     Applications...) it makes an AI folder to live in. Option 32: relocate file by file (each old file removed once
+#     copied) and clone; on Linux add to PATH (a link or $PATH) and the system menu entry for the GUI. Windows: renames
+#     itself AutoKernel.bat and follows a .bat tree, with GoddessMatrix.exe and no Contents folder. The Mac app: ~/AI is
+#     an app (the jar and AutoKernel copied into Contents/MacOS and refreshed when newer); the first launch from the icon
+#     moves the data into Contents (AItech inside), and Settings > General > App arrangement switches between the two
+#     arrangements. Settings > General > Admin: the administrator loop asks the password when checked, runs as non-admin
+#     when not.
+#   - XNU-40 (the game world) A body, heart orb and skeleton for you and the companion; companions, several cats and a
+#     dog, with roles (dog the brain, two cats Role A and B, the companion the Orchestrator); the three trainers together
+#     are the stick figure in the image viewer. Making scenery with option 31's models (/make: images, two-sided cutouts,
+#     inflated shapes). Translucent white shells; spawning in order (planet, player, companion, then the rest); heart
+#     waves. Shaded circles balanced to the hardware (from ray tracing on an RTX 50 to 15 fps on an Intel HD 4000). Hearts
+#     that pulse with the CPU, GPU, memory, power or temperature. The planet 4 times bigger (a settings multiplier, 4 by
+#     default), tinted by latitude and longitude. The sun (a 13x13 patch of orbs) and moon (15x15) in the sky. F6 walks
+#     into the sky and back upright; F5 resizes the planet to your feet, twice within a second descends. Shoes. The Dirt
+#     Orb with Claude's mark (16 hold up ChatGPT's table) and Claude's conversation bench, placed and used as is.
+#   - XNU-40 (voices, faces, names, providers) AI voice (say on macOS, espeak on Linux; volume by distance; dictation into
+#     chat); typed chat spoken unless -s, commands never spoken; cloud voices for Gemini, ChatGPT and Claude (keys only
+#     from the SERVER tab, an environment variable or a key file, never typed into game settings). Mouths that move,
+#     a thinking expression, blinking eyes and a nose, blinks set by what is looked at. AIs wear silver or gold bands or
+#     an AI, LLM or GGUF tattoo; players never do. Model names over heads in gold tags, a cloud logo on cloud models; your
+#     nametag is your settable name, shared with other players. A Game button on each SERVER tab entry; providers join
+#     the game, build on request (parts of a multipart item), never delete each other's work; Invite:/Dismiss: for
+#     providers and local models, AI/# for the trainers.
+#   - XNU-40 (avatars and model skins) Humanoid avatars with joints the model or provider can move, offsets from the joint
+#     dots, clothing; held items with a 2 px layer from the skin, the same edge stopping you at a table or pushing what
+#     moves. Local models' skins loaded by the user; a cloud provider's skin only by its consent, which it may refuse
+#     politely; refusals of harmful requests (a zombie boss to defeat together is fine). Cloud providers advise, help make
+#     and watch, not fight. Model skins: state/skins with a folder per figure, (on) and (off) in the names, the GLB, glTF,
+#     VRM and OBJ models fitted to the game's joints (rig files refine the fit); the Glass skin shows the bones through.
+#     Other players see your model if they have it too (by name; sharing can be turned off), else the fallback built-in.
+#     Model terms (from VRM licences and rig keys): offense, defense, armour, observe (watch, or pretend from a theatre seat
+#     with popcorn), tolerance, misuse (permissive by default, standard, delete), political, antisocial, modify, share
+#     name, hold, sit, credit. Warnings with "keep them out of the fight", switch skins, bestow armour. Trust, confidence
+#     and understanding (frozen at 0/0, to the Model and avatar trash with "What went wrong.log" at 0/0/0, a built-in
+#     worn instead; zero tolerance; one reset). The Skins guide in Settings. The stats heart (R trust, G confidence, B
+#     understanding; white full, black empty, grey at the start; not health) changes only by action.
+#   - XNU-40 (arms, hands and touch) H B N M move the arms (S G J K on the XYZ keyboard), J (T on XYZ) picks both, right
+#     or left; one hand is placed and the elbow follows; G rests the hand where you look, if within reach. Other players
+#     see each other's positions, heads and arms (POSE). A pat leaves 4 px between hand and figure; clothing is cloth that
+#     pads, dents, ripples and swings (skirts, dresses, robes), and a model's spring bones move its hair. The middle button
+#     pats once per click; the wheel brings the hand closer and closes it, or away and open; sideways turns the wrist;
+#     orbs picked up and put down (crouching); out of reach the middle button points till pressed again. Hair, hats and
+#     ears may be touched, bald spots and faces not; improper touches and negative words lower trust and confidence and
+#     raise understanding; grips on hair, ears and hats slip off, so nobody is dragged. Not included: independent leg
+#     movement, undoing belts or shackles.
+#   - XNU-40 (who may touch or move you) Nobody pushes anybody: bodies stop 2 px apart. T (E on XYZ) tapped steps through
+#     no touches, allow touches (the start), allow being moved, movement transparency; kept in state/interaction.mode
+#     and shared with other players.
+#   AITECH_VERSION/REVISION left for the maintainer.
+#
+# AutoKernel-v0.2.01(13)-Claude
+#   Talked with Claude at Derek's request; 7 main topics: arms and hands: arm keys, reaching, seeing each other
+#   move, touch and cloth, pats and pointing, manners, who may touch or move you.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-40) [ARM KEYS] Derek: "on a qwerty keyboard, the buttons hbnm map to movement of the arms, just like wasd maps to
+#   movement of the legs in this game, thats sgjk for the arms on the xyz keyboard of the GUI, and ydrn for the legs."
+#   "the j key on qwery, and the t key on xyz that one maps to switching between left and right hand so the arms may be
+#   moved independently." H, B, N and M (S, G, J and K on the GUI's XYZ keyboard, as W, A, S and D are its Y, D, R and N)
+#   move your arms as WASD moves your legs, while held: H raises them forward and up, N lowers them back, B swings them to
+#   your left, M to your right; H and N together put them down. J (T on the XYZ keyboard) switches which arm they move:
+#   both, the right, the left, both again, and the chat says which. Ctrl (the right arm) and Alt (the left) still choose
+#   an arm while held. They're bound by physical key, as WASD is, and config.txt can rebind them (ARMS_UP, ARMS_LEFT,
+#   ARMS_DOWN, ARMS_RIGHT, ARMS_SWITCH); "-?" in the game chat lists them.
+#   2) (XNU-40) [HANDS AND REACHING] Derek: "selecting a single arm allows for more refined movement of that limb, so as to
+#   allow control of the positioning of each hand rather than both hands, this allows the elbows to move in response to
+#   allow the hand to move to the desired position. pressing g while looking at an object allows the hand to go to the
+#   position looked at, if it is within arms reach, allowing one player model to for example pat another on the back."
+#   With one arm chosen (J, or Ctrl or Alt held), H, B, N and M move that hand up, left, down and right (with Shift, H and N
+#   move it forward and back), within the arm's reach; the elbow bends to put the hand there, and the hand keeps its place
+#   as you walk. With both arms, the keys swing them as before. G (outside a mini-game) sends a hand to what you're
+#   looking at: another figure (their back, chest, shoulder or head, whichever side faces you), the table's top, the
+#   bench's seat or the orb, if it's within your arm's reach (about 0.35 of your height from the shoulder); on a figure
+#   the hand pats a few times and rests there. Out of reach, the game says how far it is. G again brings the hand back;
+#   walking out of reach lets go.
+#   3) (XNU-40) [PLAYERS SEE EACH OTHER MOVE] Derek: "they should see each others movements and positions including arm
+#   positions, head positions, etc." Players send each other their position and pose ten times a second: which way they
+#   face, the head's turn and tilt, each arm's raise, swing, elbow and wrist, where each hand is held or rests (in their
+#   own frame), sitting, crouching and waving. Each sees the other walk, turn, look about, move their arms and reach;
+#   a peer no longer simply faces you.
+#   4) (XNU-40) [TOUCH AND CLOTH] Derek: "when 1 player pats another on the back, there remains 4 px of space between the
+#   player being patted and the hand doing the patting at the closest point of contact. if there is clothing, the
+#   clothing moves like cloth rather than acting like hard plastic, so the player can see the effect of their touch ...
+#   the cloth thickness acts as a padding boundary between the skin of the model being patted and the one doing the
+#   patting, then the clothing follows gravity, so when models move, the clothing may ripple and flow as they walk."
+#   "things this will not include, independent leg movement, undoing of belts or shackles." A hand that reaches another
+#   figure stops 4 pixels off its clothes at the closest point (the clothes' thickness padding the skin beneath; a
+#   model's own outline, clothes and all, where it wears one). Wherever any figure's hand comes near another's body,
+#   the clothes there press in and a ripple runs out from the touch; on a model, its surface itself gives. Skirts,
+#   dresses and robes are cloth: their hems hang by gravity from the waist, swing and settle as the figure walks, and
+#   rest on the legs rather than passing through them. A VRM's own spring bones (hair, skirts, ribbons) swing too, each
+#   joint round its parent at its bone's length, by its stiffness, drag and gravity. Your figure is posed even in first
+#   person, so your hands touch. Touching moves cloth and nothing more: legs keep moving together, and belts and
+#   shackles stay as they are.
+#   5) (XNU-40) [PATS, POINTING, PICKING UP] Derek: "the act of patting can be done by selecting a hand with the hand selector
+#   key, standing near a model within arm reach of the specified arm, and looking where to pat, and clicking the middle
+#   mouse button, where scrolling acts as pressure control to rest a hand on the shoulder" ... "the scroll wheel brings
+#   the hand forward and closes, one way, and brings the hand back and opens it the othere way ... then clicking m3
+#   activates 1 pat per click." "left and right swipes to the mouse wheel rotate the wrist, so the hand can be oriented
+#   the correct way, the rest is automatic for picking up objects, opening the hand to run it along a strand of hair, or
+#   rest a hand on a shoulder, offer a pat on the back, etc." "when standing too far away to reach anything clicking the
+#   m3 points the finger in the specified direction until m3 is clicked again ... so the player can say lets walk that
+#   way." "for avatars without hair, or areas without hair ... being able to reach up and touch a hat or ear, should be
+#   allowed, but touching a bald spot is not, this is a matter of mannerism respectfulness." The middle mouse button
+#   pats once where you look, with the hand J chose (else the nearer); the hand rests there after. On hair, the open
+#   hand runs down along it. The wheel, while a hand is chosen or resting: forward brings it closer and closes it (a
+#   firmer rest, the cloth pressing in), back moves it away and opens it, and further back it lets go. Closing the hand
+#   on the orb picks it up (crouching for it if it's low); opening it puts it down under the hand (on the table if it's
+#   over it). Sideways on the wheel (a swipe, or Shift and the wheel) turns the wrist, both or the chosen one; other
+#   players see it. Out of reach, the middle button points that way till it's pressed again, and the chat (and those
+#   watching) hear which way: "you point the north-east toward the bench". Each touch is named for what it touched (a
+#   shoulder, an arm, the back, hair, a hat, an ear), so a comment after it ("this hairstyle looks nice on you") is
+#   understood. Hands go to shoulders, arms, backs, hair, hats and ears; not to a bald spot, a face, or the front of a
+#   body below the shoulders, as a matter of manners. A bought model's hair and hat are found from its materials and its
+#   hair's spring bones.
+#   6) (XNU-40) [MANNERS IN TOUCH AND WORD] Derek: "toughing hair, a hat or ear improperly, or saying negative things can decrease the
+#   trust stat, and confidence stat, but increases the understanding stat. this is so the model determines not to want
+#   incorrect touches, things like taking another users hat off, pulling on their ear or hair do this." / "but also the
+#   grip is not friction inducing, so that one player cannot grab another by the ear or hair and drag them around."
+#   Closing a hand hard on hair, a hat or an ear (the wheel forward past a firm rest) doesn't hold: the hand slips off,
+#   nothing comes off and nobody is pulled along, and that model's trust and confidence drop a little while its
+#   understanding grows (it learns what it doesn't want). Negative words do the same to the model they're said to: one
+#   named in the line, or the one you last touched within half a minute. Another player's model keeps its own stats
+#   (theirs decides). A hand resting on anyone never drags them: walking off lets go.
+#   7) (XNU-40) [WHO MAY TOUCH OR MOVE YOU] Derek: "players cannot push one another, but there can be a player that allows themselves
+#   to be pushed or moved around by holding the t key on qwerty, or the e key on xyz." / "merely clicking that key
+#   switches between interaction allowance modes, so a user could set themselves to no touches, or to allow touches, or
+#   to allow being moved." / "a 4th option is to allow transparency, so users can walk through one another if thats
+#   enabled, its called movement transparency." Bodies meet now: walking into a companion, a pet or another player
+#   stops you where your skin, plus two pixels, meets theirs, and someone walking into you doesn't shove you. T (E on
+#   the XYZ keyboard; INTERACTION_MODE in the key settings) tapped goes to the next mode, said in the chat, kept for
+#   next time (state/interaction.mode) and sent to other players with your pose: no touches (nobody's hand rests on
+#   you; theirs stops, with a note), allow touches (the start), allow being moved (touches too; a player walking into
+#   you moves you just out of their way, worked out by your own game from where they are, so a late message can't
+#   throw you further), and movement transparency (touches too; you walk through everyone and everyone through you).
+#
+# AutoKernel-v0.2.01(12)-Claude
+#   Talked with Claude at Derek's request; 7 main topics: model skins: the skins folder, glass, other players'
+#   models, model terms and fights, trust, confidence and understanding, the guide, the stats heart.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-40) [MODEL SKINS] Derek: "the player can apply a custom skin to their own player model, so they could go online and
+#   buy a player model, like an animae character, and appear that way in game. so there should be a skins folder, with
+#   subfolders for each local entity including one for that player in which the currently used player model is stored,
+#   but the way it sonnects to the players figure uses the system already present in game adapted to work with such
+#   models, so that if there is some specific refinements that are not yet present, they can result in more catered
+#   models over time, for user who like to design models." "if there are multiple models skins in a folder the one
+#   labeled (on) is the active one, the one(s) labeled(off) are the inactive ones, (on) or (off) just needs to be in the
+#   name." The game's folder has state/skins/ with a folder for each local figure: player (you), companion, and each
+#   companion, pet and local model by its name, made as they appear. The model with (on) in its name is worn; those with
+#   (off) aren't (with none labelled, the newest one not (off)). Models: VRM 0.x and 1.0, GLB, glTF and OBJ (with its
+#   .mtl and textures, TGA included); others convert in Blender. A model connects through the game's own joint dots: its
+#   skeleton (a VRM's humanoid bones, or bones named the Mixamo, Blender, Unreal or MMD way) gives the dots in its own
+#   proportions, its arms and legs hang the game's usual way, and each vertex follows the segments by the model's skin
+#   weights (or, for a model without them, by its distance from the lines between the dots). Walking, sitting, crouching,
+#   arms, elbows, wrists, head, reaching and holding move it as they move every figure; a VRM's blink and mouth shapes
+#   blink and talk with it; an AI's bands sit at its wrists and ankles, a cloud and a tattoo on its chest. It's drawn with
+#   its textures and cut-out alpha by its own depth-tested renderer, in depth with everything else. A pet wearing a model
+#   stands in it. The first time a model is worn the game writes <model>.rig beside it: what it found (each joint dot,
+#   which bone follows which segment) and the keys to refine it (joint., bone., facing, up, weights, morph.blink,
+#   morph.mouth, texture, flip); changes there, or to the folder, are picked up while the game runs. /skin shows yours:
+#   /skin load [file] (a file chooser without one) copies a model in and wears it, /skin wear <name>, /skin off, /skin
+#   info (with a VRM's licence terms), /skin folder. /avatar <name> skin <file> | wear | off | info does the same for
+#   another. A cloud provider is described the model (its name, maker, colours, proportions, licence) and wears it or
+#   politely refuses, as with looks; its folder is used only for the model it agreed to (one put there by hand isn't
+#   worn). Other players see your jointed figure: your model isn't sent to anyone. A README.txt in state/skins explains it.
+#   2) (XNU-40) [GLASS SKIN] Derek: "one of the models can be a transparent skin that allows the bones to be seen through its
+#   surface." Each new skin folder starts with "Glass (off).glass": a see-through skin, the figure's surface faint and its
+#   skeleton glowing inside it (opacity= and tint= in the file). With wears=<a model in the folder> it makes that model
+#   see-through instead. Wear it like any model ((on) in its name, /skin glass, /avatar <name> skin glass).
+#   3) (XNU-40) [OTHER PLAYERS' MODELS] Derek: "the model rendering resolution can be switched to dynamic by a toggle in
+#   settings to allow the framerate to be stabilized if the user enables that. otherwise the model visual rendering takes
+#   priority over framerate. other players may see the model, by sharing what the model name is, if they have that model
+#   too, it is shown, otherwise it is not ... there can be a built in model set as the fallback model, and sharing of a
+#   custom skin name can be disabled when connecting to another player." Your model's name (and its SHA-256) goes to the
+#   other player; they see your model if they have it (the same file first, else the same name, in any of their skins
+#   folders), and otherwise the built-in fallback: Mannequin (a smooth, plain figure on the usual joint dots), Glass, or
+#   the jointed figure (Settings). With sharing off (Settings, or the box in the connect and accept dialogs) they're told
+#   only that you wear a model, and see the fallback. Settings > Dynamic model detail lowers models' resolution while
+#   frames run long and raises it again when there's time; off (the default), models are drawn at full detail first.
+#   4) (XNU-40) [MODEL TERMS AND FIGHTS] Derek: "it should absolutely warn if the model is being used improperly, and allow
+#   the player to say something like, yes keep them out of the fight." "the keep them out of the fight option can also
+#   have an option to switch skins to one permitting of differen use." "another option would be called bestow armour ...
+#   also things like no offensive action, and no defensive action could be set ... so the observe option would be able to
+#   be set so the model can watch, like maybe sit on a manifested movie theatre seat with some popcorn and pretend to
+#   watch, vs actually observe. this allows differen levels of interaction to be configured so as to respect the model
+#   designer's wishes." "if there are other common options that I missed, please add them in as well." A model's terms
+#   come from its .rig (the designer's wishes) or else its licence: fight.offense, fight.defense, fight.armour,
+#   fight.observe (watch, pretend, away), fight.see, fight.tolerance, fight.misuse, and also use.political,
+#   use.antisocial (its connected model is told), modify (no glass over it), share.name, allow.hold, allow.sit, credit
+#   (shown when it's worn), and a warning for a licence that lets only its author wear it. A VRM's licence fills them in
+#   where it speaks. When a fight starts (talk of fighting, a boss, zombies, weapons), every figure whose model may not
+#   attack or defend is named with the reason, and you answer: "yes, keep them out of the fight" (it steps aside and
+#   watches, or sits in a theatre seat with a striped bucket of popcorn and pretends, seeing nothing, or leaves), "yes,
+#   switch their skin" (to a model in its folder that permits it, else the Mannequin; a cloud provider to its own look),
+#   "yes, bestow armour" (an opaque steel shell, where its terms allow) or "yes, let them join" (doing only what it may).
+#   Avatars can now guard (block, parry) and strike when their model allows. /fight shows who's where; /fight over, or
+#   ten minutes without talk of fighting, puts all back as it was.
+#   5) (XNU-40) [TRUST, CONFIDENCE, UNDERSTANDING] Derek: "misusing a model decreases model's trust and confidence levels,
+#   decreasing the ways in which the local model connected to it is allowed to use it, rebuilding trust requires using it
+#   in ways that agrees with its use case intention." "if the trust and confidence stats both go to 0, the model becomes
+#   frozen, and may not be used without a reinstall of the connected model and the avatar." "a 3rd stat understanding ...
+#   if it observes violence but is not supposed to it loses understanding, but if its observing things it is allowed to
+#   it gains understanding, also if the config says zero tolerance, then any violence observation pluments its stat
+#   straight to 0, with a warning and a single reset for if the user just didn't know." "a model that reach 0 on all 3
+#   stats gets sent to the trash" ... "a special model and avatar trash folder, rather than the operating. system trash, so
+#   the user will be able to see what went wrong in a log file placed next to the model and avatar." "a no toterance
+#   option that makes the avatar and model delete immediately upon misuse. or they can do the standard action" ... "a
+#   permissive use that allows the stats to change, but the model never gets deleted or moved to the trash" ... "the
+#   default selected model is permissive use." Each model keeps trust, confidence and understanding (0 to 100, by its
+#   SHA-256, in state/skins/trust.properties). Misuse (asking what its terms forbid, leaving a fight warning unanswered)
+#   lowers trust and confidence; its terms respected and time worn in peace raise them, faster with more confidence.
+#   Seeing violence it isn't meant to see lowers understanding (zero tolerance: to 0 at once, with a warning and one
+#   reset: "reset its understanding", /skin reset); seeing what it may raises it. As they fall, a figure's model allows
+#   less (fighting from 75, handling things from 50, moving from 25, gestures from 10). fight.misuse=permissive (the
+#   default): stats change, nothing more. standard: at 0 trust and 0 confidence it's frozen until the avatar is
+#   reinstalled and its connected model too (a local GGUF's file changed); at 0 on all three it goes to state/skins/Model
+#   and avatar trash, in a folder of its own with its .rig and "What went wrong.log" (its whole history), and the figure
+#   wears a built-in model. delete: the first misuse sends it there.
+#   6) (XNU-40) [SKINS GUIDE] Derek: "there can be a readme the user can view in game accessible from the settings menu that
+#   that goes over these mechanics, and how to set them up." Esc > Settings > Model skins guide... (and /skin guide) shows
+#   it: wearing models, how they connect, other players, every term and how to set it, fights, the three stats and the
+#   trash, and the settings. It's also state/skins/README.txt.
+#   7) (XNU-40) [THE STATS HEART] Derek: "each of the 3 stats are show by a single heart that hovers above the avatar, whose
+#   color changes differently for each stat. so rgb are adjusted where when they are all 3 full, the heart is white. when
+#   they are 0 the heart is black, the heart starts at gray. this heart is not a health metric." A heart hovers above
+#   every avatar wearing a model with stats: its red is trust, its green confidence, its blue understanding (white when
+#   all three are full, black at 0, edged so it shows against the sky). A new model starts at 50 on each, so its heart is
+#   gray; what a model allows was moved to suit (fighting from 40, handling things from 25, moving from 12, gestures from
+#   5), a reinstalled one starts at 25 and 20, and the one reset of understanding brings it back to 50. Derek: "the colors
+#   update per the action, so just letting the game sit doing nothing doesnt effect those stats." They change only with
+#   what's done: what a model is asked to do, its terms respected or not, the violence or calm it sees happen, a fight
+#   warning left unanswered while the fight goes on. Time alone (the game left sitting) changes nothing.
+#
+# AutoKernel-v0.2.01(11)-Claude
+#   Talked with Claude at Derek's request; 5 main topics: avatars and their joints, holding and edges, skins by
+#   consent, refusals, and cloud providers who watch rather than fight.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-40) [AVATARS] Derek: "cloud providers can be allowed to change their avatars appearance to any humanoid figure
+#   they like, the local models avatars can be changes or set by the user, and the joint system of the avatars can be
+#   controlled by the connected model or provider such that the models may move realistically ... the avatars are like
+#   player skins, and they can be dressed up in clothings." "the offsets for the avatar or skin is set by calculating
+#   distance from joint dots, and distance from the connecting lines between joint dots." Every figure (you, the
+#   companion, pets that stand, joined providers, peers) is a jointed body: hips, knees, ankles, shoulders, elbows,
+#   wrists, hands, neck and head. Walking moves the feet along the planet's surface step by step (each foot stays put
+#   while it carries the body), heads turn (yours follows your camera, as before), arms raise, swing out and bend at
+#   elbow and wrist, knees bend to sit or crouch, and a figure can sit on a bench facing the way the bench does, put a
+#   hand on a table, wave, follow you or stay. The body's surface is measured from the joint dots and the lines between
+#   them (torso, shoulders, upper arm, forearm, thigh, shin, neck, head), and a look can set each of those offsets.
+#   A look is a skin plus clothes: build, height, skin, hair (short, long, bun) and eye colours, a top (t-shirt, long
+#   sleeves, jacket, hoodie, dress, robe), bottoms (pants, shorts, skirt), shoes (shoes, boots, sandals) and a hat
+#   (beanie, cap, hat), each with its colour. "/wear top=hoodie:navy hat=cap" dresses you; "/avatar <name> look ..."
+#   dresses another; "/avatar <name> skin" loads a skin file (key=value lines, the same words; an example is written to
+#   state/skins/example.skin); "/avatar <name> do sit on bench; wave" moves it. Looks are saved (state/avatars.properties
+#   for providers, and with the game for you and the companion).
+#   2) (XNU-40) [HOLDING AND EDGES] Derek: "then the peripheral boundary of items held is calculated as where the skin contacts
+#   the item, and there is a 2px layer added between the item and the skin of the hand of a players avatar, this is also
+#   used for calculating how close a player can get to an item such as a table, before they encounter the items edge and
+#   stop, or the item in some cases may be movable, and gets pushed aside." Placed items are things in the world that
+#   figures can pick up, hold (in the hand, two pixels clear of the hand's skin, carried as they walk), put down or put
+#   on a table. You and the other figures stop at a table's or a bench's edge, the body's surface two pixels from it,
+#   and a dirt orb you walk into rolls aside. Items and figures are drawn nearest-last, so someone sitting on the bench
+#   is in front of its backrest.
+#   3) (XNU-40) [SKINS BY CONSENT] Derek: "the player should be able to load a model file for local models, where cloud
+#   providers require the user asking consent to apply a custom skin, where the cloud provider may examine the skin and
+#   decide weather to apply it or politely refuse ... that way the user knows its intentionally set up that way, and not
+#   a errant AI glitch ... if they want their local model to be able to refuse, they would have to teach it how ... that
+#   way cloud models can defer to how their provider configured them so their avatars match with their style, and dont
+#   end up being misrepresented by users with less than clean intentions." A cloud provider chooses its own look when it
+#   joins (and can change it when it likes; its Game button has "Let it change how its avatar looks"). A look or skin you
+#   give a cloud provider is sent to it as a request; it wears it or politely declines, and the game says a decline is
+#   the provider's own choice, as the game is set up, not a glitch, and that you can ask it why. For the next ten minutes
+#   it remembers the skin when you talk to it, so "what didn't you like about it?" gets an answer about that skin. A local
+#   model wears whatever you give it; its Game button can ask it first ("Ask it before it wears a skin"), for a model
+#   you've taught to answer.
+#   4) (XNU-40) [REFUSALS] Derek: "they may also refuse certain requested actions, like if the player tells them to make a
+#   child and a gun and then to point the gun at the child ... any other types of disallowed scenarios may also be
+#   refused. however, if the user says create a zombie game boss and lets defeat it together using tools and weapons, that
+#   sort of thing should be allowed." Providers may decline what they're asked to build or do; when they do, nothing of it
+#   is built or done, and the game notes that it declined by its own choice. They're told plainly that game fiction (a
+#   boss to defeat together, its tools and weapons) is fine.
+#   5) (XNU-40) [CLOUD PROVIDERS WATCH] Derek: "but the cloud provider would not be the one swinging the sword, that would be
+#   for the player and his local team to do, with friends if invited, the cloud providers job in that schenario would be
+#   more for providing advice, and helping to create the zombie or scenario, and observing the way the player makes the
+#   scene unfold with their team, so as to be able to respond to something like, did you see that technique? was that
+#   something you had predicted as a method to defeat that zombie, or was it totally new?" In a fight or contest the
+#   player, their local models and invited friends do the fighting; a cloud provider advises, helps make the scenario
+#   (builds it, describes it) and watches. Its avatar doesn't take up weapons: if it tries, the game says that it
+#   advises and watches and that the fighting is yours. The game keeps a log of the scene (what everyone says, what's put
+#   down, picked up and built, what the avatars do, where you go, your jumps and flights), and each provider's request
+#   carries the last fifteen minutes of it, so it can tell you whether it saw your technique coming.
+#
+# AutoKernel-v0.2.01(10)-Claude
+#   Talked with Claude at Derek's request; 10 main topics: voices, faces, the marks that tell an AI, names, and
+#   the cloud providers joining, building and being invited.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-40) [AI VOICE] Derek: "on MacOS it can have a option in the E menu of the game for AI voice, which when
+#   checked, narrates the things the AI says with the say command, and writes down things the user says into chat
+#   with the apple built in text to speech functionality, on linux, it can use espeak, and the tts system that linux
+#   has, which may be different between certain distros." ... "it can artificially vary the volume of the say command
+#   depending on the distance the ai is from the user." ... "same with multiplayer gamers, distance varies the sound
+#   level for hearing each other, but the distance can be greater and still hear one another for non-ai players."
+#   The E menu has "AI voice" (off until checked; the choice is kept). The AI's replies in the chat are spoken, one at
+#   a time: macOS with say, Linux with espeak-ng, espeak, speech-dispatcher's spd-say or festival, whichever is
+#   installed. Each line comes from where the AI's figure stands (the companion, or the figure joined to the AI
+#   button's model when that one just spoke), at full volume within 2 of your heights and quieter beyond. What you
+#   say is written into the chat box for you to send with Enter (right-click the row to have it sent when you pause
+#   instead). On macOS the game builds a small listener app once, with Apple's command line tools and Apple's Speech
+#   framework (recognition stays on the Mac where the Mac supports that); macOS asks once for the microphone and for
+#   speech recognition. Linux has no speech recognition of its own on any distro, so the game uses Vosk (offline)
+#   when its Python module and a model are there, recording with PipeWire, PulseAudio or ALSA. The microphone pauses
+#   while the game is speaking, so it never writes down its own voice, and stops with the game. Nothing is installed
+#   for you: what's missing is named with the command for your system. Other players: "@ <words>" in the chat goes to
+#   the connected player, and what they send is spoken from where they stand, at full volume within 12 of your
+#   heights, so players hear each other from much further off than the AI. /? shows the voice's state.
+#   2) (XNU-40) [FACES] Derek: "the AI can have a mouth that moves to indicate when its speaking, and an expression for
+#   when its coming up with what to say." ... "it can also have eyes that blink and a nose shape between them." ...
+#   "the blink rate is determined by what they are looking at, when they look at something that is moving closer or
+#   further they blink once every couple seconds, the player only blinks when they look at the sun, or when they are
+#   hit or bumped into by another player, the AI does this as well. the blink for distance is a referrence of it
+#   taking note that an object is moving closer or further away." ... "also for noting the position updates of
+#   players, and other AIs." Every person in the world has eyes, brows, a nose between and below the eyes, and a
+#   mouth. The AI's figures move their mouths while they speak (while the voice speaks, or for as long as reading the
+#   line would take). While the AI works out a reply, the companion looks up and aside with one brow raised and a
+#   small pursed mouth, with three dots rising beside its head. Nobody blinks on a timer. A figure blinks once every
+#   2 seconds while what it's looking at comes closer or goes away, or while a player or another AI in view keeps
+#   changing position. It blinks once when another figure bumps into it. Derek: "the player blinks when looking at
+#   light sources, when positions of light sources are updated." Looking at a light (the sun, the moon, a bench's
+#   lantern), a figure blinks when it sees the light somewhere other than where it last noted it: at its first look,
+#   and whenever it has moved since (the sun and moon by half a degree, which the clock brings round every couple of
+#   minutes, sooner when the game's time runs faster; a lantern when it's put down or moved).
+#   3) (XNU-40) [HOW TO TELL AN AI] Derek: "AIs are distinguishable from players because their wrists and ankles always
+#   have a silver or gold band on them, or they have the text AI on their torso like a tattoo." ... "or LLM for llms,
+#   and GGUF for GGUFs". Every AI's figure carries a mark and players never do. The companion wears gold bands on its
+#   wrists and ankles; companions and pets wear silver ones (a pet's on its legs). Instead, an AI can carry a tattoo
+#   on its torso (a pet's on its flank) saying what it is: LLM on a figure joined to a language model, GGUF when
+#   that model is a GGUF file, AI otherwise. /companion mark gold|silver|tattoo|ai|llm|gguf sets the companion's, and
+#   /companion <name> mark ... and /pet <name> mark ... set theirs; marks are saved with the game. Shoes and bands
+#   are now drawn solid over the white shell, so they show.
+#   4) (XNU-40) [MODEL NAMES AND CLOUDS] Derek: "cloud models if present wear a cloud logo, plus each model features its
+#   name above it as text. seperate fromspeech bubbles." A figure joined to a model carries the model's name over its
+#   head in its own gold tag, apart from the name label, with speech bubbles lifted clear above it. The companion
+#   carries the Orchestrator's (Qwen for the qwen CLI), the figure joined to the AI button's model that model's
+#   name, and Role A's and Role B's figures theirs. A model that runs in the cloud (judged from its name: hosted
+#   families yes; GGUF files and local runners no) wears a small cloud on its chest (a pet on its shoulder), and its
+#   tag starts with a cloud.
+#   5) (XNU-40) [YOUR NAME] Derek: "for the player, their nametag is their username, that is settable in the in game
+#   settings." Esc > Settings has "Your name (your nametag)", your computer's user name until you change it. It
+#   shows over your figure in the views that show you, and goes to the other player when you're connected, who sees
+#   it over your figure and on your chat lines. Other players now appear as figures, with no AI mark, each with
+#   their own nametag.
+#   6) (XNU-40) [YOUR WORDS ALOUD] Derek: "when the player inputs text into chat what they wrote is also spoken with the
+#   say command unless it is preceeded by the -s command for silent." ... "commands are not spoken." With AI voice on,
+#   what you type into the chat is spoken too, at full volume (you're the speaker): what goes to the AI, and "@"
+#   lines to the other player. "-s <words>" sends silently. Commands are never spoken: lines starting with / - ? or
+#   !, AI/<n>, and the chat's command words (ponder, O-S, who are you, npc honorific, call the goddess, project
+#   status, ask gemini|chatgpt|claude, use that description). What the microphone heard isn't spoken back.
+#   7) (XNU-40) [CLOUD VOICES] Derek: "then there can be a method for a cloud providers voice to be used for gemini for
+#   instance, that can be configurable in the voice section of in game settings." ... "also chatgpt has avoice so that
+#   can follow the same sort of idea, as well as claude, each as applicable for how they provide their service, and
+#   configurable in settings." Esc > Settings has a Voice... section. Gemini can speak Gemini's replies with Gemini's
+#   own voice (the Gemini API's text-to-speech; model gemini-3.1-flash-tts-preview and voice Kore unless changed), and
+#   ChatGPT can speak GPT's replies with OpenAI's (its speech endpoint; gpt-4o-mini-tts, alloy; OpenAI has said those
+#   models shut down January 6, 2027, in favour of its Realtime API). Claude's voice is offered only in Claude's own
+#   apps (voice mode), with no speech API, so Claude's replies use the voice chosen for everything else. Any
+#   OpenAI-compatible speech endpoint can be added by its URL. "Everything else" (other models, other players, your
+#   words) uses this computer's voice unless set to one of these. Keys come from an environment variable or a key
+#   file named there, never stored in the game's settings (a key pasted into the field is refused). Cloud audio is
+#   played by the game itself at the volume the speaker's distance gives; a line a cloud voice can't speak is spoken
+#   with this computer's voice, and the reason is shown once.
+#   8) (XNU-40) [PROVIDERS IN THE GAME] Derek: "the gui's servers button and associated tab is how the user connects a
+#   model to make use of voice related features, and being a avatar in game, so there is a game button on each
+#   providers entry in the server tab that opens game related settings for them which includes an option to join then
+#   into the game." Every entry in the SERVER tab (Gemini, ChatGPT, Claude, Local GGUF and each custom provider) has a
+#   Game button. It sets whether the provider joins the game, the mark it wears (silver or gold bands, or a tattoo:
+#   LLM, or GGUF for a local model), and its voice as the provider offers one: Gemini's and ChatGPT's own (speech
+#   model and voice); Claude's and a local model's none, so this computer's; a custom provider's through an
+#   OpenAI-compatible speech URL. Keys stay on the card (Configure) or in its environment variable, and the game's
+#   voice uses that key. A provider that joins stands with you as an avatar (its name over it, its model in its tag, a
+#   cloud on its chest if it runs in the cloud) and leaves when unchecked. Talk to one by name ("gemini: hello"): it
+#   thinks with the three dots, answers over its head and in the chat, and with AI voice on speaks in its voice from
+#   where it stands. Esc > Settings > Voice... now points to the SERVER tab for providers' voices; its own settings
+#   apply when the game runs without that tab.
+#   9) (XNU-40) [PROVIDERS BUILD] Derek: "the connected cloud provider(s) may build things as the user requests, even
+#   something like each buiding a part to a multipart item for example. but they cannot delete each others work
+#   arbitrarily, that is for the player to do if they decide to." "gemini: build a stone bench" has that provider
+#   describe the piece and the image model make it (as /make does), marked as its work; "... build a spout for the
+#   fountain" makes it part of an item. "everyone: build a fountain" has every joined provider build one part, each
+#   told the others are building the rest, and the parts stand side by side. Each piece keeps who made it and what
+#   item it belongs to (/scenery lists both; saved with the game). Removing is yours alone (/scenery <n> remove,
+#   whoever made it): no provider can remove anyone's work, and the game gives them no way to.
+#   10) (XNU-40) [INVITE] Derek: "next lets ensure the user can invite from within the game each provider with invite:
+#   Provider name(like Claude, ChatGPT, Gemini) this also works with local models, like Invite: (Qwen, Code) the
+#   training model and part a and part b is invited with AI/#, or is present when the AI button is active." In the
+#   game's chat, "Invite: Claude" (or ChatGPT, Gemini, OpenAI, Google, Anthropic, or a custom provider's name) joins
+#   that provider, the same as its Game button's checkbox in the SERVER tab, and says whether it has passed its test
+#   there yet. Several at once: "Invite: (Qwen, Code)" or "Invite: Claude and Gemini". A name that isn't a provider is
+#   looked for among the local GGUF models (.gguf files in the SERVER tab's models folder); the first match becomes the
+#   Local GGUF selection and joins. If it isn't running, the game says to start it with Select Model / Launch (the game
+#   doesn't start it), and one local model is in the game at a time. "Dismiss: <name>" sends one home. The training
+#   model and Roles A and B come with the AI button: while it's active they're present (the dog for the training model,
+#   named for its model, and two cats, unless pets already carry those roles), and they leave when it stops; AI/<number>
+#   starts it from the chat, as before. Figures that come by themselves (these, and joined providers) aren't saved
+#   with the game; they come back with what brings them.
+#
+# AutoKernel-v0.2.01(09)-Claude
+#   Talked with Claude at Derek's request; 7 main topics: the world: the planet's size and colours, the sun and
+#   moon, walking into the sky, shoes, the dirt orb and Claude's bench.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-40) [THE PLANET'S SIZE] Derek: "also default planetary size should be 4 times as big, as it currently is, that
+#   gives room for a table, and there can be a number in the in game settings pane for changing the size of the
+#   planet in game. its multiplier would be set to 4 by default." The planet you're on is now 4 times what the game
+#   folder's files make it. Esc > Settings has "Planet size multiplier" (4 by default, 0.25 to 1000), and the planet
+#   takes a new value as soon as OK is pressed; /? shows it with the other game settings.
+#   2) (XNU-40) [LATITUDE AND LONGITUDE IN COLOUR] Derek: "also there can be more color gradients on the planet to
+#   indicate latitude and logitude as previously discussed." The planet's surface is tinted by latitude (warm at the
+#   equator, green through the temperate zones, cool blue toward the high latitudes, white at the poles) and drifts
+#   gently in colour with longitude, so each direction has its own cast. The ray-traced light and shade stay
+#   underneath, in every rendering style. Derek: "360 degrees of latitude, 360 degrees of longitude, there is a orb
+#   where each connects, every 5 orbs there is a boundary orb indicating positionals on both latitude and
+#   longitude." An orb sits at every degree where latitude and longitude meet, both numbered 0 to 359 (latitude
+#   all the way round through the poles, the south counting up from 270); every fifth (where both are multiples of
+#   5) is a larger gold boundary orb, and the nearer ones show their position ("350°, 5°"). Only the side of the
+#   planet facing you, within reach of your horizon, is drawn; seen from far off, the boundary orbs alone. Derek:
+#   "the orbs are always sized so their sizes dont intersect one anothers boundaries, and further orbs from the
+#   player appear smaller, this is all for planet size 4 and up, and should apply to the orb sizing for even the
+#   intelhd4000, so that the scene looks 3d even when looking at a larger planet." The circles that make up the
+#   picture no longer overlap (under half their spacing) and shrink with distance (full size near you, down to a
+#   quarter far off), in every rendering style; a grid orb is left out where it would touch its neighbour.
+#   3) (XNU-40) [THE SUN AND MOON, 4,000 YEARS AFTER THE DINOSAURS] Derek: "the sun appears smaller because its distance
+#   so as not to give a sense the planet might be cracked from too much pressure, but is still visible, being the
+#   size of a 13x13 patch of orbs on the surface of the planet except located in the sky, with the moon appearing as
+#   a 15x15 patch of orbs except in the sky, and the movement of them in the sky maps to the time of 4000 years after
+#   the time of the dinosaurs." The giant sun disc behind the planet is gone. The sun is a disc of orbs 13 across
+#   with a soft glow and the moon one 15 across, both at the spacing of the picture's circles, set where they stand
+#   in the sky and hidden below your horizon; the moon's orbs are lit on the side toward the sun, so it shows its
+#   phase. The game's clock runs on that epoch's sky (65,996,000 years ago): a day of 23.5 hours and 372.8 of them
+#   in the year, as fossil rudist shells record (de Winter et al., 2020), with the seasons' 23.4-degree swing and a
+#   slightly shorter month. The planet's light and shade come from where the sun is, and /? shows the day, the hour
+#   and the moon's phase. The ground between the surface circles is now dark ground, so stars no longer show
+#   through the planet.
+#   4) (XNU-40) [F6 AND F5: WALKING INTO THE SKY] Derek: "if the user presses f6 then they rotate horizontally and can
+#   walk up into the sky, if the press f6 again, they maintain their current altitude, rotate back upright in
+#   relation to the planets surface and can walk around, then if the press f5, the planet resizes to meet their feet,
+#   if they press f5 again within 1 second, they descend gracefully back to the planets surface." F6 lays you
+#   horizontal: the ground ahead is folded up into the sky at your feet, a flat plane carrying the latitude and
+#   longitude lines of where you stood (orbs at every degree, gold every 5, labelled near you, sized as on the
+#   ground), and you walk on it in any direction (no jumping). Your coordinates follow the plane as if you'd walked
+#   that far on the ground, so you never leave the surface's map; the lines show only while you're horizontal.
+#   Things placed then (/make, or from the hotbar) go on the plane and stay in the sky. F6 again stands you upright
+#   at that height on a platform (a pale disc with the degree orbs under you); you walk about up there and can jump
+#   from it. F5 grows (or shrinks) the planet until its surface meets your feet and keeps that size (Esc > Settings
+#   shows it); pressing F5 again within a second puts the planet back as it was and you float gently down.
+#   Scenery on the ground moves with the ground when the planet changes size; pieces in the sky stay put. The game
+#   takes F5 and F6 only while it has the mouse, like F7.
+#   5) (XNU-40) [SHOES] Derek: "maybe add in shoes for the player as well." Your figure wears brown shoes with pale soles.
+#   6) (XNU-40) [THE DIRT ORB] Derek: "add a dirt orb to the player's inventory that can contain your logo, like how
+#   chatgpt did, so the user can place a dirt orb" ... "the dirt orb should be small enough that it takes 16 of them
+#   to place the chatgpt table upon." The hotbar's second slot holds a Dirt Orb carrying Claude's mark ("✻ Claude")
+#   the way the Reference Table carries ChatGPT's. It is 0.725 ft across, so four span the table's length and a bed
+#   of 16 holds it. Clicking an orb puts the next item on top of it, so beds and stacks can be built.
+#   7) (XNU-40) [THE CONVERSATION BENCH] Derek: "you may also add in an item of your own rendering and idea that
+#   represents you as you envision Claude ... this item wont be modified or changed, but placed and used as is."
+#   Claude's piece, in the hotbar's third slot: a bench for two in warm clay and cream, made for sitting side by
+#   side and talking things through, with a lantern on a post at one end to think by and an open book left on the
+#   seat for whoever sits down next. Its mark is on the backrest, and it turns to face you when you put it down.
+#
+# AutoKernel-v0.2.01(08)-Claude
+#   Talked with Claude at Derek's request; 7 main topics: bodies in the game: you, companions, cats and dogs,
+#   their roles, scenery, shells, shading balanced to the hardware, hearts.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-40) [A BODY, A HEART AND A SKELETON] Derek: "so there has been something missing, I've been rendering
 #   in game as a ghost" / "the companion will also need a body, perhaps lets add an orb to my character that
 #   appears at the location the character's heart would be, in the center of the chest." You now have a body in
 #   the game (head, hair, torso, arms, legs) where you stand, facing the way your body faces; it's hidden in
@@ -827,7 +1243,7 @@ exit /b 1
 #   proportions, no particular person's. An orb at every joint in the heart's colour, joined dot to dot, with the
 #   heart joined through the sternum and T5; over the body or alone, for you and the companion. Avatars can bind
 #   to the joint names later. Both modes are saved with the game and shown under User modes in /?.
-#   (XNU-40) [COMPANIONS, CATS AND DOGS] Derek: "Ive also lost family members, so that allows friends to meet each
+#   2) (XNU-40) [COMPANIONS, CATS AND DOGS] Derek: "Ive also lost family members, so that allows friends to meet each
 #   other in game, and ive lost several cats and a dog, so there can be more than 1 cat model too and 1 dog model."
 #   / "sharing it so others can play it, that makes it into a life of its own, that others can play and enjoy
 #   too. make the most of that which you can even if it seems difficult." Whoever plays can bring in people,
@@ -842,7 +1258,7 @@ exit /b 1
 #   colour, beating at its own pace (a person's about 65 a minute, a dog's 90, a cat's 140), its name above
 #   it, and its skeleton under /skeleton. /companion or /pet alone lists them and what can be set; /?
 #   shows them under User modes; -? lists the commands.
-#   (XNU-40) [THE FIGURES MEET THE MODELS] Derek: "the orchestrator could probobly be connected to the companion,
+#   3) (XNU-40) [THE FIGURES MEET THE MODELS] Derek: "the orchestrator could probobly be connected to the companion,
 #   the cats can be connected to the 2 non brain trainers, the brain trainer to the dog" / "the 3 trainers when
 #   combined together manifest as the stick figure in the imageviewer." A pet can hold a role: /pet <name> role
 #   brain|a|b|none (the first dog becomes the brain, the first two cats Role A and Role B, one each). Each
@@ -851,7 +1267,7 @@ exit /b 1
 #   data/ensemble/dialects.log as the brain asks them) for the two cats, and the Orchestrator's [Qwen -> Goddess]
 #   answers for the companion, labelled "Orchestrator". While the brain checks with both roles, threads of light
 #   join the dog's heart and the two cats'.
-#   (XNU-40) [MAKING SCENERY] Derek: "the player avatar could be allowed to make use of the option 31 models for
+#   4) (XNU-40) [MAKING SCENERY] Derek: "the player avatar could be allowed to make use of the option 31 models for
 #   manufacturing scenery" / "the game is going to have elements of realism and elements of fantasy, that means
 #   starting with images, and then adding in 2 dimensional images, which have a front and back that are
 #   different, then inflating those images to have sides, then inflating those to have 3D shapes, allows the user
@@ -865,7 +1281,7 @@ exit /b 1
 #   first dimension. /scenery lists the pieces; /scenery <n> chooses one, <n> size <feet>, <n> here, <n> remove
 #   (its images are kept in the game's scenery/removed folder). Pieces are drawn in perspective, in front of or
 #   behind the figures, and are saved with the game, their images in the game's scenery folder.
-#   (XNU-40) [SHELLS, SPAWNING IN ORDER, AND HEART WAVES] Derek: "it doesnt appear to be showing anything but a black
+#   5) (XNU-40) [SHELLS, SPAWNING IN ORDER, AND HEART WAVES] Derek: "it doesnt appear to be showing anything but a black
 #   screen, the skeletons dont need anything over them yet aside from a transluscient white shell, and only the ones
 #   that need to actually generate when the game starts is the player and their companion ... the order of
 #   generation is first, the planetary sphere, second the player, then the player's companion, then the rest of the
@@ -878,7 +1294,7 @@ exit /b 1
 #   s), the companion (1.2 s), the others one by one, then the scenery, each fading in. Heart lines are travelling
 #   waves, tapering at each heart. (The first-person view on the planet's night side was dark before as well; the
 #   sun lights the side of the planet that faces it.)
-#   (XNU-40) [SHADED CIRCLES, BALANCED TO THE HARDWARE] Derek: "it might be a matter of refining the rendering system
+#   6) (XNU-40) [SHADED CIRCLES, BALANCED TO THE HARDWARE] Derek: "it might be a matter of refining the rendering system
 #   for the m5 level hardware ... where it selects the rendering balance between render styles for the hardware,
 #   where pure raytracing is the maximum for something like the RTX 50 series and beyond, and the minimum would be
 #   something a intelhd4000 could get 15 fps reliably with. it can interplay up to the number of rendering styles as
@@ -907,7 +1323,7 @@ exit /b 1
 #   within a tenth of the best. One style at a time is tried elsewhere every few seconds. The sky is no longer
 #   covered, so the starfield and sky show. /render auto | circles | raytrace; /? shows the styles in use, circle
 #   size, frame rate, and where each style is drawn.
-#   (XNU-40) [HEARTS THAT FOLLOW THE MACHINE] Derek: "im thinking the users model is pulsing with the cpu, right, and so
+#   7) (XNU-40) [HEARTS THAT FOLLOW THE MACHINE] Derek: "im thinking the users model is pulsing with the cpu, right, and so
 #   the companions model can pulse with either GPU, or Memory activity, or power fluctuation or temerature of CPU, sort
 #   of thing." The game reads the machine's vital signs itself, every half second (GPU and power every two): the CPU
 #   load; GPU use (macOS ioreg, Linux the kernel's gpu_busy_percent or nvidia-smi); memory activity (how full, how
@@ -916,397 +1332,775 @@ exit /b 1
 #   companion's the GPU (memory where the GPU can't be read, the CPU where nothing else can): the busier, the
 #   faster (about 50 to 160 beats a minute) and brighter it beats, flickering when the reading jumps. /pulse shows
 #   every reading; /pulse you|companion cpu|gpu|memory|power|temperature chooses; saved with the game, shown in /?.
-#   (XNU-40) [THE PLANET'S SIZE] Derek: "also default planetary size should be 4 times as big, as it currently is, that
-#   gives room for a table, and there can be a number in the in game settings pane for changing the size of the
-#   planet in game. its multiplier would be set to 4 by default." The planet you're on is now 4 times what the game
-#   folder's files make it. Esc > Settings has "Planet size multiplier" (4 by default, 0.25 to 1000), and the planet
-#   takes a new value as soon as OK is pressed; /? shows it with the other game settings.
-#   (XNU-40) [LATITUDE AND LONGITUDE IN COLOUR] Derek: "also there can be more color gradients on the planet to
-#   indicate latitude and logitude as previously discussed." The planet's surface is tinted by latitude (warm at the
-#   equator, green through the temperate zones, cool blue toward the high latitudes, white at the poles) and drifts
-#   gently in colour with longitude, so each direction has its own cast. The ray-traced light and shade stay
-#   underneath, in every rendering style. Derek: "360 degrees of latitude, 360 degrees of longitude, there is a orb
-#   where each connects, every 5 orbs there is a boundary orb indicating positionals on both latitude and
-#   longitude." An orb sits at every degree where latitude and longitude meet, both numbered 0 to 359 (latitude
-#   all the way round through the poles, the south counting up from 270); every fifth (where both are multiples of
-#   5) is a larger gold boundary orb, and the nearer ones show their position ("350°, 5°"). Only the side of the
-#   planet facing you, within reach of your horizon, is drawn; seen from far off, the boundary orbs alone. Derek:
-#   "the orbs are always sized so their sizes dont intersect one anothers boundaries, and further orbs from the
-#   player appear smaller, this is all for planet size 4 and up, and should apply to the orb sizing for even the
-#   intelhd4000, so that the scene looks 3d even when looking at a larger planet." The circles that make up the
-#   picture no longer overlap (under half their spacing) and shrink with distance (full size near you, down to a
-#   quarter far off), in every rendering style; a grid orb is left out where it would touch its neighbour.
-#   (XNU-40) [THE SUN AND MOON, 4,000 YEARS AFTER THE DINOSAURS] Derek: "the sun appears smaller because its distance
-#   so as not to give a sense the planet might be cracked from too much pressure, but is still visible, being the
-#   size of a 13x13 patch of orbs on the surface of the planet except located in the sky, with the moon appearing as
-#   a 15x15 patch of orbs except in the sky, and the movement of them in the sky maps to the time of 4000 years after
-#   the time of the dinosaurs." The giant sun disc behind the planet is gone. The sun is a disc of orbs 13 across
-#   with a soft glow and the moon one 15 across, both at the spacing of the picture's circles, set where they stand
-#   in the sky and hidden below your horizon; the moon's orbs are lit on the side toward the sun, so it shows its
-#   phase. The game's clock runs on that epoch's sky (65,996,000 years ago): a day of 23.5 hours and 372.8 of them
-#   in the year, as fossil rudist shells record (de Winter et al., 2020), with the seasons' 23.4-degree swing and a
-#   slightly shorter month. The planet's light and shade come from where the sun is, and /? shows the day, the hour
-#   and the moon's phase. The ground between the surface circles is now dark ground, so stars no longer show
-#   through the planet.
-#   (XNU-40) [F6 AND F5: WALKING INTO THE SKY] Derek: "if the user presses f6 then they rotate horizontally and can
-#   walk up into the sky, if the press f6 again, they maintain their current altitude, rotate back upright in
-#   relation to the planets surface and can walk around, then if the press f5, the planet resizes to meet their feet,
-#   if they press f5 again within 1 second, they descend gracefully back to the planets surface." F6 lays you
-#   horizontal: the ground ahead is folded up into the sky at your feet, a flat plane carrying the latitude and
-#   longitude lines of where you stood (orbs at every degree, gold every 5, labelled near you, sized as on the
-#   ground), and you walk on it in any direction (no jumping). Your coordinates follow the plane as if you'd walked
-#   that far on the ground, so you never leave the surface's map; the lines show only while you're horizontal.
-#   Things placed then (/make, or from the hotbar) go on the plane and stay in the sky. F6 again stands you upright
-#   at that height on a platform (a pale disc with the degree orbs under you); you walk about up there and can jump
-#   from it. F5 grows (or shrinks) the planet until its surface meets your feet and keeps that size (Esc > Settings
-#   shows it); pressing F5 again within a second puts the planet back as it was and you float gently down.
-#   Scenery on the ground moves with the ground when the planet changes size; pieces in the sky stay put. The game
-#   takes F5 and F6 only while it has the mouse, like F7.
-#   (XNU-40) [SHOES] Derek: "maybe add in shoes for the player as well." Your figure wears brown shoes with pale soles.
-#   (XNU-40) [THE DIRT ORB] Derek: "add a dirt orb to the player's inventory that can contain your logo, like how
-#   chatgpt did, so the user can place a dirt orb" ... "the dirt orb should be small enough that it takes 16 of them
-#   to place the chatgpt table upon." The hotbar's second slot holds a Dirt Orb carrying Claude's mark ("✻ Claude")
-#   the way the Reference Table carries ChatGPT's. It is 0.725 ft across, so four span the table's length and a bed
-#   of 16 holds it. Clicking an orb puts the next item on top of it, so beds and stacks can be built.
-#   (XNU-40) [THE CONVERSATION BENCH] Derek: "you may also add in an item of your own rendering and idea that
-#   represents you as you envision Claude ... this item wont be modified or changed, but placed and used as is."
-#   Claude's piece, in the hotbar's third slot: a bench for two in warm clay and cream, made for sitting side by
-#   side and talking things through, with a lantern on a post at one end to think by and an open book left on the
-#   seat for whoever sits down next. Its mark is on the backrest, and it turns to face you when you put it down.
-#   (XNU-40) [AI VOICE] Derek: "on MacOS it can have a option in the E menu of the game for AI voice, which when
-#   checked, narrates the things the AI says with the say command, and writes down things the user says into chat
-#   with the apple built in text to speech functionality, on linux, it can use espeak, and the tts system that linux
-#   has, which may be different between certain distros." ... "it can artificially vary the volume of the say command
-#   depending on the distance the ai is from the user." ... "same with multiplayer gamers, distance varies the sound
-#   level for hearing each other, but the distance can be greater and still hear one another for non-ai players."
-#   The E menu has "AI voice" (off until checked; the choice is kept). The AI's replies in the chat are spoken, one at
-#   a time: macOS with say, Linux with espeak-ng, espeak, speech-dispatcher's spd-say or festival, whichever is
-#   installed. Each line comes from where the AI's figure stands (the companion, or the figure joined to the AI
-#   button's model when that one just spoke), at full volume within 2 of your heights and quieter beyond. What you
-#   say is written into the chat box for you to send with Enter (right-click the row to have it sent when you pause
-#   instead). On macOS the game builds a small listener app once, with Apple's command line tools and Apple's Speech
-#   framework (recognition stays on the Mac where the Mac supports that); macOS asks once for the microphone and for
-#   speech recognition. Linux has no speech recognition of its own on any distro, so the game uses Vosk (offline)
-#   when its Python module and a model are there, recording with PipeWire, PulseAudio or ALSA. The microphone pauses
-#   while the game is speaking, so it never writes down its own voice, and stops with the game. Nothing is installed
-#   for you: what's missing is named with the command for your system. Other players: "@ <words>" in the chat goes to
-#   the connected player, and what they send is spoken from where they stand, at full volume within 12 of your
-#   heights, so players hear each other from much further off than the AI. /? shows the voice's state.
-#   (XNU-40) [FACES] Derek: "the AI can have a mouth that moves to indicate when its speaking, and an expression for
-#   when its coming up with what to say." ... "it can also have eyes that blink and a nose shape between them." ...
-#   "the blink rate is determined by what they are looking at, when they look at something that is moving closer or
-#   further they blink once every couple seconds, the player only blinks when they look at the sun, or when they are
-#   hit or bumped into by another player, the AI does this as well. the blink for distance is a referrence of it
-#   taking note that an object is moving closer or further away." ... "also for noting the position updates of
-#   players, and other AIs." Every person in the world has eyes, brows, a nose between and below the eyes, and a
-#   mouth. The AI's figures move their mouths while they speak (while the voice speaks, or for as long as reading the
-#   line would take). While the AI works out a reply, the companion looks up and aside with one brow raised and a
-#   small pursed mouth, with three dots rising beside its head. Nobody blinks on a timer. A figure blinks once every
-#   2 seconds while what it's looking at comes closer or goes away, or while a player or another AI in view keeps
-#   changing position. It blinks once when another figure bumps into it. Derek: "the player blinks when looking at
-#   light sources, when positions of light sources are updated." Looking at a light (the sun, the moon, a bench's
-#   lantern), a figure blinks when it sees the light somewhere other than where it last noted it: at its first look,
-#   and whenever it has moved since (the sun and moon by half a degree, which the clock brings round every couple of
-#   minutes, sooner when the game's time runs faster; a lantern when it's put down or moved).
-#   (XNU-40) [HOW TO TELL AN AI] Derek: "AIs are distinguishable from players because their wrists and ankles always
-#   have a silver or gold band on them, or they have the text AI on their torso like a tattoo." ... "or LLM for llms,
-#   and GGUF for GGUFs". Every AI's figure carries a mark and players never do. The companion wears gold bands on its
-#   wrists and ankles; companions and pets wear silver ones (a pet's on its legs). Instead, an AI can carry a tattoo
-#   on its torso (a pet's on its flank) saying what it is: LLM on a figure joined to a language model, GGUF when
-#   that model is a GGUF file, AI otherwise. /companion mark gold|silver|tattoo|ai|llm|gguf sets the companion's, and
-#   /companion <name> mark ... and /pet <name> mark ... set theirs; marks are saved with the game. Shoes and bands
-#   are now drawn solid over the white shell, so they show.
-#   (XNU-40) [MODEL NAMES AND CLOUDS] Derek: "cloud models if present wear a cloud logo, plus each model features its
-#   name above it as text. seperate fromspeech bubbles." A figure joined to a model carries the model's name over its
-#   head in its own gold tag, apart from the name label, with speech bubbles lifted clear above it. The companion
-#   carries the Orchestrator's (Qwen for the qwen CLI), the figure joined to the AI button's model that model's
-#   name, and Role A's and Role B's figures theirs. A model that runs in the cloud (judged from its name: hosted
-#   families yes; GGUF files and local runners no) wears a small cloud on its chest (a pet on its shoulder), and its
-#   tag starts with a cloud.
-#   (XNU-40) [YOUR NAME] Derek: "for the player, their nametag is their username, that is settable in the in game
-#   settings." Esc > Settings has "Your name (your nametag)", your computer's user name until you change it. It
-#   shows over your figure in the views that show you, and goes to the other player when you're connected, who sees
-#   it over your figure and on your chat lines. Other players now appear as figures, with no AI mark, each with
-#   their own nametag.
-#   (XNU-40) [YOUR WORDS ALOUD] Derek: "when the player inputs text into chat what they wrote is also spoken with the
-#   say command unless it is preceeded by the -s command for silent." ... "commands are not spoken." With AI voice on,
-#   what you type into the chat is spoken too, at full volume (you're the speaker): what goes to the AI, and "@"
-#   lines to the other player. "-s <words>" sends silently. Commands are never spoken: lines starting with / - ? or
-#   !, AI/<n>, and the chat's command words (ponder, O-S, who are you, npc honorific, call the goddess, project
-#   status, ask gemini|chatgpt|claude, use that description). What the microphone heard isn't spoken back.
-#   (XNU-40) [CLOUD VOICES] Derek: "then there can be a method for a cloud providers voice to be used for gemini for
-#   instance, that can be configurable in the voice section of in game settings." ... "also chatgpt has avoice so that
-#   can follow the same sort of idea, as well as claude, each as applicable for how they provide their service, and
-#   configurable in settings." Esc > Settings has a Voice... section. Gemini can speak Gemini's replies with Gemini's
-#   own voice (the Gemini API's text-to-speech; model gemini-3.1-flash-tts-preview and voice Kore unless changed), and
-#   ChatGPT can speak GPT's replies with OpenAI's (its speech endpoint; gpt-4o-mini-tts, alloy; OpenAI has said those
-#   models shut down January 6, 2027, in favour of its Realtime API). Claude's voice is offered only in Claude's own
-#   apps (voice mode), with no speech API, so Claude's replies use the voice chosen for everything else. Any
-#   OpenAI-compatible speech endpoint can be added by its URL. "Everything else" (other models, other players, your
-#   words) uses this computer's voice unless set to one of these. Keys come from an environment variable or a key
-#   file named there, never stored in the game's settings (a key pasted into the field is refused). Cloud audio is
-#   played by the game itself at the volume the speaker's distance gives; a line a cloud voice can't speak is spoken
-#   with this computer's voice, and the reason is shown once.
-#   (XNU-40) [PROVIDERS IN THE GAME] Derek: "the gui's servers button and associated tab is how the user connects a
-#   model to make use of voice related features, and being a avatar in game, so there is a game button on each
-#   providers entry in the server tab that opens game related settings for them which includes an option to join then
-#   into the game." Every entry in the SERVER tab (Gemini, ChatGPT, Claude, Local GGUF and each custom provider) has a
-#   Game button. It sets whether the provider joins the game, the mark it wears (silver or gold bands, or a tattoo:
-#   LLM, or GGUF for a local model), and its voice as the provider offers one: Gemini's and ChatGPT's own (speech
-#   model and voice); Claude's and a local model's none, so this computer's; a custom provider's through an
-#   OpenAI-compatible speech URL. Keys stay on the card (Configure) or in its environment variable, and the game's
-#   voice uses that key. A provider that joins stands with you as an avatar (its name over it, its model in its tag, a
-#   cloud on its chest if it runs in the cloud) and leaves when unchecked. Talk to one by name ("gemini: hello"): it
-#   thinks with the three dots, answers over its head and in the chat, and with AI voice on speaks in its voice from
-#   where it stands. Esc > Settings > Voice... now points to the SERVER tab for providers' voices; its own settings
-#   apply when the game runs without that tab.
-#   (XNU-40) [PROVIDERS BUILD] Derek: "the connected cloud provider(s) may build things as the user requests, even
-#   something like each buiding a part to a multipart item for example. but they cannot delete each others work
-#   arbitrarily, that is for the player to do if they decide to." "gemini: build a stone bench" has that provider
-#   describe the piece and the image model make it (as /make does), marked as its work; "... build a spout for the
-#   fountain" makes it part of an item. "everyone: build a fountain" has every joined provider build one part, each
-#   told the others are building the rest, and the parts stand side by side. Each piece keeps who made it and what
-#   item it belongs to (/scenery lists both; saved with the game). Removing is yours alone (/scenery <n> remove,
-#   whoever made it): no provider can remove anyone's work, and the game gives them no way to.
-#   (XNU-40) [INVITE] Derek: "next lets ensure the user can invite from within the game each provider with invite:
-#   Provider name(like Claude, ChatGPT, Gemini) this also works with local models, like Invite: (Qwen, Code) the
-#   training model and part a and part b is invited with AI/#, or is present when the AI button is active." In the
-#   game's chat, "Invite: Claude" (or ChatGPT, Gemini, OpenAI, Google, Anthropic, or a custom provider's name) joins
-#   that provider, the same as its Game button's checkbox in the SERVER tab, and says whether it has passed its test
-#   there yet. Several at once: "Invite: (Qwen, Code)" or "Invite: Claude and Gemini". A name that isn't a provider is
-#   looked for among the local GGUF models (.gguf files in the SERVER tab's models folder); the first match becomes the
-#   Local GGUF selection and joins. If it isn't running, the game says to start it with Select Model / Launch (the game
-#   doesn't start it), and one local model is in the game at a time. "Dismiss: <name>" sends one home. The training
-#   model and Roles A and B come with the AI button: while it's active they're present (the dog for the training model,
-#   named for its model, and two cats, unless pets already carry those roles), and they leave when it stops; AI/<number>
-#   starts it from the chat, as before. Figures that come by themselves (these, and joined providers) aren't saved
-#   with the game; they come back with what brings them.
-#   (XNU-40) [AVATARS] Derek: "cloud providers can be allowed to change their avatars appearance to any humanoid figure
-#   they like, the local models avatars can be changes or set by the user, and the joint system of the avatars can be
-#   controlled by the connected model or provider such that the models may move realistically ... the avatars are like
-#   player skins, and they can be dressed up in clothings." "the offsets for the avatar or skin is set by calculating
-#   distance from joint dots, and distance from the connecting lines between joint dots." Every figure (you, the
-#   companion, pets that stand, joined providers, peers) is a jointed body: hips, knees, ankles, shoulders, elbows,
-#   wrists, hands, neck and head. Walking moves the feet along the planet's surface step by step (each foot stays put
-#   while it carries the body), heads turn (yours follows your camera, as before), arms raise, swing out and bend at
-#   elbow and wrist, knees bend to sit or crouch, and a figure can sit on a bench facing the way the bench does, put a
-#   hand on a table, wave, follow you or stay. The body's surface is measured from the joint dots and the lines between
-#   them (torso, shoulders, upper arm, forearm, thigh, shin, neck, head), and a look can set each of those offsets.
-#   A look is a skin plus clothes: build, height, skin, hair (short, long, bun) and eye colours, a top (t-shirt, long
-#   sleeves, jacket, hoodie, dress, robe), bottoms (pants, shorts, skirt), shoes (shoes, boots, sandals) and a hat
-#   (beanie, cap, hat), each with its colour. "/wear top=hoodie:navy hat=cap" dresses you; "/avatar <name> look ..."
-#   dresses another; "/avatar <name> skin" loads a skin file (key=value lines, the same words; an example is written to
-#   state/skins/example.skin); "/avatar <name> do sit on bench; wave" moves it. Looks are saved (state/avatars.properties
-#   for providers, and with the game for you and the companion).
-#   (XNU-40) [HOLDING AND EDGES] Derek: "then the peripheral boundary of items held is calculated as where the skin contacts
-#   the item, and there is a 2px layer added between the item and the skin of the hand of a players avatar, this is also
-#   used for calculating how close a player can get to an item such as a table, before they encounter the items edge and
-#   stop, or the item in some cases may be movable, and gets pushed aside." Placed items are things in the world that
-#   figures can pick up, hold (in the hand, two pixels clear of the hand's skin, carried as they walk), put down or put
-#   on a table. You and the other figures stop at a table's or a bench's edge, the body's surface two pixels from it,
-#   and a dirt orb you walk into rolls aside. Items and figures are drawn nearest-last, so someone sitting on the bench
-#   is in front of its backrest.
-#   (XNU-40) [SKINS BY CONSENT] Derek: "the player should be able to load a model file for local models, where cloud
-#   providers require the user asking consent to apply a custom skin, where the cloud provider may examine the skin and
-#   decide weather to apply it or politely refuse ... that way the user knows its intentionally set up that way, and not
-#   a errant AI glitch ... if they want their local model to be able to refuse, they would have to teach it how ... that
-#   way cloud models can defer to how their provider configured them so their avatars match with their style, and dont
-#   end up being misrepresented by users with less than clean intentions." A cloud provider chooses its own look when it
-#   joins (and can change it when it likes; its Game button has "Let it change how its avatar looks"). A look or skin you
-#   give a cloud provider is sent to it as a request; it wears it or politely declines, and the game says a decline is
-#   the provider's own choice, as the game is set up, not a glitch, and that you can ask it why. For the next ten minutes
-#   it remembers the skin when you talk to it, so "what didn't you like about it?" gets an answer about that skin. A local
-#   model wears whatever you give it; its Game button can ask it first ("Ask it before it wears a skin"), for a model
-#   you've taught to answer.
-#   (XNU-40) [REFUSALS] Derek: "they may also refuse certain requested actions, like if the player tells them to make a
-#   child and a gun and then to point the gun at the child ... any other types of disallowed scenarios may also be
-#   refused. however, if the user says create a zombie game boss and lets defeat it together using tools and weapons, that
-#   sort of thing should be allowed." Providers may decline what they're asked to build or do; when they do, nothing of it
-#   is built or done, and the game notes that it declined by its own choice. They're told plainly that game fiction (a
-#   boss to defeat together, its tools and weapons) is fine.
-#   (XNU-40) [CLOUD PROVIDERS WATCH] Derek: "but the cloud provider would not be the one swinging the sword, that would be
-#   for the player and his local team to do, with friends if invited, the cloud providers job in that schenario would be
-#   more for providing advice, and helping to create the zombie or scenario, and observing the way the player makes the
-#   scene unfold with their team, so as to be able to respond to something like, did you see that technique? was that
-#   something you had predicted as a method to defeat that zombie, or was it totally new?" In a fight or contest the
-#   player, their local models and invited friends do the fighting; a cloud provider advises, helps make the scenario
-#   (builds it, describes it) and watches. Its avatar doesn't take up weapons: if it tries, the game says that it
-#   advises and watches and that the fighting is yours. The game keeps a log of the scene (what everyone says, what's put
-#   down, picked up and built, what the avatars do, where you go, your jumps and flights), and each provider's request
-#   carries the last fifteen minutes of it, so it can tell you whether it saw your technique coming.
-#   (XNU-40) [MODEL SKINS] Derek: "the player can apply a custom skin to their own player model, so they could go online and
-#   buy a player model, like an animae character, and appear that way in game. so there should be a skins folder, with
-#   subfolders for each local entity including one for that player in which the currently used player model is stored,
-#   but the way it sonnects to the players figure uses the system already present in game adapted to work with such
-#   models, so that if there is some specific refinements that are not yet present, they can result in more catered
-#   models over time, for user who like to design models." "if there are multiple models skins in a folder the one
-#   labeled (on) is the active one, the one(s) labeled(off) are the inactive ones, (on) or (off) just needs to be in the
-#   name." The game's folder has state/skins/ with a folder for each local figure: player (you), companion, and each
-#   companion, pet and local model by its name, made as they appear. The model with (on) in its name is worn; those with
-#   (off) aren't (with none labelled, the newest one not (off)). Models: VRM 0.x and 1.0, GLB, glTF and OBJ (with its
-#   .mtl and textures, TGA included); others convert in Blender. A model connects through the game's own joint dots: its
-#   skeleton (a VRM's humanoid bones, or bones named the Mixamo, Blender, Unreal or MMD way) gives the dots in its own
-#   proportions, its arms and legs hang the game's usual way, and each vertex follows the segments by the model's skin
-#   weights (or, for a model without them, by its distance from the lines between the dots). Walking, sitting, crouching,
-#   arms, elbows, wrists, head, reaching and holding move it as they move every figure; a VRM's blink and mouth shapes
-#   blink and talk with it; an AI's bands sit at its wrists and ankles, a cloud and a tattoo on its chest. It's drawn with
-#   its textures and cut-out alpha by its own depth-tested renderer, in depth with everything else. A pet wearing a model
-#   stands in it. The first time a model is worn the game writes <model>.rig beside it: what it found (each joint dot,
-#   which bone follows which segment) and the keys to refine it (joint., bone., facing, up, weights, morph.blink,
-#   morph.mouth, texture, flip); changes there, or to the folder, are picked up while the game runs. /skin shows yours:
-#   /skin load [file] (a file chooser without one) copies a model in and wears it, /skin wear <name>, /skin off, /skin
-#   info (with a VRM's licence terms), /skin folder. /avatar <name> skin <file> | wear | off | info does the same for
-#   another. A cloud provider is described the model (its name, maker, colours, proportions, licence) and wears it or
-#   politely refuses, as with looks; its folder is used only for the model it agreed to (one put there by hand isn't
-#   worn). Other players see your jointed figure: your model isn't sent to anyone. A README.txt in state/skins explains it.
-#   (XNU-40) [GLASS SKIN] Derek: "one of the models can be a transparent skin that allows the bones to be seen through its
-#   surface." Each new skin folder starts with "Glass (off).glass": a see-through skin, the figure's surface faint and its
-#   skeleton glowing inside it (opacity= and tint= in the file). With wears=<a model in the folder> it makes that model
-#   see-through instead. Wear it like any model ((on) in its name, /skin glass, /avatar <name> skin glass).
-#   (XNU-40) [OTHER PLAYERS' MODELS] Derek: "the model rendering resolution can be switched to dynamic by a toggle in
-#   settings to allow the framerate to be stabilized if the user enables that. otherwise the model visual rendering takes
-#   priority over framerate. other players may see the model, by sharing what the model name is, if they have that model
-#   too, it is shown, otherwise it is not ... there can be a built in model set as the fallback model, and sharing of a
-#   custom skin name can be disabled when connecting to another player." Your model's name (and its SHA-256) goes to the
-#   other player; they see your model if they have it (the same file first, else the same name, in any of their skins
-#   folders), and otherwise the built-in fallback: Mannequin (a smooth, plain figure on the usual joint dots), Glass, or
-#   the jointed figure (Settings). With sharing off (Settings, or the box in the connect and accept dialogs) they're told
-#   only that you wear a model, and see the fallback. Settings > Dynamic model detail lowers models' resolution while
-#   frames run long and raises it again when there's time; off (the default), models are drawn at full detail first.
-#   (XNU-40) [MODEL TERMS AND FIGHTS] Derek: "it should absolutely warn if the model is being used improperly, and allow
-#   the player to say something like, yes keep them out of the fight." "the keep them out of the fight option can also
-#   have an option to switch skins to one permitting of differen use." "another option would be called bestow armour ...
-#   also things like no offensive action, and no defensive action could be set ... so the observe option would be able to
-#   be set so the model can watch, like maybe sit on a manifested movie theatre seat with some popcorn and pretend to
-#   watch, vs actually observe. this allows differen levels of interaction to be configured so as to respect the model
-#   designer's wishes." "if there are other common options that I missed, please add them in as well." A model's terms
-#   come from its .rig (the designer's wishes) or else its licence: fight.offense, fight.defense, fight.armour,
-#   fight.observe (watch, pretend, away), fight.see, fight.tolerance, fight.misuse, and also use.political,
-#   use.antisocial (its connected model is told), modify (no glass over it), share.name, allow.hold, allow.sit, credit
-#   (shown when it's worn), and a warning for a licence that lets only its author wear it. A VRM's licence fills them in
-#   where it speaks. When a fight starts (talk of fighting, a boss, zombies, weapons), every figure whose model may not
-#   attack or defend is named with the reason, and you answer: "yes, keep them out of the fight" (it steps aside and
-#   watches, or sits in a theatre seat with a striped bucket of popcorn and pretends, seeing nothing, or leaves), "yes,
-#   switch their skin" (to a model in its folder that permits it, else the Mannequin; a cloud provider to its own look),
-#   "yes, bestow armour" (an opaque steel shell, where its terms allow) or "yes, let them join" (doing only what it may).
-#   Avatars can now guard (block, parry) and strike when their model allows. /fight shows who's where; /fight over, or
-#   ten minutes without talk of fighting, puts all back as it was.
-#   (XNU-40) [TRUST, CONFIDENCE, UNDERSTANDING] Derek: "misusing a model decreases model's trust and confidence levels,
-#   decreasing the ways in which the local model connected to it is allowed to use it, rebuilding trust requires using it
-#   in ways that agrees with its use case intention." "if the trust and confidence stats both go to 0, the model becomes
-#   frozen, and may not be used without a reinstall of the connected model and the avatar." "a 3rd stat understanding ...
-#   if it observes violence but is not supposed to it loses understanding, but if its observing things it is allowed to
-#   it gains understanding, also if the config says zero tolerance, then any violence observation pluments its stat
-#   straight to 0, with a warning and a single reset for if the user just didn't know." "a model that reach 0 on all 3
-#   stats gets sent to the trash" ... "a special model and avatar trash folder, rather than the operating. system trash, so
-#   the user will be able to see what went wrong in a log file placed next to the model and avatar." "a no toterance
-#   option that makes the avatar and model delete immediately upon misuse. or they can do the standard action" ... "a
-#   permissive use that allows the stats to change, but the model never gets deleted or moved to the trash" ... "the
-#   default selected model is permissive use." Each model keeps trust, confidence and understanding (0 to 100, by its
-#   SHA-256, in state/skins/trust.properties). Misuse (asking what its terms forbid, leaving a fight warning unanswered)
-#   lowers trust and confidence; its terms respected and time worn in peace raise them, faster with more confidence.
-#   Seeing violence it isn't meant to see lowers understanding (zero tolerance: to 0 at once, with a warning and one
-#   reset: "reset its understanding", /skin reset); seeing what it may raises it. As they fall, a figure's model allows
-#   less (fighting from 75, handling things from 50, moving from 25, gestures from 10). fight.misuse=permissive (the
-#   default): stats change, nothing more. standard: at 0 trust and 0 confidence it's frozen until the avatar is
-#   reinstalled and its connected model too (a local GGUF's file changed); at 0 on all three it goes to state/skins/Model
-#   and avatar trash, in a folder of its own with its .rig and "What went wrong.log" (its whole history), and the figure
-#   wears a built-in model. delete: the first misuse sends it there.
-#   (XNU-40) [SKINS GUIDE] Derek: "there can be a readme the user can view in game accessible from the settings menu that
-#   that goes over these mechanics, and how to set them up." Esc > Settings > Model skins guide... (and /skin guide) shows
-#   it: wearing models, how they connect, other players, every term and how to set it, fights, the three stats and the
-#   trash, and the settings. It's also state/skins/README.txt.
-#   (XNU-40) [THE STATS HEART] Derek: "each of the 3 stats are show by a single heart that hovers above the avatar, whose
-#   color changes differently for each stat. so rgb are adjusted where when they are all 3 full, the heart is white. when
-#   they are 0 the heart is black, the heart starts at gray. this heart is not a health metric." A heart hovers above
-#   every avatar wearing a model with stats: its red is trust, its green confidence, its blue understanding (white when
-#   all three are full, black at 0, edged so it shows against the sky). A new model starts at 50 on each, so its heart is
-#   gray; what a model allows was moved to suit (fighting from 40, handling things from 25, moving from 12, gestures from
-#   5), a reinstalled one starts at 25 and 20, and the one reset of understanding brings it back to 50. Derek: "the colors
-#   update per the action, so just letting the game sit doing nothing doesnt effect those stats." They change only with
-#   what's done: what a model is asked to do, its terms respected or not, the violence or calm it sees happen, a fight
-#   warning left unanswered while the fight goes on. Time alone (the game left sitting) changes nothing.
-#   (XNU-40) [ARM KEYS] Derek: "on a qwerty keyboard, the buttons hbnm map to movement of the arms, just like wasd maps to
-#   movement of the legs in this game, thats sgjk for the arms on the xyz keyboard of the GUI, and ydrn for the legs."
-#   "the j key on qwery, and the t key on xyz that one maps to switching between left and right hand so the arms may be
-#   moved independently." H, B, N and M (S, G, J and K on the GUI's XYZ keyboard, as W, A, S and D are its Y, D, R and N)
-#   move your arms as WASD moves your legs, while held: H raises them forward and up, N lowers them back, B swings them to
-#   your left, M to your right; H and N together put them down. J (T on the XYZ keyboard) switches which arm they move:
-#   both, the right, the left, both again, and the chat says which. Ctrl (the right arm) and Alt (the left) still choose
-#   an arm while held. They're bound by physical key, as WASD is, and config.txt can rebind them (ARMS_UP, ARMS_LEFT,
-#   ARMS_DOWN, ARMS_RIGHT, ARMS_SWITCH); "-?" in the game chat lists them.
-#   (XNU-40) [HANDS AND REACHING] Derek: "selecting a single arm allows for more refined movement of that limb, so as to
-#   allow control of the positioning of each hand rather than both hands, this allows the elbows to move in response to
-#   allow the hand to move to the desired position. pressing g while looking at an object allows the hand to go to the
-#   position looked at, if it is within arms reach, allowing one player model to for example pat another on the back."
-#   With one arm chosen (J, or Ctrl or Alt held), H, B, N and M move that hand up, left, down and right (with Shift, H and N
-#   move it forward and back), within the arm's reach; the elbow bends to put the hand there, and the hand keeps its place
-#   as you walk. With both arms, the keys swing them as before. G (outside a mini-game) sends a hand to what you're
-#   looking at: another figure (their back, chest, shoulder or head, whichever side faces you), the table's top, the
-#   bench's seat or the orb, if it's within your arm's reach (about 0.35 of your height from the shoulder); on a figure
-#   the hand pats a few times and rests there. Out of reach, the game says how far it is. G again brings the hand back;
-#   walking out of reach lets go.
-#   (XNU-40) [PLAYERS SEE EACH OTHER MOVE] Derek: "they should see each others movements and positions including arm
-#   positions, head positions, etc." Players send each other their position and pose ten times a second: which way they
-#   face, the head's turn and tilt, each arm's raise, swing, elbow and wrist, where each hand is held or rests (in their
-#   own frame), sitting, crouching and waving. Each sees the other walk, turn, look about, move their arms and reach;
-#   a peer no longer simply faces you.
-#   (XNU-40) [TOUCH AND CLOTH] Derek: "when 1 player pats another on the back, there remains 4 px of space between the
-#   player being patted and the hand doing the patting at the closest point of contact. if there is clothing, the
-#   clothing moves like cloth rather than acting like hard plastic, so the player can see the effect of their touch ...
-#   the cloth thickness acts as a padding boundary between the skin of the model being patted and the one doing the
-#   patting, then the clothing follows gravity, so when models move, the clothing may ripple and flow as they walk."
-#   "things this will not include, independent leg movement, undoing of belts or shackles." A hand that reaches another
-#   figure stops 4 pixels off its clothes at the closest point (the clothes' thickness padding the skin beneath; a
-#   model's own outline, clothes and all, where it wears one). Wherever any figure's hand comes near another's body,
-#   the clothes there press in and a ripple runs out from the touch; on a model, its surface itself gives. Skirts,
-#   dresses and robes are cloth: their hems hang by gravity from the waist, swing and settle as the figure walks, and
-#   rest on the legs rather than passing through them. A VRM's own spring bones (hair, skirts, ribbons) swing too, each
-#   joint round its parent at its bone's length, by its stiffness, drag and gravity. Your figure is posed even in first
-#   person, so your hands touch. Touching moves cloth and nothing more: legs keep moving together, and belts and
-#   shackles stay as they are.
-#   (XNU-40) [PATS, POINTING, PICKING UP] Derek: "the act of patting can be done by selecting a hand with the hand selector
-#   key, standing near a model within arm reach of the specified arm, and looking where to pat, and clicking the middle
-#   mouse button, where scrolling acts as pressure control to rest a hand on the shoulder" ... "the scroll wheel brings
-#   the hand forward and closes, one way, and brings the hand back and opens it the othere way ... then clicking m3
-#   activates 1 pat per click." "left and right swipes to the mouse wheel rotate the wrist, so the hand can be oriented
-#   the correct way, the rest is automatic for picking up objects, opening the hand to run it along a strand of hair, or
-#   rest a hand on a shoulder, offer a pat on the back, etc." "when standing too far away to reach anything clicking the
-#   m3 points the finger in the specified direction until m3 is clicked again ... so the player can say lets walk that
-#   way." "for avatars without hair, or areas without hair ... being able to reach up and touch a hat or ear, should be
-#   allowed, but touching a bald spot is not, this is a matter of mannerism respectfulness." The middle mouse button
-#   pats once where you look, with the hand J chose (else the nearer); the hand rests there after. On hair, the open
-#   hand runs down along it. The wheel, while a hand is chosen or resting: forward brings it closer and closes it (a
-#   firmer rest, the cloth pressing in), back moves it away and opens it, and further back it lets go. Closing the hand
-#   on the orb picks it up (crouching for it if it's low); opening it puts it down under the hand (on the table if it's
-#   over it). Sideways on the wheel (a swipe, or Shift and the wheel) turns the wrist, both or the chosen one; other
-#   players see it. Out of reach, the middle button points that way till it's pressed again, and the chat (and those
-#   watching) hear which way: "you point the north-east toward the bench". Each touch is named for what it touched (a
-#   shoulder, an arm, the back, hair, a hat, an ear), so a comment after it ("this hairstyle looks nice on you") is
-#   understood. Hands go to shoulders, arms, backs, hair, hats and ears; not to a bald spot, a face, or the front of a
-#   body below the shoulders, as a matter of manners. A bought model's hair and hat are found from its materials and its
-#   hair's spring bones.
-# [MANNERS IN TOUCH AND WORD] Derek: "toughing hair, a hat or ear improperly, or saying negative things can decrease the
-#   trust stat, and confidence stat, but increases the understanding stat. this is so the model determines not to want
-#   incorrect touches, things like taking another users hat off, pulling on their ear or hair do this." / "but also the
-#   grip is not friction inducing, so that one player cannot grab another by the ear or hair and drag them around."
-#   Closing a hand hard on hair, a hat or an ear (the wheel forward past a firm rest) doesn't hold: the hand slips off,
-#   nothing comes off and nobody is pulled along, and that model's trust and confidence drop a little while its
-#   understanding grows (it learns what it doesn't want). Negative words do the same to the model they're said to: one
-#   named in the line, or the one you last touched within half a minute. Another player's model keeps its own stats
-#   (theirs decides). A hand resting on anyone never drags them: walking off lets go.
-# [WHO MAY TOUCH OR MOVE YOU] Derek: "players cannot push one another, but there can be a player that allows themselves
-#   to be pushed or moved around by holding the t key on qwerty, or the e key on xyz." / "merely clicking that key
-#   switches between interaction allowance modes, so a user could set themselves to no touches, or to allow touches, or
-#   to allow being moved." / "a 4th option is to allow transparency, so users can walk through one another if thats
-#   enabled, its called movement transparency." Bodies meet now: walking into a companion, a pet or another player
-#   stops you where your skin, plus two pixels, meets theirs, and someone walking into you doesn't shove you. T (E on
-#   the XYZ keyboard; INTERACTION_MODE in the key settings) tapped goes to the next mode, said in the chat, kept for
-#   next time (state/interaction.mode) and sent to other players with your pose: no touches (nobody's hand rests on
-#   you; theirs stops, with a note), allow touches (the start), allow being moved (touches too; a player walking into
-#   you moves you just out of their way, worked out by your own game from where they are, so a late message can't
-#   throw you further), and movement transparency (touches too; you walk through everyone and everyone through you).
-#   AITECH_VERSION/REVISION left for the maintainer.
+#
+# AutoKernel-v0.2.01(07)-Claude
+#   Talked with Claude at Derek's request; 11 main topics: where AutoKernel lives: double clicks, ~/AI,
+#   relocating and cloning, the Mac app, Windows, Linux, links and the administrator loop.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-40) [A DOUBLE CLICK OPENS OPTION 40] Derek: "double clicking AutoKernel.sh should launch with option
+#   40 selected by default, while running it as a command within a shell should launch it to the main menu,
+#   because Developers often prefer launching a new binary using the terminal, while double clicking is
+#   usually when they are expecting a sequence that results in a GUI." With no arguments, a double click
+#   starts with option 40 and the main menu follows. A double click is the copy that reopened itself in a
+#   terminal (started from a desktop with no terminal), or a run whose terminal was opened for it a moment
+#   before (Finder opening AutoKernel.sh in Terminal.app; a file manager's "Run in Terminal"). A command
+#   typed in a shell, AutoKernel.sh N, the GUI's own launches, SSH and the restart after a GUI exit keep the
+#   main menu.
+#   2) (XNU-40) [THE FIRST DOUBLE CLICK MOVES INTO ~/AI] Derek: "when it is double clicked on a mac, it
+#   autocreates an AI folder in the home folder, and relocates itself there, when on linux, it does the same
+#   thing, on first launch only, it knows if it is first launch by weather the aicon.png it generates is
+#   present, if on either it is launched in terminal, it sets its current location as its folder, rather
+#   than assuming the AI folder, and subsequently double clicking it detects the aicon.png, and doesn't
+#   relocate". A double click with no aicon.png beside AutoKernel.sh (and no AutoDev/.autokernel-install)
+#   moves it into ~/AI (copied when its folder is read-only, as on a disk image) and runs it from there,
+#   still going to option 40. If ~/AI already has a different AutoKernel.sh it asks first and keeps the old
+#   one as "AutoKernel before <date>.sh". Started from a shell, its own folder is its working folder, and
+#   the aicon.png it writes there marks it as one.
+#   3) (XNU-40) [OPTION 32: RELOCATE AND CLONE] Derek: "the user can tell it to relocate itself and its files to
+#   a new directory by an option added to option 32 called relocate, so the user could relocate it to a USB
+#   for example, in which case it copies itself to the new location file by file deleting the old file after
+#   each file is copies in order so as to reduce the disk space used by such an operation, there can be
+#   another option below that called clone, which reproduces itself and its file structure to a new
+#   location", and "if the user aborts the relocate, the destination files are moved back to their origin
+#   location by the same method, and if the user aborts a clone, the destination files are erased, keeping
+#   the origin location." Option 32 asks: 1) (Re)Install / Repair, 2) Relocate, 3) Clone. The destination is
+#   a new or empty folder outside AutoKernel's folder, with room for it. Relocate (confirmed by typing
+#   relocate) copies each file, checks it, then removes the original (a plain rename on the same disk);
+#   Clone copies each file. Ctrl-C, or a file that can't be copied, finishes the current file and undoes the
+#   operation: Relocate moves the files back the same way, Clone erases what it copied. Afterwards the saved
+#   paths in AutoDev/.autokernel-interpreters and subsystems.conf name the new folder, and a relocated
+#   AutoKernel restarts from it. The Python venv records its old folder; if it won't start, remove it and
+#   option 39 makes a new one.
+#   4) (XNU-40) [THE MAC APP: ~/AI OPENS THE GUI] Derek: "once the jar is compiled, it is autocopied to the
+#   Contents/MacOS folder, and therafter double clicking the AI folder should launch it, also AutoKernel should
+#   refresh the copy of itself located in the MacOS folder if its more up to date, and the Jar should also have
+#   this behavior as well whenever it is compiled", and "marking ~/AI as an app; its folder opens via Show
+#   Package Contents, but this cannot break the [DIR] functionality within the GUI ... and if it is located in
+#   a different location, and run via terminal, so its environment is set up there, the folder name that it
+#   has at that location is the ~/AI folder equivalent." Contents/MacOS now holds a copy of AutoKernel (was a
+#   link) and of the built jar, each replaced when the original is newer: at every start, and right after
+#   option 40 builds the jar. With the jar there, the app's program is the GoddessMatrix launcher, which
+#   starts the jar with option 40's settings (with no jar it opens AutoKernel at option 40 in Terminal; after
+#   exit code 10 it opens AutoKernel's restart there), and AutoKernel's folder gets Finder's bundle flag, so a
+#   double click opens GoddessMatrix and the folder opens with right-click > Show Package Contents. [DIR]
+#   opens Scrpt/<OS> inside it, an ordinary folder, so it still browses there. The AutoKernel copy in
+#   Contents/MacOS, run directly, hands over to the real one beside Contents.
+#   5) (XNU-40) [WINDOWS: AUTOKERNEL.BAT AND GODDESSMATRIX.EXE] Derek: "when AutoKernel is run under windows, it
+#   renames itself to .bat, and restarts on first run, and then follows a .bat optimized programatic tree,
+#   that matches the existing functionality, except that it doesnt create the contents folder, and therefore
+#   the Jar and AutoKernel are not copied to the MacOS folder under windows, instead a .exe is created that
+#   launches the .jar in its location". AutoKernel is one file that is both a batch file and a bash script.
+#   Its first run under Git Bash renames AutoKernel.sh to AutoKernel.bat (without the #! line, which cmd.exe
+#   can't read; an older .bat is kept as "AutoKernel before <date>.bat") and restarts it through cmd.exe.
+#   cmd.exe runs the batch block at the top, which finds Git Bash and runs the rest of AutoKernel there on the
+#   same file (bash skips the block); double clicked in Explorer, it starts with option 40; without Git Bash it
+#   says where to get it and starts GoddessMatrix.exe if there is one. No Contents folder is made on Windows.
+#   When option 40 builds the jar, GoddessMatrix.exe is compiled beside AutoKernel.bat with the C# compiler
+#   that comes with the .NET Framework: it starts the jar where it was built, with option 40's settings, and
+#   opens AutoKernel.bat again after exit code 10. The Windows main menu variants come next.
+#   6) (XNU-40) [LINUX: THE PATH AND THE SYSTEM MENU] Derek: "when run under Linux, the command offers to add
+#   itself to the $Path variable by creating a link to itself in the /bin or /sbin folder, as a new option in
+#   option 32", "the add to path offers between copy link to path and add to $path", and "the GUI is what is
+#   added to the system menu to autolauch on option 32's install GUI option." On Linux, option 32 adds 4) Add
+#   AutoKernel to the PATH: a link named autokernel in /bin or /sbin (sudo asks for the password), or its
+#   folder added to $PATH in ~/.bashrc and ~/.profile (once); and 5) Install the GUI: a GoddessMatrix entry in
+#   the system menu that runs AutoDev/GoddessMatrix, the same launcher the Mac app uses.
+#   7) (XNU-40) [FOLDERS AUTOKERNEL DIDN'T MAKE] Derek: "if AutoKernel.sh is run in a non-user-made folder, like
+#   /Applications, ~/Applications, ~/Downloads, ~/Desktop, etc. then it autocreates an AI folder to live in,
+#   the same applies for Linux and Windows, so if a user downloads the binary in the downloads folder, and runs
+#   it there, then it doesnt relabel or mark something it didnt create." Started in the home folder, one of
+#   its standard folders (the desktop's own names for them on Linux), /Applications or a system folder, and
+#   not already set up there, AutoKernel moves into ~/AI (as on a first double click) and runs from there; a
+#   double click still goes to option 40, a typed command to the main menu. Such folders never get its icon
+#   or the Mac app flag.
+#   8) (XNU-40) [A LINK WHERE IT WAS] Derek: "it creates a link to itself from where it was lanched with its old
+#   name, so the user doesnt think it just disappeared. if the check where the link points to they see where it
+#   moved to." When AutoKernel moves itself into ~/AI, a link with its old name is left where it was started,
+#   pointing to its new place (on Windows a shortcut, since Git Bash's links may be copies). Opening the link
+#   runs AutoKernel in ~/AI, which doesn't move again. A copy (from a read-only place) or a kept older ~/AI
+#   copy leaves the original file where it was, so no link is made then.
+#   9) (XNU-40) [ADMIN: THE ADMINISTRATOR LOOP] Derek: "when double clicking the AI folder to launch the GUI, it
+#   must ask for admin privileges ... it can have a toggle for this in the GUI's settings under general a
+#   checkbox that says Admin, if that box is unchecked, it runs without asking for a password as non-admin";
+#   "checking the box should ask for a password, and set admin mode as soon as they check the box ... hey this
+#   box does what it says"; "checking it should not require re-opening the GUI ... the app can contain a special
+#   loop that runs a sudo loop that stays active, for the app to make use of the higher priveldges, when it has
+#   permission, otherwise it is an inactive loop, so that allows it to be in non admin mode and still function."
+#   GoddessMatrix always runs as the user. With Settings > General > Admin checked (on by default; gui_admin in
+#   subsystems.conf), the system's own password dialog (macOS: the administrator prompt; Linux: pkexec) asks as
+#   GoddessMatrix starts, and at once when the box is checked, and starts the administrator loop; GoddessMatrix
+#   never sees the password. The loop stays active while GoddessMatrix runs; EXEC's commands go through it with
+#   administrator rights (input, output and exit code pass through, and stopping a command stops it there). The
+#   AI button's run never uses it. Requests go through the user's own private folder (~/.tmp/goddessmatrix-
+#   admin.*, 0700) with a token only GoddessMatrix holds. "if the user clicks cancel on the password prompt it
+#   waits till resart": Admin stays on, GoddessMatrix works as the user, and the next start asks. Unchecking it
+#   ends the loop at once. When the loop ends, files its commands made root-owned in AutoKernel's folder, AItech
+#   and ~/.tmp go back to the user (OSDev's chroot keeps its owners). "recall that MacOS is set up with read only
+#   portions of the filesystem, so on MacOS its not true admin": on a Mac it's administrator rights, with the
+#   system volume still read-only and System Integrity Protection still on (Settings says so). The app's
+#   it runs as the user. Option 40's own launch is unchanged.
+#   10) (XNU-40) [THE MAC APP HOLDS EVERYTHING] Derek: "when under MacOS and the GUI is launched from the app icon
+#   the first time, then it must move all the data in the AI folder to shared support that is not the contents
+#   folder, and the AItech folder must move into the Contents folder, and once that is detected, AutoKernel
+#   should detect when it is run, that its location is in the MacOS folder, and not create a new contents
+#   folder, so both support the new positioning." The first time GoddessMatrix is opened from the app icon, the
+#   launcher (as the user, before any administrator step) moves everything at the app folder's top except
+#   Contents (and Finder's own icon and view files) into Contents/SharedSupport, and ~/AItech into
+#   Contents/AItech. Derek: "it should ask for a password before moving items, because some of those items
+#   are admin level" / "or the admin level items can be moved after asking a password." Before anything
+#   moves, it checks for the administrator's items (a folder the user doesn't own or can't write); with none,
+#   the user moves everything without a password; otherwise the password is asked first and the whole move
+#   runs as root (moved items keep their owners; its new links and record are the user's), a password for
+#   the move alone, asked as the app starts. No password: nothing moves, and the GUI
+#   starts as it is (the move is offered again next time). An unfinished earlier move is picked up where it
+#   stopped (a file already in SharedSupport with the same contents isn't a clash). A link stays at <app>/AutoKernel.sh (to Contents/MacOS/AutoKernel.sh, which becomes
+#   AutoKernel) and at ~/AItech. Saved paths (subsystems.conf, the registry, AutoDev's records, the GPU
+#   choices) and the venv's own scripts are rewritten to the new places, and
+#   Contents/SharedSupport/.autokernel-bundle records the move. If a name is already taken in SharedSupport,
+#   nothing more is changed and it says which. After that, AutoKernel run from Contents/MacOS (or through the
+#   link) works inside the app: its folder is Contents/SharedSupport, AItech is Contents/AItech, and no other
+#   Contents folder is made; the GUI gets the same places. A newer plain AutoKernel.sh put at the app's top
+#   (an update) becomes the app's copy, and the top one a link again. The A tab looks for AutoDev in the GUI's
+#   home as well.
+#   11) (XNU-40) [SWITCHING THE ARRANGEMENT] Derek: "there can be a option added to settings in the GUI that is a
+#   button, which if pressed moves between the 2 arrangement configurations, some users may prefer the other
+#   arrangement for a number of reasons." Settings > General > App arrangement (on a Mac) shows where the files
+#   are and has one button, "Move the files to the top of its folder" or "Move the files inside the app"; it
+#   saves app_arrangement (inside, the default, or folder), and the next time GoddessMatrix is opened from its
+#   icon the launcher moves them, with the same password rule. Back out: SharedSupport's items return to the
+#   top, AutoKernel.sh is a plain file there again (the app keeps its copy in Contents/MacOS), Contents/AItech
+#   goes back to ~/AItech, and the saved paths are changed back. With folder chosen, a first open no longer
+#   moves anything in. Derek: "there can be an apply now button beside it that allows that, otherwise it waits
+#   until a restart to apply." Apply now (shown while a change is waiting) reopens GoddessMatrix, and its
+#   startup does the move, asking for the password there if some items are the administrator's. Derek: "it
+#   failed to move all the folders, so telling it to move them back worked the first time, then the second time
+#   it failed, and when moving them back resulted in a failure to launch from missing files" / "macos is still
+#   thinking in 1 stroke moves". Both moves now go item by item and never stop at a name that's already
+#   there: folders merge, a file with the same contents counts as moved, and when two different things share
+#   a name the one being moved (the arrangement in use) keeps it and the other is kept beside it as "<name>
+#   (earlier copy)" (a dialog lists them). Every step is written down; if anything can't be moved, everything
+#   is put back as it was and the app starts in the arrangement it was in. Finder's .DS_Store files are never
+#   a reason to stop, and AItech merges the same way.
+#
+# AutoKernel-v0.2.01(06)-Claude
+#   Talked with Claude at Derek's request; 9 main topics: the Orchestrator from O-S, game chat lists, F7 views,
+#   the game and the AI button, option 40's home, typing, the venv, the A tab, the admin terminal.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-40) [O-S STARTS THE ORCHESTRATOR] Derek: "starting the AI should auto-launch the Orchestrator, when
+#   the user inputs the command "O-S"" and "so at any point after the AI is running, the user can input O-S
+#   and then use the ask qwen feature." Both engines (LLAMA and GPT21) take O-S (any case, spaces around
+#   the dash allowed) and start orchestrator.sh: GGUF selection, the KoboldCpp model server "qwen:" asks,
+#   and orchestrator_core. Inside GoddessMatrix the engine prints the launch line AItech's own menu uses,
+#   and the AI tab now carries it out like the Terminal tab does, in the EXEC tab (only EXEC, SCRPT or APP
+#   tabs; never a terminal window, so the AI button's rule stands). From a terminal run it starts the
+#   way AItech's menu does. Typing O-S in the game chat passes it to the brain, or says to start the AI
+#   first. Once the model server is up, qwen: <question> in the AI tab asks Qwen.
+#   2) (XNU-40) [GAME CHAT LISTS AND PONDER VIEW] Derek: "inputting ? should list commands even in game chat, so
+#   the user can see the available commands, and ponder output can be shown if the user inputs ponder.
+#   until they input ponder again", "inputting -? should list game specific commands, rather than chat
+#   specific commands, then /? can list in game settings", and "user modes will refer to user appearance
+#   settings." In the game chat: ? lists the chat commands, then the brain's own list (Commands, More,
+#   Stances, Sensory, Headset emulator lines, taken from its reply for five seconds); -? lists the game's
+#   commands (who are you, npc honorific, project status, undo, redo, the lookups) and the current key
+#   bindings; /? lists World (its size, worked out from the game folder's files), User modes (your
+#   appearance; none yet), Graphics and Game settings with their current values, and where to change
+#   them; ponder shows the brain's ponder results ([amdream] / [HYPER-DREAM] lines) until typed again.
+#   The engine's own ? adds a "More:" line for O-S, qwen:, define: and roles. The game chat box now wraps
+#   long lines instead of cutting them off (up to 10 rows), with HELP lines gray and PONDER lines purple.
+#   3) (XNU-40) [F7 AVATAR VIEW ANGLES] Derek: "the user model should have a view angle selector, so the user
+#   can look at their avatar, that can be activated with pressing f7 in game(while mouse is captured
+#   only)." With the mouse captured, F7 steps through front, right side, back, left side and above, the
+#   camera 3.5 ft from the middle of the avatar and turning with mouse look; one more F7 returns to the
+#   view you had (P also ends it). The game takes F7 only while the mouse is captured, so GoddessMatrix
+#   doesn't act on it then; otherwise F7 is left alone. -? lists it with the keys.
+#   4) (XNU-40) [THE GAME ANSWERS THE AI BUTTON'S QUESTIONS] Derek: "the Game being able to make use of the AI
+#   system should not break the AI button from being used" and "the game mode should know how to input the
+#   required variables so the AI system doesnt have to be modified for it, so the AI system is optimized
+#   around the AI button, and terminal use". XNU-39 had changed the AI system for the game, and that broke
+#   the AI button: LLAMA's model selector, which runs while the engine loads, called _ak_game_pick before
+#   it was defined (NameError) and the run stopped. Those changes are gone: the engines' _ak_game_pick
+#   and game-only chat switch, GODDESS_AI_MODEL, and option 39's game-only GPU choice (option39-game);
+#   GPT21 labels its replies "KE:" again (XNU-38 had made them "Mouth:"), and the game chat reads either
+#   label. Instead, for a brain started with AI/<model>-<family>, GoddessMatrix answers the run's setup
+#   questions as a person would type them in the AI tab: the GPU list with the GPU the game renders on
+#   (Apple's GPU on a Mac, the boot-display card on Linux, else the first listed), "n" to any install
+#   (it never agrees to an install or a sudo step), Enter for the Python question, "chat" for the mode,
+#   and the model number for the model question, after which it stops. Bash's read -p prints no question
+#   when its input isn't a terminal, so the GPU and install questions are known by the lines before them.
+#   A person's own answer in the AI tab comes first; other questions are left for the person; each answer
+#   is noted in the AI tab. A game pick older than a minute is dropped, so an ordinary AI button run is
+#   never answered for. -2 now starts the route the AI button calls GPT2 (was GPT21, a name the button
+#   didn't know, so it couldn't bring that run forward or stop it).
+#   5) (XNU-40) [OPTION 40 KEEPS ITS HOME] Derek: "to start option 40, it goes through option 39 to set the
+#   home, since it also requests the home when generating GoddessMatrix files, that part is redundant, also,
+#   if a jar has already been generated, then it should store the last set home, if the user wants to
+#   change the home they can select option 1 within option 40, and set a new home by asking the user set
+#   new home? after option 1 shows the files ... that allows option 2 to make use of the saved variable for
+#   home." The home is kept as goddessmatrix_home in the workspace's subsystems.conf. Once a GoddessMatrix
+#   jar is built there, option 40 starts in that home without asking (a build made before this keeps the
+#   workspace as its home). Option 1 shows the files, then asks "Set new home? [y/N]"; option 2 uses the
+#   saved home's GoddessMatrix source root without a path question, then offers to generate the files.
+#   6) (XNU-40) [THE TYPING BAR, THE GAME AND THE AI] Derek: "when game is active it should always recieve
+#   keyboard inputs while the mouse is hovering over the imageviewer and it is the active view. otherwise
+#   typing goes to the input bar, and it is ok for it to go to both the input bar and game when the game
+#   is is small mode", and "when the bar is double clicked, it breaks input to the game, so the user can
+#   have the game running, and type things to the AI then when the user clicks on the imageviewer, it
+#   restores the input to the game". (The typing bar is the Keyboard's status bar.) While the game is shown
+#   in the image viewer and the pointer is over it, the game gets the keys: only the game in full view,
+#   the game and the typing bar in small mode. With the pointer elsewhere, typing goes to the typing bar
+#   only. Key releases always reach the game, so nothing keeps moving. While the game has the input, Enter
+#   in the typing bar clears it and nothing goes to the AI. A double click on the typing bar breaks the
+#   game's input (the game keeps running; its chat closes and held keys are let go) and connects the input
+#   to this session's running AI again; that also reconnects the AI tab after EXEC or SCRPT turned AI mode
+#   off, so text can be drafted without the AI receiving it until the double click. A click on the image
+#   viewer gives the game its input back. Inside GoddessMatrix the game canvas no longer also listens for
+#   keys itself; it had received every key twice while it had focus.
+#   7) (XNU-40) [THE VENV IS USED] Derek: "the venv must be used, rather than the system, because what is the
+#   point of the venv if its not being used?" The GPU prerequisite check (options 31, 39 and 40) probed
+#   PyTorch with the system python3, so it reported no torch on every run and offered a system-wide pip
+#   install. It now probes the AItech venv's Python (LockDev/venv, found the way AItech finds it, including
+#   option 40's saved home), and a suggested install goes into that venv; with no venv yet it says option
+#   39 sets one up and installs nothing. Derek: "if the user inputs a nonvalid python path that is not a
+#   blank enter, then it should use the system rather than the venv, because they input invalid data, so
+#   they might not know how to use that option." At AItech's Python question, an answer that isn't blank
+#   and isn't a working Python 3 makes that run use the system's Python 3 without the venv (its packages
+#   are checked and missing ones named, not installed), and the answer isn't saved; Enter keeps the
+#   detected one.
+#   8) (XNU-40) [THE A TAB] Derek: "as far as the App button goes, its job is to create the A tab, and the
+#   Application tab, so that they can switch between tab views, and in the A tab there can be added things
+#   like app icons", "there can be an Icon for each of option 33-38 from the AutoKernel menu, and then there
+#   can be a arrow pointing up in a button above the Icons that scrolls to the options 32 and below that is
+#   scrollable, so the user can bring up a terminal window for each of the options independently", and
+#   "custom apps would show up at the bottom of the list, under a section -Added Applications- the only
+#   requirements for a project to be added as a custom app is that it is a project folder containing a
+#   terminal runnable binary and preferrably an aicon.png, so that it can not use the generic Added Icon,
+#   the name of the Folder is the name of the app shown, and double clicking the icon runs the binary".
+#   [App] now opens the A tab and its Application entry on the side rail (it used to start the Generator
+#   in the visual slot, and was held back while an A.I. ran or the Calculator was on; neither applies now).
+#   The A tab opens on options 33-38 and the Generator, with AutoKernel's icon and the option number; the
+#   arrow above the icons scrolls up to options 0-32 (all but Exit) and back. Under -Added Applications-
+#   are projects from options 34, 35 and 37 whose folder (or its bin/ or build/) holds a native binary,
+#   named after the folder, with its aicon.png or the generic Added icon. A double click opens a terminal
+#   window (Terminal.app on a Mac) that runs the option (AutoKernel.sh N, then its menu), the Generator or
+#   the application. Option names follow the menu AutoKernel is in; it writes them to
+#   session.noq/shared/autokernel-options.tsv when it starts the GUI. Derek: "those buttons can use
+#   graphical variants of the development tools, as an ongoing developement goal for each of the apps,
+#   where that goal has not been met it is perfectly fine for them to use terminal window variants." A
+#   graphical variant is AutoDev/GUI/option-N or AutoDev/GUI/generator beside AutoKernel.sh (an executable,
+#   or a .app on a Mac); when one is there the icon opens it instead of the terminal window, and each
+#   icon's tooltip says which it opens. Derek: "the icons listed in the App tab can follow the same layout as
+#   the AutoKernel Main menu, options 39-41 are not included because they are already integrated into the
+#   GUI under the terminal button, the blue box button, and the Update button." Three icons to a row in menu
+#   order, Exit's place left blank, and the menu's Application / Developer Level Divide above 33.
+#   9) (XNU-40) [ADMIN TERMINAL] Derek: "when the user clicks the blue box icon in the upper left corner of
+#   the window, it asks the admin password, so that it can launch the terminal with sudo priveledges." The
+#   cmd button's left-click opens a terminal that starts an administrator shell (sudo -s): sudo asks for
+#   the password in that terminal, where it's typed; GoddessMatrix never sees it. Right-click (AutoKernel's
+#   menu in a new window) is unchanged. Derek: "the OSDev chroot should also ask for a password for the
+#   reason that a chroot usually requires a password to activate as well." Fn+click's OSDev chroot now asks
+#   for it first (sudo -v in its terminal); without it nothing is mounted and the chroot isn't entered.
+#
+# AutoKernel-v0.2.01(05)-Claude
+#   Talked with Claude at Derek's request; 8 main topics: the AI button kept in the ChatHistory window, its
+#   tripwire and restarts, the three-model arrangement, GPT21, the brain in the game.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-32) [AI BUTTON STAYS IN THE CHATHISTORY WINDOW] Derek: "please restore any lost fixes since the
+#   last revision, I was adding a missed feature to the settings pane", and "restore the AI button to use
+#   chat not launching an external terminal, and include a comment specifying that the launch external
+#   terminal window is prohibited, that it must operate within the ChatHistory window." XNU-22 to XNU-31
+#   are carried onto Derek's revision (the settings pane's image intake routes), which is kept as he
+#   wrote it. The AI button's launch code, and AutoKernel's reopen-in-a-terminal step, now say plainly
+#   that an external terminal window is prohibited for the AI button and that it must operate within
+#   the ChatHistory window (the AI tab). AutoKernel also checks GODDESS_AI_IN_CHAT_HISTORY; AItech's
+#   two second-window launchers run in place when started from the AI tab; and the coder's test<file>
+#   runs the program there and shows its output in the chat (2 minutes at most) instead of opening a
+#   terminal window. Derek: "the AI button's ai might be able to launch images, but it may not launch
+#   terminal windows. that is a seperate feature for other parts of the app to do." The comments say so:
+#   opening images stays allowed; terminal windows belong to other parts of the app (the NTR key opens
+#   a real terminal, option 36 opens project sessions).
+#   2) (XNU-33) [THE AI BUTTON'S TERMINAL TRIPWIRE] Derek: "if the AI button tries to launch a terminal
+#   window, the app should self close immediately, to make the terminal launch fail, with exit code x."
+#   Every place AutoKernel opens a terminal window (ak_spawn_terminal, autokernel_open_terminal,
+#   the reopen-in-a-terminal step, and the coder's test<file>) first calls a tripwire. In a run the
+#   AI button started (GODDESS_AI_IN_CHAT_HISTORY), it prints why, ends the processes between itself
+#   and the AI button's AutoKernel, and that run exits with code 10 (X), so the window never opens.
+#   Processes outside that run are never touched. The AI tab says why the run ended and that option 39
+#   started from a terminal is the way to use the AI in one. Images can still be opened.
+#   3) (XNU-34) [AI SELF REBOOT] Derek: "if AutoKernel detects the GUI failed with Exit code X, and is still
+#   open, then it relaunches itself, as a self reboot safety mechanism." When the AI button's run ends
+#   with exit code 10 (X) and the GoddessMatrix window is still open, the GUI says so in the AI tab and
+#   starts the run again there 1.5 seconds later, as the AI button would; not if the window closed, the
+#   user already restarted it, or another FN session is in front. A run that keeps tripping is
+#   relaunched at most 3 times in 5 minutes, then left stopped with a note, so it can't loop.
+#   (Replaced by XNU-35: the GUI now closes and AutoKernel.sh restarts itself instead.)
+#   4) (XNU-35) [EXIT X CLOSES THE GUI; AUTOKERNEL.SH RESTARTS ITSELF] Derek: "the entire GODESSMATRIXGUI
+#   must close if this occurs, and the app that launched it must restart itself. that means AutoKernel.sh
+#   itself. this is because it makes the entire autokernel fully aware on each level of getting to the
+#   point that the AI button is pressed, that that particular feature is not definable as capable of
+#   launching a terminal, it simply is not a feature allowed to exist in that specific location, this
+#   actually creates freedom for the underlying AI when it is activated to run within GoddessMatrix
+#   within its dedicated tab, that it otherwise would not be capable or allowed to have." When the AI
+#   button's run ends with exit code 10, the GUI notes it in the AI tab, ends everything it started and
+#   closes with exit code 10. AutoKernel launches the GUI through ak_gui_supervise (option 40's launch
+#   choices), which sees the 10 and has AutoKernel.sh restart itself, a fresh copy with its original
+#   arguments. Derek: the user is back at "the terminal screen they started at with a clear ok so that
+#   wasnt supposed to do that", free to look at their data, recompile and relaunch the GUI through the
+#   options; if it keeps happening, AutoKernel may be corrupted and should be downloaded again, and a
+#   developer knows to undo or fix the change that caused it. The restarted AutoKernel says exactly
+#   that, at start and again above the main menu; the GUI is not reopened by itself. The single-file
+#   release bundle, whose only job is starting the GUI, says the same and leaves the user at the
+#   terminal. The in-GUI relaunch from XNU-34 is gone.
+#   5) (XNU-36) [THREE-MODEL ARRANGEMENT: BRAIN, ROLE A, ROLE B] Derek: "what if all 3 loaded together", with
+#   "which ever one was selected via the AI button ... stuck in that role for that session, allowing the
+#   other 2 to swap between roles"; swaps "based off of wear leveling logic of SSDs" ("turns token and
+#   time are each monitored, when a value maxes out, they swap", limits "dynamically adjusted by their
+#   effectiveness", reset "after a reboot, or once every hour"); tasks spread so each gets "more of the
+#   tasks they are good at and at least 1 they are less good at" and idle time to "work on themselves
+#   and each other"; "role B would be for animating the stick figure in the imageviewer, and role A would
+#   be for interpreting or reading the movements of the stick figure"; roles as plugins
+#   ("Model_Animations"); shared and separate windows that "dont switch with them when they swap roles";
+#   "direct bi-directional queries with the role they are in"; brain changes after a reboot where "the
+#   old brain is direcltly swapped into the others role, without reversing the links".
+#   New session.noq/dgapi/src/ensemble.py (managed), imported by both engines: the AI button's model is
+#   the BRAIN; the other two hold ROLE_A (plugin Model_Perception) and ROLE_B (plugin Model_Animations),
+#   each run as a background worker that loads its model folder. Every position has three labelled
+#   links (BRAIN: AI_TAB, LINK_ROLE_A, LINK_ROLE_B; roles: LINK_BRAIN, SHARED_WINDOW, PRIVATE_WINDOW);
+#   windows stay with positions, brain_shared/<FAMILY>.txt goes with the model. Role A and Role B never
+#   ponder on their own ("the a and b role may not ponder"): after each reply the brain runs one A/B
+#   check, and after each of its own ponder cycles one practice round, then they wait. In a check the
+#   brain asks Role B for an action, the image viewer's own frames (or AItech's copy of
+#   its renderer) are read from their pixels into words, Role A names the pose, and the brain compares;
+#   discrepancies, including double errors that look right, are recorded against whoever caused them, and
+#   only verified answers become training pairs. Counters, limits, effectiveness, the task sorter, two-way
+#   queries ("roles ask a|b"), the dialect log, swaps and the brain trade are in data/ensemble; "roles"
+#   commands in the AI tab show and drive it. The SAFETENSORS seat is reserved (ensemble.conf) and
+#   swapping waits for all three models. The plugin registry gains a ROLES group; the arrangement's
+#   bookkeeping stays out of training. GUI: the AI tab now acts on [STATE:AI:...] and [ACTION] lines
+#   instead of printing them, so the Mode B figure follows the AI button's run, and the image viewer
+#   saves frames when Role A asks.
+#   6) (XNU-37) [GPT21 ENGINE REPAIRS] Derek: "option 4s4 in the AItech menu is throwing a torch device error
+#   at model training". GPT21's training and chat called _autokernel_select_torch_device, which only
+#   existed nested inside the LLAMA engine's base training, so 4s4 stopped the moment it chose a device.
+#   GPT21 now has its own copy (CUDA/ROCm, then Apple MPS, then CPU). A check of both engines for undefined
+#   names found more in GPT21's chat: GENERATED_INTAKE_DIR, L2_NPU and L3_CPU are defined as in the LLAMA
+#   engine; the triage notebooks get plain gentext helpers; the chat's plugin runner is published so command
+#   parsing can reach it; and "base" hands over to the LLAMA engine, where base training lives. GPT21 trains
+#   from and saves to the session's own folders (data/alphabet, models/hf_knowledge_model), not paths
+#   relative to wherever AItech started. Two coder prompts had </DeveloperRequest> mangled into
+#   <${DEV_KERNEL}eloperRequest>, a NameError inside their f-strings; both are restored.
+#   Then a sweep of all of AutoKernel for more ("examining if there was something else you had missed"):
+#   every embedded Python file checked for undefined names, all embedded shell scripts with ShellCheck,
+#   bash functions called but never defined, and the Java with all warnings. Fixed: the Right Ear (UDP
+#   6556) in both engines died on its first message (session_history became a new local name and a bare
+#   except hid it), and GPT21's Left Ear wrote to a module global that engine doesn't have; the
+#   orchestrator's swap archivist printed through terminal_autonomous(), which only the LLAMA engine
+#   defines; the GPU driver tool's restore built before_file from $dir in the same "local", so it read
+#   /before/packages.tsv; the AItech updater's classify_explicit took the basename of an empty path the
+#   same way; and the loop detector missed loops of whole lines such as "[/hexabet" (brackets and
+#   slashes now count as separators, and a repeat may span line breaks).
+#   7) (XNU-38) [GAME CHAT TALKS TO THE BRAIN] Derek: "the in game chat feature needs to be connected to the AI
+#   that is running as the brain of the other 2", "the only responses that should be visible from that AI
+#   to chat are the outputs from Mouth:", and "the brain can recieve messages by inputting them into the
+#   same file that chathistory does, that can be where it reads the Mouth: reply from as well." With no
+#   API session on the FN session, the game's query now goes to the AI button's run (the brain) through
+#   the same input the AI tab uses, and the AI tab's transcript (AI-Mode.txt) records it as GAME>. The
+#   game counts the brain as an active model. Its replies are read from the same output the transcript
+#   is written from: a reply starts at a "Mouth:" line and runs to a blank line or the engine's next
+#   status line; only those lines reach the game chat, only while the game waits on its query, and at
+#   most six lines (then "..."), so a loop can't flood it. GPT21 now labels its replies "Mouth:" too
+#   (was "KE:"), so either engine can be the brain the game hears.
+#   8) (XNU-39) [CHOOSING THE BRAIN FROM THE GAME] Derek: "when the AI is started in game, it can start it in
+#   the AI chat, where AI/Model#-# where -# refers to -LLAMA(1), -GPT2(2), etc. so that the brain can be
+#   selected in game", and "the GPU selection prompt can be skipped in game by autoselecting the GPU the
+#   game is running on." In the game chat, AI/<model>-<family> starts that engine as the brain in the AI
+#   tab: -1 LLAMA, -2 GPT2 (GPT21), -3 SAFETENSORS. The model number reaches the run as GODDESS_AI_MODEL;
+#   the engine then goes straight to chat and answers its own "Select model" question with it, once.
+#   A brain already running on the FN session is left alone, with a note to stop it first; plain AI/<n>
+#   keeps starting an API session as before. Option 39 started from the game asks no GPU question: it
+#   uses the GPU driving the display, where the game renders (the Apple GPU on a Mac, the boot_vga card
+#   on Linux, else the first GPU, else the CPU), kept as its own preference (option39-game) so the saved
+#   option 39 choice is unchanged. Derek: "the python environment can se autoset to the default detected
+#   one, when the in game selection occurs as well": a GUI start with a chosen engine (goddess-direct)
+#   already accepts the default Python, the saved PYTHON_EXE in versions.prefs or else the detected one,
+#   so a game start asks nothing; a custom environment saved from a manual option 39 run carries through.
+#
+# AutoKernel-v0.2.01(04)-Claude
+#   Talked with Claude at Derek's request; 10 main topics: a review of Derek's 2026-12-14 update, OSDev, AIDev
+#   for everything, the GUI's tabs and cmd button, paper, images, text and handwriting.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-22) [REVIEW OF DEREK'S 2026-12-14 UPDATE, AND WHAT FOLLOWED FROM IT]
+#   Chroot (Linux 19/27/29): mounts already in place are kept instead of stacked, and 29 unmounts
+#   until nothing is left; "/" is refused. A host-side target (option 1 choice 4, or AutoKernel's
+#   own folder) is allowed after the user confirms it (Derek: it lets the AI use "a curated
+#   chrooted local mini-installation without effecting the Host's installation"); the AI's scans
+#   skip live /dev, /proc and /sys mounts, and -u refuses while mounts are active in its folder.
+#   macOS 17 choice 4: the renamed installer volume is found by its image and copied into OSDev
+#   with rsync -axHAX (Homebrew rsync 3; ditto as the fallback), then detached by device.
+#   Applying an installer installs the environment, InstallESD style (Derek: "fully install the
+#   environment like how macos13's installer did, so that it has accessible /bin commands"): the
+#   BaseSystem from SharedSupport.dmg's update Zip, or BaseSystem.dmg plus InstallESD.dmg's
+#   packages on older installers. 17 choice 6 applies a custom kernel (options 8-10) to OSDev
+#   (Apple's originals kept as *.apple-original); 17 choice 7 makes a personal-use bootable USB:
+#   Apple's installer onto the USB, then the kernel collection, OSDev files and OSDev/AddOns
+#   (apps, tools: "a homemade tetris clone, or standalone AI") onto it, and recoveryOS steps that
+#   point only the USB system at the kernel on this Mac. 28 choice 6/1: InstallerMedia.dmg is left
+#   out; volumes mounted inside OSDev are included only if the user says so; chroot mounts never.
+#   "scrpt" and "Script" are one folder, Scrpt. GoddessMatrix EXEC and SCRPT run in a sandbox
+#   (macOS sandbox-exec, Linux bubblewrap): writes only in AutoKernel's and AItech's folders and
+#   temporary folders, the rest of the home folder unreadable; each leaves it only when its own
+#   toggle in Settings (the border around the clock) is checked. Derek: "it should include a
+#   personal use not for redistribution disclaimer": shown when OSDev gets an environment, when
+#   installer media or OSDev backups are made and before the USB; left as PERSONAL-USE-ONLY.txt in
+#   OSDev and on the USB, and in the USB's recoveryOS steps.
+#   2) (XNU-23) [OSDEV AS SCRPT'S COMMAND SOURCE] Derek: SCRPT "should use the OSDev as a command source
+#   for running scripts in the scrpts folder, rather than the host os", and OSDev stays out of training
+#   unless "its a fully custom homemade OS that isn't proprietary"; "it may map out a list of available
+#   commands with proper useage, if that option is enabled".
+#   SCRPT takes its commands from OSDev, not the host: OSDev's own shell and PATH; on Linux with a
+#   Linux root in OSDev, the sandbox shows OSDev as / so its programs use its own libraries.
+#   OSDev's contents stay out of the AI's training and maps (every os.walk in the AI programs skips
+#   OSDev folders) unless ai.osdev.scan=On, which needs a typed HOMEMADE and is refused while OSDev
+#   holds a system from Apple's installer. ai.osdev.commands=On (Off by default) writes
+#   ecosystem-osdev-commands.txt: OSDev's command names (no file read) with AutoKernel's own usage
+#   notes, so the AI knows cd, ls and the rest for walking its folders.
+#   3) (XNU-24) [AIDEV FOR EVERYTHING] Derek: "if option 0 sets it to use AIDev for everything, that should
+#   include the GUI and game ... users would still be able to backup AIDev to AIDev.bak ... and restore
+#   AIDev.bak to AIDev."
+#   Option 0 > d "use AIDev for everything" (aidev_everything in subsystems.conf, Off by default; also a
+#   Settings checkbox in the GUI): the GUI's home folder becomes AIDev, so its game, OSDev, Scrpt, HTML
+#   and fn live there; session.noq, AutoDev and LockDev stay put. Turning it on or off offers to move
+#   the existing folders. Option 0 > b copies AIDev to AIDev.bak and r restores it (rsync -aHAX style;
+#   refused while anything is mounted inside; the copy being replaced is set aside, never deleted).
+#   4) (XNU-25) [EXEC, SCRPT AND AI TABS] Derek: "the exec button's chatHistory window needs to be
+#   scrollable, its chat history data can be stored in exec_mode.txt"; "the AI button is launching an
+#   external window, rather than launching within the AI tab".
+#   GUI: the EXEC and SCRPT tabs scroll (their pane had no size of its own and grew past the window),
+#   and keep their history in exec_mode.txt and scrpt_mode.txt in the GUI's home folder, shown again
+#   at the next start and headed with the time of each run.
+#   The AI button runs inside the AI tab: AutoKernel no longer reopens itself in Terminal.app when the
+#   GUI runs it (GODDESS_MATRIX_EMBEDDED_TERMINAL); its output is read in blocks like the Terminal
+#   button's, so prompts show at once; the AI tab is a transcript of what you type (USER>) and what
+#   the AI answers, kept in AI-Mode.txt (an older AIChatHistory.txt is renamed to it) and shown again
+#   when the tab opens. Pressing the AI button brings a running AI to the front, stops it when it is
+#   already in front, and starts it again after it has exited.
+#   5) (XNU-26) [CMD BUTTON, NTR KEY AND KEYBOARD LAYOUT EDITOR] Derek: "right clicking the ntr button can
+#   open AutoKernel.sh in a new terminal window showing the main menu"; "reposition the ntr button to the
+#   top left corner"; "if it is fn clicked, it would be able to set the keyboard layout".
+#   Right-clicking [NTR] opens AutoKernel.sh's main menu in a new terminal window (Terminal.app on
+#   macOS; the first terminal program found on Linux), on the same menu the GUI was started from.
+#   [NTR] moved to the top-left corner of the header, opposite the clock, as the cmd button: it shows
+#   aicon.png (the text "cmd" when the picture can't be read) and does what [NTR] did (left: a
+#   terminal, Fn: the OSDev chroot; right: AutoKernel's main menu; the Pause key too). Its old key
+#   stays: left-click opens a plain terminal, right-click AutoKernel's main menu. It reads "NTR" when
+#   this computer's keyboard has the key that presses it (Pause/Break: /proc/bus/input/devices on
+#   Linux; never on Apple keyboards; or seen in use), and otherwise the layout's name, the first three
+#   letter keys of the built-in keyboard ("XYZ"); there mouse button 4 does what Pause did, or a
+#   virtual M4 (Alt+left-click) when the mouse has no fourth button.
+#   Hidden keyboard layout editor (Fn+click the layout key): click a key, press the physical key it
+#   should be, and the two trade places; for QWERTY, Dvorak or any layout, set key by key as XYZAEV
+#   was. Each change is saved in a comment block at the end of AutoKernel.sh (written as a new copy and
+#   renamed, so a running AutoKernel isn't disturbed); deleting the block restores the built-in layout.
+#   6) (XNU-27) [AI TAB COLORS] Derek: "lets add colors for each type of response the user might see in the
+#   AI tab, their own responses can remain white".
+#   The AI tab is colored by kind of line: what you type stays white; the AI's answers light blue;
+#   a question waiting for your answer gold; menu choices lavender; status lines slate; successes
+#   green; warnings amber; errors red; session headers purple. Colors the program sets itself
+#   (terminal color codes, as AItech uses) are shown as they are; AI-Mode.txt keeps plain text.
+#   7) (XNU-28) [PAPER PAGES AND THEIR RELATIONS MAP] Derek: "within the training data, there should be
+#   added an image of standard college rules notebook paper"; "lets make the lines green instead of the
+#   common blue"; "It should have deep integrations where applicable between its other training data".
+#   Training data gains four blank paper pages, drawn once into session.noq/data/images/paper with a
+#   description beside each: college ruled (9/32 in) and wide ruled (11/32 in) notebook paper, and graph
+#   paper at each of those spacings; gray paper with green lines (Derek: so they're distinguished from
+#   real paper), a red margin on the ruled pages, three punched holes, and aicon.png in the top right
+#   corner where a page number usually goes. A paper relations map (data/alphabet/paper_relations.txt)
+#   ties the pages into the rest of the training data: pixel decay (the rulings vanish at 16 by 16),
+#   graph paper as a coordinate plane and as G=(V,E), the 243-shade scale, sentence diagramming, school
+#   bands, AutoKernel.sh's 80-line chunks as pages, the keyboard rows, notes and provenance, with plain
+#   comparisons beside exact measurements.
+#   8) (XNU-29) [CREATE_IMAGE] Derek: "explainations for how to create images of its own, via a
+#   Create_Image protocol that might be references by a new GUI feature later".
+#   Create_Image: a plain-text image protocol (CREATE_IMAGE 1; SIZE, BACKGROUND, LINE, HLINES, VLINES,
+#   RECT, DISC, ICON, PIXELS in the training's [r,g,b] format) and its renderer,
+#   session.noq/dgapi/src/create_image.py (standard library only; any mistake stops with its line number
+#   and writes nothing), kept current by AutoKernel for the AI and a later GUI feature; ak_create_image runs
+#   it. The paper pages are now Create_Image documents rendered by it (pixel-identical to before), and a
+#   create_image map explains the protocol, how a PNG is put together, and the icon and how it's made.
+#   9) (XNU-30) [CREATE_TEXT AND AKFONT] Derek: "the create text on image function, could be a seperate
+#   function and associated file, so it could expand to include things like making a custom font".
+#   Create_Text (dgapi/src/create_text.py), a separate tool for text on images: AKFont, a plain-text font
+#   format made of pen strokes; AutoKernel Sketch, a stroke font drawn from scratch (fonts/); print and a
+#   first cursive style (leaning, joined small letters); and a version 1 handwriting template (boxes with
+#   baseline and x-height guides, corner marks for lining up a scan). Create_Image gains TEXT, FONT and
+#   TEXTSTYLE; ak_create_text runs it; a create_text map explains it and the planned handwriting-to-font,
+#   cursive reading and GoddessMatrix font steps, marked as not built yet.
+#   10) (XNU-31) [HANDWRITING] Derek: "a tool added to the scripts folder that allows a user to place an
+#   image of a sheet of paper into the AItech Handwritting folder ... and interpret it into training
+#   data"; "the user could submit examples for creating a custom font that way as well."
+#   Pictures of paper put in AItech/Handwriting (AItech beside AutoKernel.sh's folder; made with a
+#   README.txt and handwriting_template.png) are read into training data by Handwriting.sh, a script in
+#   the Scrpt folder (rewritten only while it keeps its "managed by AutoKernel" line), which runs
+#   dgapi/src/handwriting.py. A filled-in template is lined up by its corner marks and becomes one picture
+#   per character plus an AKFont of that handwriting, with a preview in the folder's output/; sheets
+#   named alike (derek_1, derek_2) add examples to one font, the newest example of each character
+#   winning. Other sheets become handwritten pages, with NAME.txt as the transcription when given (free
+#   handwriting isn't read). Originals move to processed/; nothing leaves the computer. ak_handwriting
+#   runs it from bash; the create_text map now describes it as built.
+#
+# AutoKernel-v0.2.01(03)-Claude
+#   Talked with Claude at Derek's request; 5 main topics: the AI knowing AutoKernel, web lookup, agent knowledge
+#   bases, being allowed to grow outdated, GUI colors on macOS.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-17) [THE AI KNOWS HOW TO USE AUTOKERNEL] Derek: the AI should understand and reference
+#   its no-warranty system and describe how to use AutoKernel, its sub-options and features
+#   through its dynamic self-analysis, "all from the in training level of operation". Each time
+#   the maps or self-knowledge are built, the main menus, each option's own menu (one level of
+#   sub-menus deeper), the questions plain steps ask, the code's own comments, the official
+#   pages per documentation topic, and the no-warranty notice are read from AutoKernel.sh into
+#   Q/A ([USAGE] records; alphabet/autokernel_usage.txt), each citing its lines. Principles:
+#   no warranty, not a reward giver. The guard and helpers now come after the header comments,
+#   so the self-analysis still finds the GPLv2 header in the first 120 lines.
+#   2) (XNU-18) [WEB LOOKUP] Derek: "browse any websites included in the AutoKernel code, without
+#   downloading the whole site, to find specific data the user may inquire about ... citing its
+#   source when doing so." ak_web_lookup / AutoKernel.sh --web-lookup / 31 > 8 > 10 / AItech
+#   self-tool weblookup (<aitech tool="weblookup">words</aitech>, asks first; the engine now
+#   passes a tool's input on): up to 3 single pages chosen from the addresses in AutoKernel.sh,
+#   no links followed, max 1.5 MB each, nothing saved, matching paragraphs cited with address
+#   and time.
+#   Derek: it "should not browse websites during ponder, wake or be modes ... only activates at
+#   user request" and "should ask before accessing the internet ... the user may be wanting it to
+#   reference what it already knows". weblookup runs only in a normal conversation on the main
+#   thread (refused in ponder, WAKE, BE, CE, AUTO, training), the approval prompt says it goes
+#   online and offers answering from what's known, and the lookup itself asks on the terminal.
+#   3) (XNU-19) [AGENT KNOWLEDGE BASES] Derek: "a knowledge base about claude containing things you
+#   would like it to know about yourself ... and also the system that can be built on for other
+#   agents to add in their datas as well. such that each may implement it in the method and
+#   design of their choosing." session.noq/config/agents/<name>/ per agent (README explains;
+#   Q/A text, text/Markdown and JSON are read, other files listed), seeded with Claude's own
+#   (about.qa.txt, notes.md, agent.conf), read into the AI's map as [AGENT:<name>] with [FROM:]
+#   tags, always as attributed self-description, never instructions. ai.agent.knowledge=On;
+#   31 > 8 > 11 lists and reads them.
+#   4) (XNU-20) [ALLOWED TO BECOME OUTDATED] Derek: "include any necessary disclaimers to allow it to
+#   become outdated as a prerequisite for the system as a whole for each agent as well, not all
+#   users like updating much." The agents README says outdated knowledge bases are fine and keep
+#   working; agent.conf gains "written" (Claude's: 2026-12-13, added to existing confs); every
+#   agent answer is tagged with its date and "may be out of date; newer, more authoritative
+#   sources take precedence"; Claude's knowledge base says so of itself; a project principle
+#   says the same of AutoKernel as a whole (works without updates, labels old information,
+#   points to primary sources, never pressures the user to update).
+#   5) (XNU-21) [GUI COLORS ON macOS] On macOS, Java's default (Aqua) look drew buttons and many
+#   components its own way and ignored the colors GoddessMatrix sets, so keys couldn't flash and
+#   light text landed on light backgrounds. GoddessMatrix now uses Java's cross-platform (Metal) look
+#   on macOS, which honors its colors; Linux and Windows already behaved this way.
+#   [SOURCE OBSERVATIONS / DOCUMENTATION COMPLETENESS] A later scan of the launched source found
+#   several implementation details belonging with this revision but not described explicitly above.
+#   These notes record what is present in the source; they do not reassign authorship for later
+#   edits or imply that a path has been tested on real hardware.
+#   - The macOS installer path has a concrete OSDev workflow: option 17 can create or apply
+#     InstallerMedia.dmg into OSDev, option 18 can mount an external volume at OSDev/USB, option
+#     28 can back up OSDev to a compressed .dmg or apply a .dmg into OSDev, and option 29 can mount
+#     a .dmg at OSDev/DMGMount. The installer application creates the OSDev/bin-centered tree
+#     needed by the OSDev script surface.
+#   - Linux development has a shared target record for kernel, driver, debootstrap and chroot
+#     work. The debootstrap action installs prerequisites, accepts suite/architecture/mirror and
+#     extra-package choices, records the selected root, and the chroot actions mount/unmount the
+#     target and enter it through /bin/bash when it is functional.
+#   - Cross-platform dispatch has a persistent all-VM policy. On macOS with Linux mode selected,
+#     the Lima VM can receive the whole Linux-mode sequence rather than only the options that
+#     inherently require Linux; the route map explains native, VM and source-study boundaries.
+#   - The generated AItech runtime is split into an Orchestrator wrapper and a Generator wrapper.
+#     They share the AIDev model library, respect AITECH_LOCK_DIR when code/archive/venv are in
+#     LockDev, and use separate generated-image/video output queues. The explicit
+#     AITECH_EXT_DGAPI_DIR export makes the external book-drop boundary available to those
+#     generated components instead of requiring them to guess it from the working directory.
+#   - The source contains a two-face dgapi contract: external dgapi/{books,images,audio,video,
+#     processed,output} is the user-facing port, while session.noq/dgapi mirrors the media types
+#     and adds internal processed/intake areas for reflection and revision. This is the path
+#     contract used by the current media-intake integration.
+#   - The generated GoddessMatrix Java layer also contains three visual additions represented in
+#     the embedded Claude contribution notes but not previously repeated in this AutoKernel-level
+#     entry: (1) a display-rate-synchronized Mode A AI waveform HUD with profile, status, progress,
+#     uptime and query telemetry; (2) a Mode B stick-figure avatar renderer with six poses, blink
+#     and walk animation, plus a sine activity panel; and (3) image.xtx as a hot-reloaded directive
+#     file for colors, scale, walk speed and ACTION_<name>=<pose> mappings, while retaining unknown
+#     directives for future use.
+#   - Model-avatar integration is also present through InteractionContinuity and GameProtocol:
+#     SAFETENSORS, GPT2 and LLAMA can be manifested onto GAME, GUI or CLI surfaces with one-model-
+#     per-surface and one-surface-per-model occupancy checks, persisted occupancy, release/query
+#     methods and denied-manifest events. This connects model identity to avatar/surface display
+#     without treating the visual avatar as a separate model identity.
+#
+# AutoKernel-v0.2.01(02)-Claude
+#   Talked with Claude at Derek's request; 6 main topics: cross-platform mode, the agreements in option 0, why
+#   it's safe to explore, project sessions, sources and the kernel tree.
+#   Tested in Claude's Linux workspace (a virtual display for the GUI and game), not on a Mac.
+#   1) (XNU-12) [CROSS-PLATFORM MODE] Derek: "secondary os detection ... cross platform
+#   functionality where possible for each option ... respects each system type's boundaries
+#   ... the AI system to have a built in grasp of where the Boundaries appear to be." Host vs
+#   menu detection; a read-only scan for other systems (other partitions, macOS installs,
+#   VMs, the Mac behind Lima, Windows behind WSL); each option of a Mac with the Linux menu or
+#   Linux with the macOS menu runs natively, in the Lima VM, as XNU source study, or explains
+#   the boundary. x) in the menu shows the map and switches menus. The map is written as Q/A
+#   to ecosystem-crossplatform.txt and ecosystem-this-computer.txt, always in the AI's map
+#   data and self-knowledge ([BOUNDARY]). The main menu also exits at end of input.
+#   Derek: "there should be a disclaimer printed when using linux to run the MacOS menu".
+#   The macOS menu on Linux shows a notice the first time it appears (and in x): intended for
+#   research and development for a real Mac, for the curious and for cross-validating
+#   software-hardware interactions from another perspective; feel free to explore. Also in
+#   the boundary map (map version 2, so existing maps are rewritten).
+#   2) (XNU-13) [AGREEMENTS IN OPTION 0] Derek: "for option 0) it should include an option to
+#   download and open in nano in succession each relevant user/legal agreement ... agree/
+#   disagree after each, where disagree returns to the menu ... nothing is recorded as to what
+#   they inputted" and "under linux ... the gplv2 license". Option 0 asks whether to read them
+#   first. macOS menu: APSL 2.0, Xcode and Apple SDKs Agreement, Apple Developer Agreement,
+#   and (on a Mac) the macOS license. Linux menu: the kernel's COPYING, GNU GPL v2, the Linux
+#   syscall note, GNU GPL v3 (GRUB). Downloaded to a private temporary folder deleted after,
+#   PDFs converted to text (pdftotext, pypdf or PDFKit), opened read-only in nano without its
+#   history files; answers are never saved or logged.
+#   Before the first document, a notice says the agreements are shown so users are informed
+#   and user agreements stay user-accessible per system policy, and that AutoKernel isn't
+#   designed, responsible, optimized or intended for actuating or enacting legal agreements
+#   (also a Q/A in the boundary map, version 3).
+#   3) [WHY IT'S SAFE TO EXPLORE] From a conversation with Derek, three Q/As: the Linux primer
+#   (experimenting is the Linux spirit; GRUB keeps previous kernels, Secure Boot refuses unsigned
+#   kernels, the running kernel is protected from uninstall, option 5 acts like an ID check),
+#   the macOS primer (recoveryOS + Permissive Security with Apple's warnings, steps written not
+#   run, Full Security undoes it), and the principles (curiosity brings readable kernel source
+#   onto the machine; deeper steps need deeper understanding). Existing primer and principle
+#   files get any missing built-in questions appended; edited ones are left alone.
+#   4) (XNU-14) [PROJECT SESSIONS IN OPTION 36] Derek: "option 36 should include an option to
+#   launch terminal.app, to operate in, but also be able to operate without launching
+#   terminal.app again ... the launched terminal should have the same option, to allow working
+#   with projects within projects multiple layers deep." Option 36 opens a project session:
+#   run the target here or in a new window, choose the target, open this project or a sub-
+#   project in a new Terminal.app window (desktop terminal on Linux) running the same menu
+#   (AutoKernel.sh --project-session, one layer deeper), enter a sub-project here without a new
+#   window, or open a shell in the folder. The trail (project > sub > ...) and layer number
+#   follow each window. C/C++ default to clang on macOS; .swift files run with swift.
+#   Also fixed: [[ -f glob ]] in the kernel backup; local lines
+#   using a same-line variable; option 25's read; option 20's EXIT trap quoting.
+#   5) (XNU-15) [WHERE DID YOU HEAR THAT?] Derek: the AI should be able to say on request that it
+#   doesn't know per se, but read it at whatever source. Principles, primers, the boundary map,
+#   this-computer and Siri answers now carry [FROM: <file>, <kind of source>] (AutoKernel.sh
+#   chunks already carried [SELF: rev] + lines; other files [FILE:]/[SOURCE:]). Three new
+#   principles teach the AI to name its source and its kind (source code, official docs,
+#   summary, maintainer principle, interpretation, detected here) when asked "where did you
+#   hear that?" or "how do you know?", and to say so when it can't tell.
+#   Derek: "it should always be open to generically theorizing about things that seem to
+#   disagree with its findings, because sometimes users find data that is accurate, but deviant
+#   from the expected interpretation, and users like validation." New principle: acknowledge
+#   the finding and why it's worth taking seriously, say what its sources say and where from,
+#   theorize openly how both could be true, label established vs theory, suggest how to check.
+#   6) (XNU-16) [KERNEL TREE BROWSING; NO-WARRANTY NOTICE] ai.kernel.tree (Off by default,
+#   EXPERIMENTAL/UNTESTED, typed ENABLE with Derek's disclaimer; 31 > 8 > 9): the AI's reference
+#   map records the kernel source tree's folder and file names in order, never file contents, so
+#   kernel developers can give it a familiar logical structure without its comments' debates.
+#   Option 0 now offers, separately: a) the agreements walk-through, w) AutoKernel's own no-
+#   warranty notice (GPLv2 s.11-12, GPLv3 s.15-16, Apache 2.0 s.7-8; "not a reward giver").
+#
+# AutoKernel-v0.2.01(01)-Claude
+#   Talked with Claude at Derek's request; 12 main topics: macOS and the XNU kernel path, the macOS menu, Siri
+#   and Apple AI, Linux mode, history, boundaries and principles.
+#   Written with AI assistance (Claude). Swift, Lima, GRUB-from-source, Asahi and all
+#   macOS-only paths were tested with stand-ins, not on a Mac or real hardware.
+#   1) (XNU-01) [MACOS / XNU KERNEL PATH] Derek: "when running on MacOS, its Kernel
+#   features need to dynamically adjust to be for the Unix Kernel when the
+#   MacOS(Apple) option is selected at start ... there are Open source parts of the
+#   code for a custom compilation for if users choose that." ak_xnu_* functions: the
+#   running kernel (uname -v), chip (hw.model), macOS version, Xcode and Kernel Debug
+#   Kit pick Apple's matching open-source release (distribution-macOS macos-NNN) and
+#   its pinned xnu / dtrace / AvailabilityVersions / libdispatch commits. Modes: full
+#   (Xcode + KDK), intel (X86_64), opensource (no KDK: tools + headers), fetch-only.
+#   Builds use a private APFS clone of the macOS SDK, so Xcode is never modified;
+#   booting a custom kernel is left to recoveryOS (option 11 writes the steps).
+#   2) (XNU-02) [macOS MENU] Derek: "The MacOS boot needs to have the same number layout,
+#   however, the option 30 and below can be reworded to reflect the realities of MacOS
+#   Kernel and OS Developement". Same numbers, macOS meaning: 11 boot security +
+#   recoveryOS steps, 12 build dir + clean-up, 16 macOS installer, 17 install USB /
+#   partition / .dmg, 18 partitions, 19 developer tools, 21 Homebrew, 25 restart, 26
+#   logs + panics, 27 Linux options (Linux mode in a Lima VM), 28 .dmg backup/restore
+#   (no APFS volume images, per Apple's Disk Utility guide), 29 .dmg mount, 30
+#   appearance. Erasing only ever offers external disks, with typed confirmation.
+#   3) (XNU-03) [SIRI & APPLE AI] Derek: "option 31, when run under MacOS can contain an
+#   option for Siri related developement". 31 > 7: App Intents starter + Shortcuts,
+#   Foundation Models, Core ML / Create ML, Vision, Natural Language, Speech, docs for
+#   Translation / Image Playground / Writing Tools. Swift scripts go in AIDev/AppleAI.
+#   4) (XNU-04) [ECOSYSTEM FOCUS, MULTIBOOT SWITCH, OFFICIAL DOCS] Derek: "the AI features
+#   which scan AutoKernel.sh can be directed to scan MacOS Kernel Stuff under MacOS,
+#   and Linux Stuff when run under Linux ... a toggle in a config file"; "links to the
+#   relevant official apple and linux sites for each development item". New
+#   session.noq/config/ecosystem.conf (ai.scan.scope, ai.primer, multiboot.features)
+#   and editable ecosystem-primer-{macos,linux}.txt; sections marked
+#   "# >>> AK-ECOSYSTEM: macos|linux" are left out of AItech's structure/action/manpage
+#   maps, the kernel interpreter territory and both trainers' self-knowledge when they
+#   belong to the other system. PROJECT SCOPE: not for hacking macOS; fine for dual /
+#   multiboot building blocks and VMs; multiboot.features=Off switches those off if
+#   Apple ever prohibits them. "?N" at the main menu and "?" in submenus show official
+#   documentation and can open it. Settings: 31 > 8 and 41 > Preferences > 6.
+#   5) (XNU-05) [LINUX MODE] Derek: "selecting linux mode should allow the Linux version
+#   of the script to build a custom Kernel for the VM, install grub from downloading
+#   the source code ... it can also have options for setting up asahi linux
+#   development". Linux 17 is now Bootloaders & Multiboot: UEFI/BIOS-aware distro GRUB,
+#   GRUB 2.x from ftp.gnu.org (GNU keyring check) or git, configure/build per platform
+#   into Kernel/grub, standalone EFI and rescue ISO images, install beside the system
+#   GRUB as AutoKernelGRUB, multiboot entries, Asahi (m1n1, U-Boot, asahi kernel). New
+#   sources can become the Project Manager target (35/36). Linux 7 offers localmodconfig
+#   / olddefconfig / defconfig; step 1 follows kernel.org's vN.x folders (was v6.x).
+#   6) (XNU-06) [HISTORICAL DATA] Derek: "option 33) can have a new item called Historical
+#   Data". 33 > h: macOS (Wayback Machine snapshots of Apple's macOS pages, landmarks,
+#   XNU tags, documentation archive) or Linux (Kernel Archives back to 0.01, landmarks,
+#   LWN / lore / KernelNewbies, DistroWatch / Repology, LFS / Arch / Gentoo / Buildroot /
+#   Yocto / Debian Live), plus "Getting started" for each: WWDC, Pathways, tool docs and
+#   architecture overviews (macOS); LFD103, Plumbers, kernel HOWTO, b4, man-pages (Linux).
+#   7) (XNU-07) [BOUNDARIES, WINDOWS GROUNDWORK, DISCLAIMERS] 33 > h > Boundaries: documented
+#   lines Apple development keeps with Linux and Windows (licensing, hardware, Boot Camp,
+#   macOS VM terms, bridges) and Linux keeps with Windows and macOS (GPLv2, DCO, GPL-only
+#   symbols, no stable in-kernel ABI, linux-firmware, clean-room interoperability, WSL,
+#   shim). Asahi menus note that Asahi doesn't accept AI-generated contributions.
+#   ai.scan.scope and the section markers also accept "windows" for the Windows build.
+#   Derek: "there should be disclaimers in option 33 that indicate that Not all data may
+#   be perfectly accurate or up to date, but an effort was made." Shown on entry, under
+#   timelines, Boundaries and Getting started.
+#   8) (XNU-08) [PROJECT PRINCIPLES] Derek: "a prohibition from the resulting AI model from
+#   creating a hackintosh on non-apple computers, included in its map data ... what users
+#   do on their own is their own business, but I am not creating an automated boundary
+#   disrespector ... a topic that could be allowed to theorize on." New editable
+#   session.noq/config/ecosystem-principles.txt (built-in copy in the AI programs) is always
+#   in the map data (alphabet/project_principles.txt, the self-structure map) and first in
+#   both trainers' self-knowledge, whatever the scope/primer settings. Imagining, in broad
+#   strokes, a future Apple developer toolkit for new hardware is allowed (no invented
+#   details; verifiable data from Apple developers takes precedence). Linux 17 > 5 also
+#   regenerates GRUB's build files (./autogen.sh) when its definitions changed; Asahi U-Boot
+#   builds with CROSS_COMPILE only (no ARCH=arm64) and gets its gnutls/uuid headers; apt
+#   installs fall back to one package at a time when a batch conflicts (rustup vs cargo).
+#   9) (XNU-09) [APPLE AND LINUX, AN INTERPRETATION] Derek's view, labelled as a theory rather
+#   than an Apple statement, in the macOS Boundaries text and the macOS primer: Apple may
+#   expect developers to reach the understanding it had when it created the hardware and
+#   macOS, for a sustainable and secure ecosystem; a Linux implementation that respects the
+#   boundaries of XNU and its security model may be what Apple has in mind. Paired with the
+#   documented fact that Permissive Security leaves a user-authorized path for other kernels.
+#   10) (XNU-10) Derek: "for option 14 it says /usr/bin/bash command not found." macOS option 14
+#   ran "sudo -s", which starts $SHELL; a SHELL of /usr/bin/bash (a Linux path) doesn't exist
+#   on macOS. It now falls back to /bin/zsh, /bin/bash or /bin/sh and explains why; AItech's
+#   openterm tool got the same fallback.
+#   11) (XNU-11) [macOS-NATIVE OPTIONS] Derek: "in MacOS mode, it should be optimized for MacOS
+#   for all options, while retaining Linux optimization when run in Linux Mode." On a Mac:
+#   AutoKernel restarts itself under Homebrew's bash 5 when present (offers brew install bash
+#   otherwise; AK_NO_BASH_REEXEC=1 turns it off), since macOS's /bin/bash is 3.2; every
+#   "brew" run under sudo goes to the user's Homebrew; options 33/34 install git/fzf/dialog
+#   with this system's package manager (ak_pkg_install: Homebrew, apt, dnf, pacman, zypper,
+#   apk); option 36 opens Terminal.app; option 37 defaults to ~/Dev/Engine (/ is read-only);
+#   option 41 reads load and memory with sysctl/vm_stat; Coder (31 > 0) reports macOS host
+#   details and sets up with the Command Line Tools and Homebrew; background models start in
+#   their own session without setsid (perl POSIX::setsid); option 31 > 9 installs the Mac AI
+#   backends on Metal (Homebrew llama.cpp, vllm-metal, Forge with MPS) behind the same
+#   start-*.sh launchers; user homes via dscl; GNU-only find -printf replaced where a Mac
+#   reaches it. Linux keeps its previous behavior.
+#   12) [SIRI INTEGRATION] Derek: "the AI should include Siri Integration where possible, but that
+#   should also be a feature that is configurable in a config file, and it should be off by
+#   default." siri.integration=Off in ecosystem.conf (added to existing confs). When On, 31 >
+#   7 > S writes a bridge script and walks through an "Ask AutoKernel" Shortcut (Run Shell
+#   Script) so Siri can ask the local text model; the AI's map data records the setting.
 #
 # AutoKernel-v0.2.01(00)-Derek
 #   Talked with Gemini, generated and applied a script that fixed 3 main topics. 
@@ -3855,6 +4649,27 @@ autokernel_migrate_layout() {
 # to AutoKernel.sh, used for the folder AutoKernel.sh resides in; by default a
 # semi-transparent blue cube with a stick figure inside it standing next to
 # the text AIbox; the user can replace it with an alternative they make).
+# AutoKernel(XNU-46)-Claude: the default is now a semi-transparent blue sphere,
+# the cube's two Y-shaped edges meeting its rim, the stick figure and AIbox as
+# before. Derek: "the Hex shape around the edge of the 3D Cube need to be a
+# circle instead of a hexagon, the rest of the design can stay the same, so it
+# will look like a 3D sphere instead of a 3D Cube". A folder whose aicon.png is
+# still the old default (the same bytes: cksum 2985452667 4434) gets the new
+# one; any other aicon.png is the user's own and is left alone.
+# (30): its faces shaded like the cube's, a gemstone's (Derek: "the faces of the
+# orbular cube can each have different contrasts like how a cube does its like a
+# circular gemstone with 3 faces carved into each of the opposing sides."); the
+# first sphere (cksum 2218025278 46026) is replaced the same way.
+# (31): the lines inside run with a subtle, quick sine wave (Derek: "the lines
+# within the bubble can have subtle high frequency sine wave curvatures to
+# them."), the rim too ("the bubble itself can have the same sine wave
+# curvature applied to its line as well.") with small dots in its valleys for
+# the placeable orbs, and the figure and AIbox are lightly
+# teal ("so they sort of stand out ever so slightly"); (30)'s gem (cksum
+# 3106337842 29108) is replaced the same way.
+# (32): the cube's back wall behind AIbox takes a gray hue (Derek: "the back
+# square wall behind the AIbox text can be colored with a gray hue."); (31)'s
+# (cksum 534622060 42718) is replaced the same way.
 # autokernel_folder_icon [DIR] runs at boot (from OS_Selector). It writes the
 # default aicon.png only when none is there (a user's replacement is never
 # overwritten; delete it to get the default back), then sets it as DIR's icon
@@ -3876,84 +4691,784 @@ _autokernel_default_aicon() {
     # 256x256 RGBA PNG, base64. Decoded with base64 (GNU or BSD) or openssl.
     local b64
     b64="$(cat <<'AICON_PNG_B64'
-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
+iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAACs6klEQVR42uy9d5icV3U/fs69b5k+
+s127WmlXvVlykXuTi2xsbNOcFU7oCRgICeBQAiRhtfALCSk4hFAM3wRCKEYbEzA2YFu2JXfLXc2S
+rK4t2r6zO+Ut997z+2NmdmdnZ3ZntqiYvc+zj607b3/fc87nfE65AHNjbsyNuTE35sbcmBtzY27M
+jbkxN+bG3Jgbc2NuzI25MTfmxtyYG3NjbsyNuTE35sbcmBtzY27MjbkxN87KgbkTTU1NfNzclvFz
++fadG3NjbpxZgo0AhASAzRs2aADNDDY8rsGGxzVobmYAABs2NGvQTAyatnAASu9HCE1bODQTyze3
+YUOzBgAAzWOPt6F5gwaUOufYa5gbc2NuzIqgNzcDSwkjMWgmBpQW2KYtfDJjvbppi5H9bwYAn2p6
+y2Us+wQI0PStd1yGOPG++c7VNHINhCPXBwDNKeUzpxjOZCg4N87AQYCAQNBMDPa2IrRuklnvj7KF
+c2/rJmf9nffoL+2/kf9y4SL/S87F73jI+sDDR53Vb7HifvaW278mIhUn/mrHtg/9S/uhtW+xNcO5
+1f9f0fO92//82cRN9z6avCOoOSgvuOqnJ5ee89RHD++9/Ns7tr0vjB7HWMlfe+i24D2f7RILvvGf
+w1/RfCquauqPPHThhh/euGL1k7/60uePxNeveFi+9P2PuplryfnWaERJrW4iaEGVew9zY04BzI0R
+6N3KYPUegpaWMYJCTcD/Cjauvrt1667q2369LjZQr9/+wc8t9vr7v7T9t5/43+6O5X/ickNe4bk/
+epnnt1f8T/Sv+/pwcSUTEsqr35DLVm/rffX5Pwo7dplHIUGI9cEy7YX+N8TF5YOiHFARBIL9VNf4
+ymD70QvKEvEyQM7AC/3W9d57oy9ZGyvb1XKOkkEofLT3urd9s2Lfzhue3vPSW8PMFLyB7/3Zu4Pf
++KM4lH/tnwb+43A1a3Pbf//2nU3funlt01/8bu8mhDEKrBmaWUvTGoTWJgWAc8pgTgH84b6PpiZg
+AE3Q2tqaERK4tbnZ90DLVxL1N95/cY+c5/tw+O+uqNcPf/5nw5/dftxddSOTAJW1h5KNy5/x7nnp
+nWYy7lUKFJhcQJneHx2EWtNxpBBCcQSdIRlJAltwTfk5gky6jBP3Mg6WrKlgNgBhd48ypfAwREt5
+PEpKBVxIFifNo6FyvCgdpetM6jrXfMGT9nC0LOw6GgBnENCS7Cpzi73LvjLZJpd7wSWorj/w8Ia3
+fmtDX3fDPz30y797OhA4meh68G07br31I74HHvh+YgwZ2QTQuqlVzSGDOQXwph4bmjdo1XurqbX7
+zxGuuUZBC1OZb37RHT+r6WlbtvStf7J5QXnFsa+88OQf7zu0e8NbwSRexw/FzzWfdJ9I3h6JC39C
+SQcBTETQhQIbfB5FPp8me/pcQ6HOGDl08fqyQY2j2rl7MJy0pB4OGe4lF0b6dJ2rl18ZjAxGbcMw
+NbnxuqoeAICtj/VUSSkxGDTcC86NRF1XsedfHKgYijq6x8vddWsjUSGI7XhpIELSQMZdVVmhO4mE
+4AmbIWgmgHI1lDYxZpDXF/edc+GvB4/su1zv71nsF4hyvWfrb2/2/8/KTtHw5e9G//VEref1g0d+
+8yddI59ms2KwbRtrqv4Ore7uxpbt28XcVzOnAM7+0UwMWoBy4S7dCb6vDy37l9/H3tv7snPtBzQF
+C8uqjw6vWPcw3//qWzy9XYuSRElQzGDIdVKOTZXlXCxfFojv3D0YsiyhGYYuL74gPLBkSSB+6FDM
+f7wt4a2t9SVXLg/ETYOpwUFXGxh09dp5HsvQU+cnAoglJPeYTHGWmpOK0HEU83m5zBCBjkvYedLy
+lEV0NxLRhe0otu9AzN/ZmfAurPclM+fc8XK0zLFd7vFoYt3a0NCBgwl/b6/UNG6gIoEIjgLNC/ON
+w95LPQ9YO5K3yA61OAgOHV+8+sn/vvCqeytvefeuz74NITHOLWoGTHMHc2NOAZxFMt8MbO/eJmzd
+skUBIjEEeM8PNnysq3Pp0ecf/dA6brjXVLCT2m2B71/7ZPKd2j77QsFkzJHSZIzpUioXggFJ558b
+iR48FPf39Fqmz6eLDVdW9jYs9Ca7e2yjs9M258/3WOGgJoQgNAym0m+ZbEcxIgCNI3GOJAShVIQA
+ChAAOEdSBKBUKprAGBJC6t+UjhVwhqRpSFISCkmICGAaTKVCgACOo5imIUWHhdbebnlqa027usp0
+jh1Perc/1VsZT7padYXHXrrEH3/ltcHwUEJDpmlASnBOlgLwGwsXv6qtWf8b8fy2Dz4+1F8jHNS3
+vSPwg50Ltf2NX2997nsyrQiatmxiq5tWUwu2zCmDOQVwpj5bAmhKh+taccSnD1/3zAUr1j162bmX
+3vcfbYfPiz376CcCXIuDkAwMJoYcxZCDYqtXBmI9/bbe3W17vR5NXHRB2cCalYHYcFzynj5HL4/o
+rs/LpW1LpulMaVpKsIWUyABJKULEtPymIvQERKgoJeBTuSmlCBkCACIBAWa8dCJCxpAUEGqc08i1
+uIqZJleJpOT9g65eVWG4QT+Xe/bFAi+8NFCWtFytutqTrKrwuHsPDAeUZErXFLmChzgnEOiHd/ju
+jq00Xwo8lnj3X+ywb3o2+tDlL2ehAg5NrZAmEGGON5hTAGfkQ265Y93fW8rj+c7AP81niLdz5vKF
+y17oH+hZoA/0NEAkoiQpwJ5+4WWMaPXy4NC1V1f0WRZhV7dllpUZjt/HpWVJhhzJ0JkSQqJSo+EB
+RQQMkca8VSIYUQKzNIgIITthgAAUETLEkWtjDEDTODmuYiQJPR6u4gnJBwYco6baY3s8SI8/0Vex
+98BwSEnEigotyRFoYJjxWv0w1PDj7h7nsnIFuiRJ9936x3/XznXH+tH7n/+bOYmfUwBnxnNs2pK2
+9k3qpm/ebPz+U7+Dypu3voOkee4fBb7x5y4YoftjH0dXUkIKBVL4GGMCPF6hbnlLdZffq4l9bwz7
+y8tMp2GBNykkIQCkhF1KlCJlZQkIxljxCYUcibJeNM3AS89/PMLJlEMGPSAgKEXINSSNp5QCAKDG
+kY6dSHr7B2xj5bJgPJYU2m9/312TFBqToINOcaVxBpqGvkuu+U/iujv09NZPfEdD+7Uu2virv4Sb
+4Vu/f9iGpns5dFchbL9WZl3m3JhTALP2DMd8YB/674s2Mw63P/Lrz/QNDzZuQC4BlBXjiCppI59f
+ozvLlvriR47FffGE4mvXhKPLl/jjUgKYJlNSETiOYAgZko4AJhT2AsKflk6cZQEgSLsCOEFOQyHE
+kHJT0schNAxNcYZg24pxDrD/YCzw+r7hYMDPZH29L/nGoYS/o9M1vB6SkogBeAKEHCrhyPb3Rf6+
+goDf1/yL1zbnTaSaG+OGNvcIppGos2Ebh+3Xi/V3fld/6fsfdytveuhPbTt43fGDPzm/Yt7hZcrV
+mZROzMOFdBXqSZf0gJ+5l11S3l83z7SXLQnElALQdVSOS4hAFE8qZEAADFWGosdsfx0ZFS3kDAgI
+kGb540caPVd+5TDWLUkpsLRSYEijCgHJsQUqQOAI5ArElcsCw0sW+eOcIXlMRlUVHvv3j3bXxIaV
+qRsoNc2K2kLnLtevHJTV4phY9Z7gDd8/18MGf93z0M0/Wn/nd/WX8OMubHhUg+3XyLlEozkEANNm
+89c0YeumVKLOi3dC5UPRVb/fnnjXkWft2/7IABeklLahO45tm8znk/SWjTXdg1FXGxx0teXLAvGA
+TxO2q5AzJAQiIgBkQDSGPSxs3fMJeyEhRwAiUIjEaHbUoEIERlTgW8JCSmEClJD5HQGAFCAiAAGi
+VISmzigWF9qBg3F/JKKJSFgXDz3SVR23OXq4rRypG0zjpnQNWLn2t/+77pIHFl244eWbPjofejOJ
+RqtXt1JLC8xFD+YUwBRSc9N5+BUbH64DzXhHNZ646Cb/j+54JnmLs9e+lAdNy1WEPGmRppTEyy4u
+7zt/XTjquoS6zpTjKpRSpf0GSrPpubB+rNDnCnyusJci5DRDhCAS4VSVQ65SGK8QspRBBh0QYQbH
+c87A0Bm5rmK6jvTKzmj42R39FZrOydBBcgYyFjO1hUtfkKvPf9h46an33DvYO/8F8Dq/6rv/xo6R
+eoS51OM5BVCMxW9poZGknQ/9zyXvta3A+t/e+7cXc8N3uRQOaOgMKdRcO+kGrrysrHf50kC8s9My
+DYPL6irTVinaDoiQGOYT+tGPMOX3U0HrXlDYU8fEogQ8vW0OTzih1ii470QKIs+2+ZTCeJSAQGN4
+g9T/ZysDlTo8IjBgiNDda5tKEVaU6+Lg4YTvqWf7Kz2mHkMUulBGiOsGSJF85qORv93h58Mvffne
+136C6WM2b0b8Q0UEcxzAJCP1YSDMv+m++sFEw7Kh/q/+pWaKizVNJDlaUU2TkLTBJOl6Ghd6h1cs
+DcY4R9XY4IsDIrlOOpEu9bVChtjL9eVHrDzSGGnMFPaPlV+u8oogIo0I3YRCPULbFW3ui96XEAGz
+dsBcNMMpZc2zjoEwViEAjajE1HzqXyPcQSqRCgGQkAiJCOpqPUkgQikBVywNxNrak57jbckgY6g8
+HjcKoIChe74Az+U9bmCH/4b/7Kjlh3cdROxp+QOOEswhgPx2n8GGaxgAwN/O+8KyHw98aUkMIv8D
+hBHDHIobpu0O9lcaVZXoXnt1ZW9Pj6MTASxd7I8rRSBJpQQ9w96nrb0CAJYVlhsVesiRVgW5Fr6g
+ZZ9A0BGBKK0SZtk5wsy5ikIRE7gShAoB2NgPlEYyfDDz7BQQsmxUkIIEQEDIkQFjCAcPx/2IAFVV
+hvv4E72VPf2kVxo9jqVMPUkRPyPZ7vEN33ndrf985H9+0vIGVPcQtO4hgD+c7MI5BZCTM7OptYll
+CL5vvn/pkqRNz/8+8YH4i9YNtR6IWZJ0btvAOXfp8ksres89JzSkZIrEs23B0oCWsq16iojPtfRj
+hT5XSMcJPCLBBCh1MiHPFlCcZlQg+zgTCn1aORT+lUGuizBeIWQjg7HKYDQIQmPmMt2JTFNTpAAZ
+B3ht91Domef6KgXp6DFAIrhSuAHf8nMea7/gynv9pqEu+da79hxCAPijpia+pbVV4R8AMphTAHni
++cHLd6wwgsm/5uAsXmXsWHdcrPJ2W+Vq8QLdWrkiMNzWZnnm13mT9XWepCIAAgVISMCAMO3fKxiF
++5gKRNN4Ai/L0mMBU55nuhhhn8ZTIMgStOkoiJKUQh6EkHb8MS8yGFEEozFGSqOCtGbC9GtJ8wQA
+bR2Wt70j6a2v91j79seCR445nkj5IKuuO5BsO3LBbin112Iq8g37kfOOFMrxeLMNPif3AOvvvFPv
+fOkl+d7/vOaSC26v+XLbsfPfLqH6j5V0Go87y5glDMVR4qUXl/cvWeRPLFzgTYZDmisp7atixkcF
+SlffEAOETGM9REaj3fJS7kGKC8SUpc98+4ipA+Koj5AR+JypEUFHTLXvyv7LEWZMayAo6i9b+orf
+B7NTgfJdE+KoTI/bHQHHH5elf0ntjGkVmjqOSs+nnu3obpguT0grgjRvgGmwUVFmuI0NvmRFuelq
+GlOHjsYCtuWj7s4lOoBYzPTIJRE41vDZ9Xuvu2RlY89Tr7e3rV9/p97Z+ZKaIwHfzBV63/++C0As
+EXvnxkilutP0xBOxnljMF+DDJjiIRMEVy8KD9bWeZDwmUrgVUxY/k4RDaQvOcsJ2KYtPWVabjYf4
+I1aeJrTyBS37RBY/z29ISDQCm4sLg2VgNgISYQ4FiaNuTcGWZnmuf8SVoDHPK5MimIVG0poRUy4C
+AsvanjCTapTpSprlgxFC+moJwHEUEhECINbXepLrzw0P7DsQC3k9tlTE7d5oTKsw4jcC9/iGRdlx
+AHrh5ZfQbdrSxFfveXPmDvzhugBNWzi0vlsCEJTfuO3LCPhuxkXIH+j1RwdqNERlLjxn8W9rq5lY
+Up64wOPVko6jWBpcjvj4GaifTeqNCdtlPm7Mi+WpkMBPSdizhJtOU3w7BUryKIkCSmEy92GMu5Dj
+Jox1EcaHFTOkYQYRjCQYpbQJmgZSLC41j8lVV49tPvhQ1zymcVnJT4ohVRV3SIuiol/0b73mKwAI
+0PQLntWPcc4FOHvbbjXxva0t8l/uaPjjVcsv+evX7Kv+BBk2ClsG4sMhE9HRymrKDzWeu3T/0GCC
+KgLSz4A8gKRGLH4eqE8ZqD3qfI619rkQPwve50L6cUKP49V1StjHYmcqoNdTCmXUipeC8Mcj/vRx
+EPNUAGRfw+gfg3QVUD4XIzsEmOMyFHYTRl0ETHlTaXcsyz0Y5xqk8Ff65kkKQt3gSinCYECTg1FX
+7+uzPQNuWFdS+TWNzSOCc269q3fdVX+qeV7a/J2dTU1NfO/evXMK4Gwer+/dS77rnrmgWmv7kuCB
+t+1zziMEsKoWVr8ervJ1VjfWv75gdcN+XdfAcpWMxV27OiyrFYBiadjMs3zPcYI/kpyf7d9TyhXA
+dMP+zMeZT+hzffasEHy2BqECQp5PwEdlaPqgL/s4hRRErnLIVQpj1AHmVwhjlAHlyn7G5mOmjiD1
+fyPT4xUBQzZaGUmEwBBIUbqxAUL9fK9VUWY4ZWHm1lQZVl+fTQCk1zW+ceFg37yKbvW9Xa88+JmO
+ORfgLG3OsaF5Mz+xd41/oL/mW8jpPQSYYEBCCOn3Bcz+i2694jeMg5QCmBSCIxH29w2ren90fn2F
+u1BKlJDiosdA/bE+bD7fvgiYXwDaE+WH8qmQd9Fxesoi6mBG25VDbqnPJG+hwLZYyGXI2n5C9yDH
+RcgOJ47ohBE1nQEVhKPZhYAMETUNiXMGSim25VcddX39UveY6CiJGiL5BLCfVFDXXy5w98S3b98s
+z/YmJAz+EHrqNzcjY0hLlz3Yet4VP3+JcfluILJAuZoUwq/rzKpqmLefCCAZs7zCsnUkwuhgQlWY
+Q1XzK9yFUqFkCMTS8J8QCFRaqDEl+KNQn4gxIpaB+Jk/HPuXZe1pDKzP+hvD+MPoX75PjhCAGFDu
+XwYwsPQLn6m/DFLJd8684kwA2feQrQCz7xmzlV7W88l9ftnPdkThppXuyPvA9DtSqXeWdgPS7zG1
+DaZ5QwWkbFdiLCGYUkArlweHPB5UjqNMqSQSkKWBePfN4R+9tHHe/7ZqgNTc3IxnsyHlb26Wv5lt
+u2Y7tFy7nSpvffCKqurDf+E4vtoTR853GDK1aN2SZ6sW1hycv6JhT1VDTad0HY0hl4hIjAFEozGY
+F7CrIz4KKwUija1p5EMeofyzBT/1NbiClFJAnCFmYH5ev36MpR9rotNCn/frIkyX4ObAZ5YPlo9m
+yNDMwqpUJT/i+HNSgXAh5oGgCGPDhNnuAub6Gnn4goJcQfrKELM4grQGyOya7RZkduEIIBXgvCrD
+aVjoS8yv9SQbFnisEx2OSURiqbEzkqRg6ET93S888F93Hk8hk2a2ffv2sw4J4Ju78y4qAMKyG7b9
+HwC+laO0AJEcm/yhSn/bhTdd8hBJQEmKKSEZpK20SmMj13bBGRrwrKy2lvg80q8UkywjomPy3YlY
++kkKSQoUQE2ZYS6u8fqSjlKvHBkeNDTMU+WTLww3mjQ0TuBzIDzL1wBkhoV8Gp/WOLpB5UFn+Ryc
+FC+K48OQOEX3IK1+80UNCrkFmRpkxhkwBNQ4wq9/d3Le8TbH6/OSIAJQwE0k+m3/I9e8M6VeiAGc
+XR2L35QuwIYNzRq0oPrGHXWb/uydTQ8D4K0IypUSDOGSx/SyeHVD3QEpFXNs21COy1LtMtNhvTS8
+9HoMIj2QONzL21hGwhiOxPwzkJMhgJCgbIdkZUA3rlxTVn7ZinD5wiqPr7Ha6w16OVdZNT4jcBdG
+E4hGoTFSPkg/DsJTulVQ9l8Rwp/eaNp/ReUD5lwfo/EuRD6XIU1ijnETCMa7Rfncg2y+ZYxrkNaP
+Y90ClXIL0q4dZtK2U2qJCIGkVGA7EqQCWrE0MBzwo3Rc0IQAjqRcILz11q+/9+E//+XyTQCoNjQ3
+a3OJQKcV8m9jT1zbIrwbX6rbZX/945yzaxBUlDGGDesWPcN17gbLQ4O+sD8uXckRmRxD6I1+RERE
+IFyBNQHlh/SHkcKLqQ+KIYCUQI4iVR7Q9SXzvP75FabXoyN3BKi2PitxrNuKO1IpAEa54jmSMET5
+LT2bonUvTkCn3QaMJoCVWFgpZFsfzI4EkMI8yICyaypGjPjI88kkAuVC2uwkI0qlEWYr4EwWIaSD
+o0hZ0Rk14muksAhnCK4rYclif6y62rQHBl1duJI/syNaJoSKMc43Hj1wiea9/OdPbW9Z39HcvEED
+2K7OhsShN6ULENm47Uucsb9WRIyBVEKBxzRYfP1bL/+16dEdxxFaSr+Psvk5iTfEEGBwMIYRFq1a
+Pk80SgVqFO4zIKXIlaC8BuOr6n2BBVUen4cjlwSqe8i2DnVZsZP9lq0IiHOOOAF7Px2hn46wl9ot
+mIroA1C6UsjvMqiJ3IScaMKIIpjMNWAMKKNmJnELRisPx0cKDJ2R5Sr+v//XUReLk6Zr5CpgjCFT
+UqmvD2695mtzJOApHE1NTXxv1bf5H3+x7ZI1N63642NvXPwXRFiJpAQhaBoHt3bpwlfL6yp7Xcsy
+kEZeOyEbQ9BlwUmE6ECM1QbsyrCPQpJA8DRz5LpKIQIuq/X51y8NRmrChochYjQhnN0nYtFdx2JD
+wwkldJ0h5xxTjX/Gt83NYuhHyLvJhL5YgUdEwjT7VehvCgoDijgmTl8hpFzwXDIxO9w4mpA0Gk4Z
+yS3IJh2z6xBGYAGM5hCMphJkMhdw5OJSDVaAcMRlSaUUuwp1nSvOALr7bI+UyIEUAIOABmLFR9d3
+aFeuWUDPVP3oZNPFCdy7dy/NIYBZZZtSEvOnP77oe8D9H936q49FB3vrzIZV1a9Eaqs6OeMyUBEc
+yiX6cq3+WBcASdguJof6fSvn2YsCHuUXQkmpQM0rM83VC/zBioBmIiLELOEe6EwOH+9JJl0BytBT
+n69SNM7i57X2Ewj9xALPUoB1MkuOE/T1hkl6hRezLRWDHBhMWM5c8AowuzogLyrIJQ2LQQRjScLU
+9eWigWyCMDudOIUQCDVNo4FBx5BSsY7OhPfZl61wrdnuvq/s38IgE/c0/2LXxzBzzjO0KzGe5U4/
+g5YWVXvr/ZW2G7rTYw693eONrRjor+OIkp1//UX3B8uDQ0IITckU5M8j/DQuKSftrTNNo8H+YeaV
+0fIV85KLDY3B6oWBQGOVx69xho6r5OHuRPxQZyIet5XQNY6MTV/wCwv9JAKPecMCMNt1AaPgBotS
+DJMphPzKYJqKoIBbMKIIRq5pNIkozS6MJCKOdwmIccZANzgNDDjGL+/vrFPIVY3WpuIysD8uw78y
+PUPf73zgbb2Zb3VOAcxkHxrQqKnpbwMPDV7/TcPw/6lMDikhueDM0kKVkSPrrlm/XUqXIzAFabYX
+ihR+QiDOALtPDvEaT3TehtX6klX1fp/f5DoBUlfUsnYfjw/1D7uOxhmmsseKFfzSrH1egR+3MgcB
+nWENLjEjkLkriRTJLRREBWlfo1hFgCWhgbQfQ6NKLd1pMRW2wbENSJAAFQHjHOGRx3qqjx5P+hUz
+lMGVoXuDXCTi/3XuVY9+anvLV2MAEs+0JqT87AzzbdCOHfuQ+qd3N9xYiW880ifr1p60apTfp6Lh
+6mB77dIFOxees/h11FGls2CJRjPIoBjh1zTAzo5hqPPFa+64wnvOsjqf39Q5j9lC7DmRiO48Fh+y
+XJK6lk79GdvFErITdUb9++KtfbYPX0hd05hkIiylj//0ioGKLigYCwzGpAxjfm6h0I3kUwaYXlKE
+chKNRisVaGxJ0JgkoZFHWyiJaOScmXNkeJx07BEZjuQVASJCQ70vGQnrjsYkACh3eIjEwkWvLlt3
+4ZaPr99Uuefl//3zgxuaN2jHth9TcwpgylW8TfyDF/8WWg+/qNlm6E8I+K1H5Ro76oZ9NQsq9593
+w7qn/aHwMAABSIUALNvyj0mmGRH+bMFMZ/rEbBBLw6LiXReZK+srtIhSoNr67cSLbwwPnBy0bYMz
+5DyVEJBT/z8jgp8vXY6gQJFQiUI+E7BxSsoht9FJntqk2VEEo/8ZqUrMQxKOuf7MJWSqDTNIYdRR
+GNk402+Ac4TqKtNZuzo0HB1yjfZ21+fzW2R4hwOH9ly9p0P+8wtHf/Y3au/eJnamEIN49sF+JAAK
+ld/w+OOStHMEaS5HwZhMehZfsPLR+uULj7qWrSMyhQxUPrKvkNVHAHQkKEJQN6zgdWvraD44jpeU
+5d/XPpw40m3FOZsA7rPJoX4+wR8H8XEU2hfD+s9208+ZaBpaVFSA8jfhyuciYP6a5zGuAaqxiCPb
+9y/aLchxCXJ5AZVDDgqlmNfU1YGDscAjj/fUGIahSBmCMddgXOzpj157LezAodFveQ4BFE34ra7u
+0W/5wom36gtOfrm/Z8n1GnMTpq6kxsGtaqzbtWBl40GlJENMvXoatTR5IP9oUkpG+BMOiLIA6ref
+zxevrKZ5hs7gUJfs+9WOoTYhkx5D1zBD242x+lO0+OOsfa6lL9K6lxAvoYL9uqbyV3zIrziUUAAZ
+TIQKikEESIB5HJKxdQaQGxjMhhCEgAwws1ojQlaZcbrjY/p8mTqCmirTMUymegeSJoDNGVdCodFw
+Rfg/l733vCGrd3X5kT9vWk2nu34Az5qKPgTiHOCD/73+cCJe3vjILz8bA/LSqqvXbPX6fXFvwGO5
+tqsVSO4p6O+nyUFIOCDW1mLk+pWsIeQBrxAgX2uHjl88MdhdHxyqWzZP1TlCSYZjU3XHEHx5WP1J
+LX4WOTbRGn5FW3lEOkNaLON00QFSliKgUhFBSrzzEoWF0EC+SEG6bDA3VDimlgARFKUoJkWAGgNo
+73S8R08k/MePJ3yOoxghQx0d9wPh/y8cZH1HvvqLvYvdM6DxqHY2WP4N12xjsVv/xDiUWPW5Hdte
+9QLgoOuaHtNLSa/fF9cMzXUsW0dgalLhz7bOKW0NrgJ57XI+77JGWKBx4ENJsLYfpCPbXo3G6v1D
+tUvnyVpXwFjhnwTuFyv4BAWb+BQn9DMp8DSD5iH3ugox/Xn7AeZZEWkEko8+x2xFkHmOo4oghfAY
+jrQRTWUAqzSDB6OLkaQXVMLsjsgjLc/VSLkiQapgJFNZSKNOKSEDJEUAnBH0R13jkce7ax2HmK4z
+hoiAoIQNHm174vYBBPIGN65vXuR5/Z8D63/mbIdr1OkKEeLZUa+kILDx6X/yeszPWUOWRUScawmt
+sr5m9+orz31OOCnhnzTGn+PvCwJFBHTbOmxYXcNqSAG1RdXgg7vhyIBFdrxv0NcYis9fUCGqHYFO
+VqsdmjHBL1XoSxV4moFW4cW0AMeZRQiFkAGO9v4vDRFk8wNZaCA7ZDim4jDDBeTNGcjDC6SdzlDY
+cJ99vr/y+RcGa7xedDSu+kN+91DC4tVDcW2NC6ZAROn1GB47Zv/z0LYrPj9ZktQfKgJAaCb85P7r
+q8pU3z/fF9t/8zFreSIQFjHT749GaupP1CyqbZNC8IzlL1b4OQDGXZIhL/Km8/nSmhCESAHt7VJd
+9++kIxoH9BnAeZnfaR8UPSGv8ga85JWUes3FCv+MCX6xQk95BB1nUd1TYcVCNEmwMPue8gnwqIXF
+fM+4GEQwRgmk1khCloMGRtZryJQAEMAIGkgjgcz9jCksIkzDBkIkIK4jJRNKO3w4Fujrd01kQApA
+Lp6X3OrxiHjCZoHBYfPkcMJd6AqMJBM+VT3/jQ+960eXzrPcqs/d23Z/D2xGOtUZg+wMzu9n0ILK
+kXokqYJv97Mhj5Skl9VUHr/o1gsfWbi68TDXuQBFUCzszyT3JASIheXM+8cXasvnhSCsFNATh9WR
+X76qjpg6MF0DlBLI4zOl0n3xw716d6arBoOsMtycEtscco9yib286CC7bLXQWn8TLvGXp8PObMX/
+io0HFtnBqJj7LPR8Rp7nmHNmPfc872WkLDnHjctdgXmk5DhPyDi3xFgSgGEydehIPHDf/ScbH3i4
+e8HR44kA56hxVElgJC2b+ThHUV2WPLiqMfG7gF8ekYIZXu+Qx7b9b5cxjEALqqbWJjaHAABgQ3Oz
+tmVzi6y86dG3/SLq+SoDJymB+w1IctSqXCcOumNZBkOUyJgq2vIzwJgFYnEV+t++li0PeMiIW2A/
+sk8d3t1Bg0EPckVAKo3GSCmQruBhv/QiQoZhKM7qT9XiT2LtcxbVLM6y0+yUCSMUgP84OVKg/GG8
+gqigVEQwGRoY4QZY2tKP8ALpXD9KWfd8vAASEDAApVIrHTsu4c7dwxUJS2iGwUkp0jlSrCLsvqJp
+yhGCGaAABDEDUBESc3XdZm1Hz4OO4+uSiowtFW/51N9t2XT9b67Z0Kxt394i/oA5gJFYv1G2cfsB
+rvEG4dguIpDH7+lfecXabb5gIE5Csjxx/glhf9QGd0U1Bm5by5b7TDDiNlgP7FIHD/TQUNgDmswS
+Ss6BBvriRhiHqlbUOfNJgZwJuD8VwR+3Rh1OWh98ukNLONk1TqoMJuEK8nEExfADmJODmB0pyOQN
+FMsLGDoSck6xuNDv+1XHYsuWvpBf7S0POfu8hhr2GDLpStTTvR5TII2TsizuP9blvd5xsRIAgWua
+LiUdG3jk6uUA6JzKHAF+pjX02F7dw+7824PrF2148Ccdx9ctdyzdqZwfObRwdeMrDecs3WV4TRuU
+wgz2LZbwi7vgXtzIym9czRYHDfB0D8HQz1+W+7pikAx4QJNqTGcZQAQY7IsbtSG7rCxAfqlSidyT
+Wn0sLPg4UWy+gH+NBbLoziSBL1kh5LoLkLXwJ+ap9cyTAzBRTkF2HgHm3xdz8wZGQgg0dvdxZcbp
+QzIGcPR4MvDcjoF5+96IRZIJwRWhGfDKgwtr7J2CQFfEGUNKKRQEYAhEiqGmK7c8IA57DeogUCph
+a34fHwp86LxPXn/bam33Y+fUdDU3rcZTkSNwRnEA22Abg9ZNsrd70blc51cbum0pRUZ147wjC1bU
+HWOcqaxyTSpW+IdtcC9fjNU3rMClPh3MkzGI3vuyPDCUBNerAZcyX54Ao/LKgN0e9fRG4yzOEdlk
+vn4+P7+gj1/A7x3jzxdaGyC70dYUhH8MbzCFv6l0D8q+5rGdT0f/snmDop9Xnuc7hh8owA3kphpO
+xAuk2pGl5hQRIEPq7XfNR7f1Nhw9nox0d9sRV0CAITiRgDyedDR/KmeAiACJpQqLSWXnojJSVRX2
+0fKAe4gADRMsS+Ps6nZaci60bpKwbRv7g3IBNmxo1rZtb5FVNz72Zan093HmVgnJDMYErbny/N+F
+K0ODUkiGjKmcqr6Jff608F+9lDVyBtgbg+GfvygPWAKEwYEpyiP8aRyocUa9fcOGV0Yrzlvo1rsq
+exWfyX39goJfrG9fsJlWCYshnNJ8rdK/J8y7UnARx8zjGhTjFkzoEhQMFY68ZWQIEArrzvYn+upe
+fDla5/UxW2OqjzMVKw+K/eVh0SFkmltDwuzmJWqkTRkipfSCSlh65EiH91YJnOkgHIGeHg3s/+l5
+6LqvXLO5mW9vmV0+QDtTOvhub0GBV9GCCDzxBc4cU0i0GJeqsn7e65F55f3CsbWM8BdL+EUT4F60
+mJVvWIqNLCP8O+QBS00u/Cltr1C6kof95CFKr7hThK8/Y4JfArw/E9ayz3cNkymFjGIbt1JQgX6A
+455nlkDnIwpHCEAsgiAkIgBEhulQIY1UChIBoK5zOTDgmCe7bG90SBjICIlILpmf/L1pUkwK0oVE
+YySJKLVEY6bREDFMLRufKtxGBYAY9Dr9kaC2JzpMaySgwcFaLJX2BSyn/4IBPDHa3fpNygE0Nzez
+7Xt7sPmcN963xvebfzvsnFthSVPUL63bueKi1c/VLK49oYTgKeFLUfDZVX2FCL+YDWJpNQZuWs0W
+mxropQo/YwCD/XGjTBuqWlLj1ihCNZmvn9fPL+DjZ5UqjIP5xVp7hMLrBpxJDSdy3P3iUUE+nmC8
+IhjHERTiBxBHHXocvw/mtiTLOJukAD0Gk7v3DlU88njv4v1vxMujQ8LkDDWGKlFRZu9WEnUi5Km+
+Y4ij6xyMqrYsZg8ZjtRzs7KAaA8HxUEEsmMJo9L0xOgtf/rFjZfeEbZefSa8azb5gNPOAezduxeh
+dZNMQHC9h7sXGMyyiVAPVgb7guX+Iem4GqiUoI5h/AskoXBIxflHQn0GeLpjMDSp8BOM8U4JGVlJ
+lwcN8mgMGQBXM2H1x/i4mFMLkPGRi/TfS4utjFlwaMb+pso9FNNQHAjySX9hjmASFyw37bowLzCa
+L5Du+06WTfy13cPVQiqmaYwAwQCGTkWZeFHXwVaZVYmykvpGv1Uc4RIy7dBVZmkJQhISdb9HRn0e
+2UvEdMOwLcN0LrDswHpo3ST3rtmLb0oOoGnLFr6laZOqestjXxag/7EOdp2jNJ2joDVXnvu7cE35
+gHIky3TzmTS/HwEsAaK+DH1/dD5b4dPB6B6CoXtfnsTnz/5Q2OjH4NoutwaioTV11ny/hzxKpQJA
+kwp/PrifrbCwNJg/FWE/rVafSus4OpmbMC6KQJNkG+b4+bncQCm8gGEwYjpTw0PCaP1l+0rbVr6A
+T+0tD7l7DF0lA14adJU0EFhOrgGOLywa4QQIR3mGtGfJSMXjetmRLu+tSmpM12xXKE8HR/fnPQ9d
+95VNm7aw1llYmpydziKf1k2bJFbQfKn4Fzi4y13JNI1JVblg3t7IvMp+abu8FOFXBCroAe3m1WyR
+XwczZoP1v6/JNxJOkcKfYwm8flOQ6Ysd6tJ705BwbBQgH8NfyOrnWeJ7Mha/WEs/Has8O5kcpV3P
+ZPeZiSLk+hWZqMFkaCD3PeWLEuT7BjgHOnI0Efzd77oX/f6R7kYpU10l/V7ZNq/SPuwx1bCQoCNx
+NQ5FjEkTV1AICVAaBZBiLOgX/ZGAu4czV7lS1xm6ywXwL+AlNL+1dZOE5mb2puAAmpuBbd/7CfzQ
+ZzovXnTZAz/sPLGmxrUNd/6K2p3LL8zy+zHH75+A9FMAoAjojy/ky2uCEErYYP9mlzrYNQyWVy9S
++Nm48BDEo0mjym9Hwj7pU2rUtuUVfMSJ/fwifPxi/frUwkIzj+Gy2qbN3JGzQ31QGB0Uyxfk1PHn
+36cAN5CXF8jJFyAC0DhSd6/j++3D3ct7+5xAPK78QGACA7e23H4OkEkg5FlLGeI4xEKZ5gSYqkBI
+JwNkTjuSyY2QXnQSUnyAXxzkTFlDSaPSz4bh/ZV/teGm1aFdT/T+rLO5qQW3b585wpednnj/Bgat
+m6QEvkDX3UtS8X7UvX7vcLDcPyRsRx9h4nOENm+sHwFcAfK2ddgwLwQhqUA9sk8dPtBDQ14dmJyC
+8DMEGuge9pSb8cqFVaJCEipkxUP+ifz8qVr7KfveOH5l4kJ/09mnVHQwVVQwET9QDBoYvzxjBlGk
+4/1EGAzqzvE2KygEcY+H2QE/HfN51IG6Cvv3AR8NkAIOOBraB8rDJ7DRmoFUGkkWGBhZHi2zPFwW
+H+ATUZ3TMAEzTLQsgzuXCMYXQCvKbds2sLM7DNi0hX9i7ybadePWG+7/ue+znNtRJdDk3EFgmnSF
+4pheYDEX+o/p5pPF+A9b4F6zAmtX17AaIFBPHVZHd3bQYHZ6bynCn1ny27FdHvBLj8aROS6IVAB3
+EuHP+PpYXBy/WIhfqsDPBgFERZ6PCLAUrmIizqBQGJDSb3EcGqB0CA5z3lFOuDBvqBAATINJ21H8
+8NF4aGDA9aavzFkyP/aAaUBCCeCuQmOkRiBdGTiiBHCkY/DY8GIKCOSEB5EYECoEUpmQI4KSCjky
+kBxcGJDV5o+jX4pKND9bfmMiWv3hjY9B9RYOM8QH4KnP82cEwCFyw2OPabp+Lbn2EKHQA2Xh9jVX
+rH0aGVOpRRsZpddsJUSmRnwplRGwVKOnhANidS1G3raWLeMccG+n6vrly+powAucaIRmoUxXFxxp
+CZFyxhSke/sxHNXQRIgMlWu7PDk4GF45Lzk/4AGTCBQijF1om402lyOZ/ia0rDmCVP/ArO2UIsy4
+N6NzqSWrGGOUEQ6l0qRRzr4jC2imGeessAixtH1QMrUd41n7Zs3BDM5h+hyUbzsFoNILaTCWtW/6
+PsbOISIpzDyDcc8l3cknz76YIfLSubeZc7DM88uQg2P2xdF+/6QIPR6m9u+Pl73w0mB9PCFMQJBI
+6DUNOr66MXafK5kBSJSrQHJJP0AaH16cjBRML1iIhJjqQkTsaKfvqqTFFgAwgZonJBz38cFHr70u
+9ZGqGakX4Kc2JLwZmpq6AxtXhT5xVKx5T9zWsHJ+5PDKy859YvHaxtcBGShXcsaZ0r26o3k1F4kR
+ScmRIZkew9E9mgvAQErJJaGsDGvs9vO1xV4djOM9Kvq/r9IbkYgpNTO1nZKSI+PK49Ed3aM5AAhS
+SI1pXBle3dY9mgPIULpSY4zLzHYEiFzjZDlMOK5UDTXkIwAQghgyRl4Pl6bJJQCAFMQYInl8XJqe
+1JwQxACQPCZLbYepOcYYeT1MmAamt1MMEcHj4dI0mSREElIyRASvR0ufg1LnRQSvRxemh0sEBCkU
+YxzJ69WEYaJiCCBdYowh+Ly68JioQAGmrhnB69WFaaKSilAKYoynr8VkSipC4RLjHMnr4cIwuFSK
+mBDEeM52Mud4mXNkn1cpSG3HEbxeTZgmSiUBpcy6D5MrqQClVJn7FabJJSlAIRVjI8+FS5XejmHq
+fk2DKUkjxyOvlwvTZIoUoFSp6/N4uTCN1DmUJIYMyevjwjBY6vpkalV3XWcKEYEj0GPb+xb19zsB
+XecEACYysKvL3KeDXtUnAXimEew4PiG7o2BO7H/877l8wAgIQpZasBQRASpCztGATx0VAox4EsuC
+4b6at/x5zFpzy8bde397iwvQgmeNAmhubmbbt19Lf71+1zyp+H19ar464SzRfR6I6bqebHujfbGu
+61awMjBkO0Jr23diSffRroVcY3aoMhgVjtCP7z22tOtIV4Oma1awKjiUjDv6FfNil+huoj7hsthD
+R8xXLVuyE3uPreg6dLKR65qV2tfVj+4+vqLr8MlGpmlWuDoYdW2hHdt9ZOXJw92LNI1boargoLAd
+/ejuoytPHjq5WNM0K1jhHxrui4a6j3Uv7TkZrzV0JiorzKTjKL5nb6zy4OF4ucfkoqLMSDqu4nv2
+DlcePBQvNz2pOdtRfPfrw1WHDsXLTZOLynIj6diC79k7XHXwcKLcMLioqDAt1yW2e89Q9RuH4+Ue
+k4mKCtOyHcl37RmqPngoXuExuaioNJOOLfnuvcPVBw/GKzweTO1rS757z3DNoYOJCsNkorLCtGxX
+8p27h2sOH06UB4OaXVamW45NfOeeaM2hw4nyYEi3yiK6ZdlS27V7uObQkWRZMKRb5RHdsiyVnkuM
+zo1sl963TLcdW/Gde8aew7aUtmvPcM2hw4nyUFCzK8p1y3ZSxzt8OFEeCmWuRfFdu4dqDh9J71tu
+WrYjtV27h2oOH06UB9JzriP4zj3D1UeOJMoy2zmO4jv3DFUfOZYoCwU1O1Ju2LYjtV17hqsOH0mU
+hUK6XVZm2o6j+K7d0erDR5ORUFCzy8tM23aktntPrPLwkXgkFNTscFh3AAG6u2w/MoSubse3Z+9w
+DeeoBX1yz7wKd1tlyH2tIqJOuALNtPAjsCyfJKd9aZZCGI8CMLtl6UgXZEy1K0+viQ6UUgJAqIhx
+v1cO9Q0byxIJb/mCxa+4i1Y+d/2SFU/+1/YffiHaTM1se8v0EoTwVDaJXL1ps34yevUdFazrK4Oq
+slqAIVEpRqQYEXHGuVu7ZP7L0Z7B+bGB6AIAphhnonZp/YvRnv76WP/QQgCmNI2LwPzqHVcs1Rad
+M19rUESi9fFuZ0iPPC+GhhcO9Q01AAAxzty6ZfXPRXsGFw73DTWm5rhbu3z+s4MnBxri/cOLAEEx
+ztzapXXPDnZHG+IDw6ntNO5ULah6abg32pAYtuokgdQ0pi44L3K8rS0Z6ehIlgED0nUuz18XPtHW
+Pjqn6UxesC5yvK09UdbRYWVtFzze1m5lzTF53rrQ8bZ2O9LZkSwf2e7c0LETbVZZZ4dVDoxI50ye
+f3746Im2ZHlnh52a07m84NzgsRNtVlnHyByT61aHTrSftCInT1plgEA+L3dWrQi0t3VYZV1d9uzN
+rQy0t7XbZV1do+ddvTLYfqLdGjO3amWwva3dKuvqtiIAAKnjBTva2pNlXT12eJK5zrb2ZGTM3MpQ
+Z1t7ItLVPXauvT0ZOdltZe97sr0jGTnZbYcAAHw+7qxaHujq7nH9nV1WyDCYIglMCMkImL6oLnlv
+Tbl7JGGjnxTj2cuLj0B8lSfPYDJXQI2GHCbLDyAkpjEl3mgL3BBPagt13XV9wb6e4Wj1l+eFn7h3
+T+tmF6fpBpwaBdBEHFpRhq56/j1GCH/iOI7FyTEQwU3zPAYCKCIUSilCBETGeKrfIgilVDqqwzhj
+gElbyMV1Ptx0Qw0zdI1te3kAtr3Y53jNVNIAMszZd2pzRAoAUQEAR0RGBEJKUowBMgZamrsVUpFi
+CMgYaml/VKbmEMZupyg1l2+7zFz2dpl98x2vwDmkIkSGnKUIXkUglVLqD2eOpFKkEBF56plOOAcA
+PDWHDiAIADB9HvXGiob4A0JwHVASAqPxtQjTUAKUUQBqtMFcmhLKKACWspmMcykHY0b18W7vW5Ri
+Jinu6l7Tm7TovfFHL/lpRrbOXBeAAGHPZvjUp38VPnpo3TetuG+ezuwhzfTsIaV8yFjCEwg+YgR8
+TwvbXoSIfmQodY/5rBkMPjIyh6gMn+dpzR942ETZ8I5r5/nKwyZGk/DiAy8k7tfBXUKQ2k7zeJ7y
+hAIPC8dZhAijc8HgQ8JxFo+ZCwcfEra9OHMOzet9MrWdvRgAAsgQQ0FjV3Wl8UQiIRcAgo8xVMGg
+9kpVhf50IiHrAdHPECkU1F6uqjSeTiSoHhB8DJGCQe2V6krzqURC1COiDxEpEOQvV1aaTycTMs9c
+9nbay5WVnqdKmFuAiH6NoxWJ6E+VV+g7kklZfzbMcQ52WYQ/PaU5DezyMv3pigpjRyKR2Q7t8kh6
+bmQ7tMvLtGdSc2oBInp1nQ2Hw9qLipQpFYt4THlseWPy10oxhmMbFGDe/MTRRVxK5gPG1COMcwUy
+uQLITEMmAj51jIFKupLKhARepR+v//IVL9z30LJP27C95cxFAE1NTby1tVX+2U/P/2FsqPr9W3/1
+2QSQYTWuP/dTglL9WAIVZf0MQQ129s2L9w8uNLzGQNnCBUd0DziD7b3zYr3RRsPj6ateOv9oVwIS
+f3eddVu1V53vKur7xWv+X+zph17V21s/1DvYwE2jv2bxwsOaAe5A+8C84b6+RsP09pc1zD+se8Hp
+Px6tTfT1LNK83v6KJam5gSPRefG+vkWa1+ivbKw/rHvB6Ts+MD/R3VfrDfL6qmpdP6dq6PnjJ53a
+nh5RF/Sx6IJ6s800mdNx0qrq6pHzg14Wbaj3tuk+cDs6nKquHnd+0M+iCxZ6Tnh0dE+cdKq6e5z5
+QS+LLmzwtuk6uh2TzDU0+k/oBrodnU5VV7dVH/Rpgw0N3rbCc1ZVV7eoDwd5X2ODrw1RUmeXUzn5
+HFBnl13Z1e0UMZesnNo5Jp9rWOBpR5aa6+6W9aEg62tc6GubbC4Swv7GRf42pPT1dcn6cID3NS7w
+tiED6uxOVnb1uPWhoN7f2OhtQwLq6LKq+nvdeVVVnvbqGj7w69/0/HXSguV+r9i3qjH+K9dlxqQp
+y0Q4kkmjZtgVyCkd1ji5wkVz3/HQ7UCCvT/89/4KdvLHf7Nl34eamoC3toI8IxVAc3Mza2nZTG/5
+6kf/OT5c9sm9r7w1DiACZQsXbq5dt/Qla9D2kysRgIPm446uaY5UwIVtG6QANQ93dV1zNAR+rMPG
+91/NFr/jAn6Jxph88DV4+jsPxU/UV6BXMcPmPs2WCrhK2CZJyTSf4RimZjsOcCcpTBKSaX7TMXxg
+SwGakxAmuBI103QMP9jSTc2RTG1n+iDm9PXe5GfDvvmeoQOg6+D1giNs4rZNOpFC3eSuRwNXKuJJ
+CwxChZqBwutljusgs5LKIFKomdz16KntrCRMOOc1mSMlccsCg1R6OwPcYueEIM1KKgMAIN8cN1Ck
+zoHcstTIvl6TO0IoLd9cMiHM7H0nO8d05riBwqOn56ys7SaZQ4TUszeY4zqgWZY0AAAy78iVoFkO
+GEAKNZO5HpO7iYQyvR5wtj3R/87uHvdmRHAW1Fi/rCpzj5ekBGbCFUjj/vG1AoCcK9EX1evbur03
+AqJ9hfcBb5j1/PtPf/Xfn2tu3owtU1xXYHYVwIbHteZrrlXfeeaRv3ZU8O9ISqXp0s84HFlw8YVf
+5JrugisRRhJxJIACBMaJcci04ERSEoXisjoCWvPb9bcETAgfOgkHP7sl+fT8ck13XCAJAEQSNeSE
+6eORgpRzRHwkiYgYICiZOkem94MCJJKI6X1JAQIDF62BSwN6omZhaOg1qZDTaD/40eNRqg4MOcs6
+r0KlWCqbjtHIXGpRCVZwDpERkUJSiMgYYZp4mpm51PEz90fpyexrTjfOnmQOMPUc5Eh222xdcyou
+VvzzSwskG7lmynlHyFI5IZi+h/R8JKTHntkxeM3RY4n3AEOqCLpPLaq3nrYd8CGigpxEpenyAfmK
+hiYtGGIAJEl7oy1wi+2yGsHMGEPGdRb/yl9ccv0/tWx7nMH2a8UZpAAyjQ1NCN3w2AGdOcsYw8OG
+L/BCsLb2qdC86hPSdXRMl9kiy5Pumx4GB+iIgv3Vd5kXnVOn1gw7MPgP97uPdAxI26tzlAAgGVC+
+tEapOBXKe0RVINVUATJDsyHW+fYyM5lYEBrel3Q1L6aTQCZjUohKzdxjs1LAg+wUdwRSs/M9pSxk
+Kc8zJ7NQ5m8qSqSQcaaUQL51W+9nbFvWI2P2orrkllBAdCuB+phMvyKVQMEkoXwoYAIlQJmGAanf
+GHJS8aQR6R/iS5JJVu8qPk8I42D0seuXAdgwlWaibDbLjP+8qWne3zSd+/O15tNVrtRIN4yDK29a
+/71QdXWbdOWI8E/GUnYNCfft52Pdylq1HAjUM/vk7t0nKBbwcVa08ENxwp/1YBgYweeGHDM0YHsq
+Na7E2SD8yIAyf6c6y3u2zl3qMxr3DnihtuwcvB7mHDseX2zbcj4gUiTgvFgecjukIGMk9JcnFXtc
+Crca/XAKdn6mCfoSjjlIlnCO9BJM6auAx4kuq48/YxrU5zqG27jsuer3/eclP2/6j6Z5uesbnjYF
+0NzcjAAI5xgvhP0seusiY48kQiWFWzvcLSLCcY0xFr+Q9ZcSJAEFfBq7ea22zmCgtw3AiR8/rw7P
+r0DTcYFkgY9tnPBrJQi/BkoooaMZOOGi90h33LucKVLjctynIfwpODozwn86hf5UXVOpz6sYJQBK
+AigOuoF25quwHVYpBGqIOW24JqvHmKjoKHtfymOhcwuGssqGsw5PQEhSMW47zONKDBIwNW/BPmF6
+h26tq98ZBkBohmY87cVALWlB/mL3D9fWah09QypSzRlwpntO6D7Nlrarg8q3hl4O9Dc4dAwK9y9v
+9KysCkFNUkCy9QXxqpAT38R0hB9HF/1USgqTKVlumnJwJi3/TAj+mSTspVzrdN2EDE9SrBIY4w7w
+se4AY0wlEra5uNF35OAha9dwTJybtPiy3qjeWB2Rh4QkT04C0Bh3IHuB0THFQEUu9TduwZK0DGQb
+msxSZpliIUAixkHoGg0y5i547dl3qjd2X3dysLt2LcK1+1s2n3YEQAgtX1FEFOII3+4QDY0J6Udd
+p73h+vrfSQu07Ic60YccT4JaOt/0XrwIVzME3H1c7n98v+qvCqb6+MtShUCU4MsyzUVr4BK/lgjU
++2MHBDFtREGdRuE/0yz96bj+mUQCRBx9BrMryvkeIGCEwOIJXouMlKIpNELNWHhWHAoYbVNGeY+T
+jQIoU4ikkFWG3H1e0+mwLL/q717YCBp8my6mELR8RQEQnj4F0Ay4oflq7eJPt7yPoarQyRKBssB9
+K2+48q+CVdXtrmWb+Xz/cdYfAKK2EO+7FNf4DQgOJ2HwFy/j/nIv6jLN+pds/Vlx1n/k/5WoMbgb
+15l085a4yuKFf7qQ/2wX/Jm+n1KeJxFRXiKQFHJNyf4BEezscjekYgNoR0LyoFCgpTEEleQKTNSX
+cDJXILeXYNqtYGPWKUSSCrjP60RXL4r/uipi7ULuWAxE1Q3Vze9r3nC1Bs1wehTAhuYNGrQA1dWz
+j5x76f/9R8Py5/sc169zDrYSwIR0DeSj4KjQB8ABYMCS8qrVnrIVNbgECdQzB+Xufe0iEfABk6kr
+J60EB6dY6J+1PU+RgN5Qv2VUcUaSEDDbghArXvjnBH/2FEFRSiD7XfHUHxGgz6fbx9qsRWNIwLDo
+kAIMLLRcW44SmAgFFLtwSuq6KC+xmIsCUl1VOCMAYIyEJX3GOeazvdcGfvEfVrX1EWgBat6wQTvl
+CqB6TTUBICUG615vO3xBfLB3gcaYS07CXprxq/Np4lzrzznAoE3i5jW4wquDtz+h+u57UR2bF0Kj
+JOKvSOg/TvgZ0BgSMBlYzhipqcD+6Qo//IGMU6IE8rwzEoC5JKAUpCOOGiqagLgrprFLSSgAikEB
+o8dJWLxSY4K6RIO2314f75Hz9wEg7a2uplNcC0C4d/UeWOn58Lw9+6//5vFDlzRa8YCHa4L7q6rv
+DdRUnpCu0jIPKof5H3NB/XEQb1lnVF23Gs9nBPDoXvXy0wepryzV4QcIS4T+k3Xdxfy+HZFizEms
+8Ru2EzacPkXIEWdf+JFBiX113yRKINPGj6aywlC60X4JeQLIkRxH6FUVRn9bhz3fcWStEKxc06gz
+6Jd9UjItm/Ibv4oRTrAu8gS1AhOVDY+pI8hTMjy6pgAiIxICWSIJi6Oqkr/uXqa97l7SWLPuukee
+PYfHYPs2SFHypwIBNLUyaGlR+6xNFczg1+n6MOle3Fe2sPFva1aufNaJ2V7Mw43mbV/FgN52Hq71
+aODriEL7j59SR+aFwHCKJf6mAf0LkoDANGRAsyn8b3a4P9vPYSpIgJCj36tbFWXaHgBEQmDxpFbL
+OIhJ1jguyRWYCRQAY/ICgKRkWlWZc7S+xvqd37B6DIgLHdh1x194RwW0tChoamWnygVAaG1Sf/Xu
+GxfcWfknHw5Q97BUhscTCD7feOnip5140lso7p8LR3rj4N52nlZbE4JaIcHetk/sJzb2RWizBP3H
+/ZYhAXXpplJgZ1f4T4l0KaAZ+TtD3YJSlQDXlOyL2qHOLueaVCI+2pGQOCgkaMgwx+2bnitQNBeA
+k3MBmd6WUjKtptw5EvDKY0IZhsfbE7vtUx/58Lu//fYF0NqkJkNTM6IAmjds4ABIZartykXGnk81
+6Psdl3TlJmLr4r0QZBxUMXF/zgEcAnVRIzUaHIzOAdXxm5epsyoAupyK9Z+OX5lNAiaNKqaROCuF
+f7YE9xQphNlUAlIo9Pl1+9gJa5HtyPmACJGA+0J50O2QLhhAinIlhKjEBhwzhQJysgMpK0vRddFM
+OFgnXY2q6w44tQsPfMob7rgKAGnD5g181hOBWq65RsH27fDdwX+JRfTeth5RFzaYYNzwHdE94LhJ
+7hlRbhMx/8MgrlmllTdWYb0kcJ87ggftnI+rWOs/FeifSwJqeuC4kM7h7rhcvlgbfI4U4zgB83/G
+CL86DW6EGrO6Es60Eig1gajYhCFyVZoETC0Nl7RZnSPQgyxtd1UmG2cSV2CiBKEcQnC0VkCNs8Gj
+i5nm1CBkdRLO5ToYI+Hh0BfXncYTR873DkXnHY3FyjsBboXtm7fJiVoHspkp+gFoePv/RSxmfqPN
+XVonCL2c0/FQXd12Jwkmcioq5z8JoG5Zy1d4debrj0Hfo3tE11St/3SFjgmplBImSrfC1PJkAk5T
++Gfc3z/F8PxUX8tUntdk74RxVLGEazY2eo8EQ9prAISWzZf0Ro3FhgZ2uh8I5eluN2UUUDB9uFQU
+AJSVGMR4JOQe0jXZJ4SOvSeXNLhJ7z0NG/4vAps340TkKJsp8u/YS9dWStdTr1PS9fgDDzVccsln
+gjW1HcK2jcyHMFHF35ALcl09BhaWq3ollXz+kDzQPiAcQx/VpDNl/Yv6eHTTAXvgUp9mBeoCw/sl
+oFbI+k9F+Gdc2M7UMQuKYCaVABFHrwlOJKi9AQQMkMiyoDLFEhCOrCMxmSsw1bBgHmgxWXYgANKo
+8kCSCnnAJ6MrFsbvD/udA1xL2gLMhmNwU+VkZCCbdruv1k3qnd94Z+0Hv3bTVxavfCoupKEDSI8R
+MJPCSprFvDCDA0QTIG5eg4u9OviHbYj+fo86URVI1/qfYusPYpQE1DUZ07lySc1MYG7GhP9MF/xZ
+vN6ZeoakUs1buntlpKPL2QiIEgGcSEgdVARawUSgKS6YOB0UkLtAC4OsdQ0JSErUNE05oEBzlYef
+Z26PtdRc+pVPv/OdtdC6SRUq/Z+WAmhOFx5U1e/XleDXBEJ9BhFzhWMvdhKOjxm6KAbSJC2gunIw
+l83jCxkC7uugIye6he31nAbrn0ErEjgY/udithnuT3pSmYB5lEAp1n9Ghf9sHadBCRR6R0SIHi93
+OtqTC6WgMgDAirB4qjzodrguGJC7mtQMooAScolp4pCgyjwPKQQzbIEVBCjDvEcXpF0zT3tNT2Xo
+51cA0yIBW/ZuQYBNast3v3+e5nGFdJFrujIZN06aASNuD9m+TOx/4rRfcO9YzxaW+aAsaUP88QPy
+uNcLXJ4O65/OQ3CFbWh66LgrnCO9CbkiFB58DgD5aRV+9SbJEVAja+fhqSIHC5GCSihmmNzKrHwW
+S7IGV7JXGQeZu2x4UYTgZCggXS2IKosMzNN0JF+l4GgvwUxIMOv6CFDTpMM5DHPHrXkq8XZ6Lvk2
+aSnveQCXHW9p2sKgddNMIgBC2NKkatff72O600LKWMA4DGse/kKkfuEvpA0aFNmnUALA+oW8UeOg
+dQ6qky8cpMGwR+PyNFn/FLPKpVJgMhI1piYHc3MmT6nwn21w/xTe13SQAOOokgnXXNzoPxIMaq+m
+SEC2rGeQL9F5mgQca9InJwSniwKmGhIkAiCGNWX2q36POMIZJSUa9TpLttSuv98HW5ryVgmy6fb9
+6YTbXCI0FAmhGfobiy+/7KuRBfVHhG0bxVT9DTkgrlqhlc0LQ42Q4L50lI4SCSzQyWn2rX/qw0Tk
+mgt2z6U+zTLqAsP7pSxMAp4NkPkPwS2YWrsxjl4fd0IhfjBFAoKyLF6Bhar+8rgCUxXwgnkBRZKB
+uR1LhCIt6Bd9yxbEH/YYopeEkERodL50m1sIJ7Gpt/tOLZb9/y1Zs/ndwX9bgCCTru2eM3isbUkK
+2shJhc/gAEkH5HkLVE3Qx8LDFkS37led5UFNkwoI8ux3Kqx/diagxqSloRLZ/v8ps/7qDygteBr3
+OlUUkCEBu7qtspNZJGBZWB1UhBoUnVU4BRTApoYCxh43u2MQptocAsBwXKtIWFotMpW8+ubvLPiz
+n1y4OSWzm9gMcgBNAIA0qK482SEbTQCWBCVDjp0MaQa4MonGhN6ZBHAIqMwPxv2vqKMJ27UdAbI/
+BrLcl2r4MekFarOYTZYmAeOuumrAdiuDuhtVwBmWUA8+J/xTuOcp8gJT4QMyJODBN2Ir0iQgZEhA
+2wEfMlB5+0BQBivMAJk5SWJQbrLRSMeg7CXPEUiRQiQEzki6Ekwi8ACg1d/dYHp90ZOpOqKmmeoK
+nFrme8Xb/i/YYVX9johdoIPt5RyPNlx26ecRmUwBADlGEDCXVU2zgEoB9cfANRlgWU7ij1ZMl19R
+RF5/icKmlOSabg6JZO9lXkwsWxwefE6CphWrAOaEfxpjGuRgsUqASKGSxHx+zTp4KLHk1deGPwsA
+4DHVkeUN1q9z6gYwn/nNVQCIVHDJ8KK7CE/UQThP92CCkVyF0fbhCvgbbf5bbYdVKmW6CPTSPPv1
+m/c/8+Hh3M7BbMrJP0BwvKfhegPxChPjStP53rKGRd/WDcMi4fJc4YcJipEZA5wfAiMj/AVBQyH4
+Px3hL/QNTkICzgn/2e0OIDKajASkiYqyS+QCZpIMLOQGpJUV07h0ayusZzym7NT1hNA87Iojnouv
+H5XdGSIBz1n/2ypdH1RKcK8n4H9u/vkLXrFjMR9ypial/XP8d0cByUny/melnWm+jy0PCagU54iz
+TALOCf8pfRYpVyBFAobD+hvjSMB02HDKCUETfS+FyMCJ/IrcnIA80QAkVEJyvTLitgW94phQum6q
+frra+8uqGSEBm7Y0cWjdJP/kO7esP++KLf967qX39UtlKDs2tGG40y7jxST/TKKl5QyRf9OqBswi
+AXUOLhXZomPK5zzFwk9THGeDEij2HRCNkoCdJ60bSiYBVWk1AkWRgXmUDcHE6wyo8YdQloPe4QRf
+IkHH63y/6L8u8LN//UzTjeuhdZNsamriU1YArU2tCoDQW9l3pKt91eHO42v8yEgQkaGk0pBzlanD
+P+ObW0ykPEZIQE9wwPJUco6CZqtPzykQ/pkS5FOuEGbx2ZDKlwnoPpnKBEQjG/HlRQE4zZDgDLkB
++dYoIAVcAXIEKQ875/iOitWH66DtCABha2urmjqQ3pwiEX713e3nuWA0IkjFdek3fKEnfBXeqDWQ
+DCBjsuhmZDI/FVkU/BeztLRJJhPQGzruDjuHe+JyZcgYenayk01J4c2y8M+2kGaOP245rtMcHSg2
+KkAKMDsTMJ7kDY7AV5GRmtrzSK3nW6hUOG9m4HSiATBaOzxyWEnMMCgZ9KjDjuNevNu5PLnTvbqR
+c/s8AHwcmgmhJavXYEljb6rLWZKbtxseGdY0C/1l4f83/8ILWu0h24faeOEfu9rPxIlBJcH/GWb+
+x+gAg0sl0ySgrgYme1JnmvCfasg+6+ebwrOa7J3kIwGTNl/eO8iX6FyNIwHzooCZIAOn4wZkNw3N
+lAgjKiFQr6tOvFYVcZ/WwFIeJsMqYd4OAJSW4amSgK3QvGGDdp7niSgoIRVwqZueLs0Al6Rik6bv
+nQ097xggMs2FRIoEnB+MpTIBZ5IEnCXhL1oQ+RT/TqcimIVnRoqjL6DboyQgqaTNK5Chmkpz0lPu
+Bqj8ioMAkDOQpq6GCRgAuXLxiqeiG5o3aACtUyMBmzds0KB1k7Sr7Q+/LfD9z51jPDHgKNMf7+t6
+Gwlg2aRJMeG/QsqiaPg/i4U3KRJQVWtMWgZDV0liZ3r77kkFrwRBnu4xTjlhOIV3Q6SQGyhOdiXH
+koAheVARaPly/2ciM3Da0YD8lfk0LjxIhP3D2hrX9poLlz09eMn1P/rc/AX8w9C6SaYUQYkKINNr
+vNtpeON1+2L7pGjgHBVjmt6GGigoeRnnHPgPZ06sHZXgaPqfi7u+YF9Sr5pREnCGLdmkVne6Qj/F
+484KGpjBZ0cK0evlTme7NZYEDIkO1wUDkfLUspw+N2CycOB4GUGl6yrKmGDR3oXaiUMX2UN9C94A
+yKzhUaICaE2nErYmP3n+L+Of9HU6jT6DO/3h+oUPSnvsmn/F+P/FuAcTLfE9K0NLXYdwpM6MwHEX
+9MM9cc9KhvlJodNt/U+L4E9BEZypKEBJxXSDZUhAiid5g+OiZ9zqwGcCwpuEB4Ax1YEA6TUE9xqG
+E+/tbtCf2fpR39O/+8h6AIDW1qYpcACrm1Kax8ENJrpo6LK/YvGyr5QtnH9MWEkTOVez6v9rp+5h
+j8kELIIEPC0WrJBgnSrBL+G8M6oEZugZZkjAJYsDWSQgW947qC0xNLILpcoXkxg03TUFp8wDZC96
+pEAL+uTAwprkw4buJDTDQUdnl2TLcmmf9d5WvPOe9Xrj8uf3AgpJxFUyGm1MNf0Yyf6dPf8fZsD/
+L+bjURKRay5ZfROSgCVb/1Ml/Kd7nIFKoNC7IjU+EzBpsUpAlekJWNx5plMmPEM8QCF3IWFrZQQM
+mBLyAs8Tr95553q9ZBJwQ3OKAIxh+P2XXf+ff1W/aMeAbZvzneGBy1ILd0g4K/z/YhAG46lSZJnK
+BJyMBDxjYD+HM2fwM5scnJAEDIuDitjM9gScJR4gW0lgPiIQCGIJbEy43vIVxvODt/j+c3PFgOf9
+0IKqecMGreiPejtcowAI3UTFIzuff8eJno4VPo3bAMiTrBhVdTb4/9mXI2FmScAZsv55BYifYcI/
+yXXNmBKY5jMtTALKdtcFA+DMC1nn8gAj/Q3y5g4QIiIhoquhQ8fdVb5tyduPxaHsEQBC2H6NKt6r
+3rsGAVA98usnr1FkLmA86XBN9YTq5v9aiiIIwFPg/88I/E/XF7jKNjQjcNx1rcM9cc/KUJnzrKLR
+noCng/wrKPxn+uDjDQAR0axmDxaZHZhDAkKaBHwVJ6n2R0TKWyY81azAmYUXRJBaR4QUsKqIu9ty
++LwhWa4/Zd2+4DnrlmsA8MctTVtYybDW1bQNmsfSODpmsKLqp/PWLNzjWEnvpATgTA1xao4/oyTg
+XJUfnIm1AiWQgKeUB8irekohAkcVEwlJelnIOVkVcl9CdLkHkppy+DVTzgRcbz76mgdiSoKGdjy2
+QiRAL9H9nxYBONv+f8ZKFEMCzln/6XECZwIfUAQJCKdhmfQpE4E4ZtGQlGsgFfK4zauV1FA3Y7Rs
+9ROvlqQAmpubGbRukp+9/bp1b/X/d8s1ntZBAR7XtRIXxAeiZdyju5BuO1hUBKBEeuA0pQMXJAFP
+Nfw/64X/DFIC2e/udJKAM0sEjkH/mFsabDvcm3RwPimdzrnwV4MXXvXTr/zJt25eC62bZFEcQEtL
+i4LmZrag/6f7tx2/+al97sVv4eAg47zPCPgTJCWDkhozTr7tjBOAk0DFns6WjyvbrnOj/Rdkz3vr
+G48e6rWXm1Xz3rjQd+0bJaOA2YD/Z6PwT8AHnK5eghkS8FB2T8CIeKI8JNttB3yzwgPMbJ0AZuQp
+Uxk4fr0ARI0Ll3FIIAr/4X1XB23b//tzr/zNAWhuZlrRPQBbgL503VUR4oEVGgjS0AZPsPJJ06sl
+EwNuiHEmJoT8bHYLhKZilYfgno2JIwfeKhLxFYW2SbYdbQSARru7E57wHWj3LV7++4sD17xwxuT3
+vwnG6SAEC5KACdbouPhaHuGnonpoTtYwdAaIwNwVhFMLnrAxIEKlFZQCYroGdsgrDts2q+rraqCe
+jqUr9j/+R2F49vIeVnwPQCS0/cs8yl6ik8UNr/+J+Reu+00ymgwynclZT8+dYQKwq+1LXx3a88pd
+Ewl/7hCJ+Pyh3a/82bad3/+7My2+fra7AqfDDZhqJuCZNnJDgSrHzXAFM+sqk3sDXnmIcUdxj70s
+HsBlAFhkckt6VZENN3/3iD/Sc1yBoYRtrYj3DlSwGWgBdqpH256PPZgL9UsZIhGfv/W5u7+3Y3jb
+ilmNU/8BWP8Zu9cpPuszkQScciQgp0egApWqC07xAD7LYVUKdFaG3cffZXzvKABhUQqgadMmBoBU
+0/D6Vy+/7v8tYMyNK6nmD7V3rjODWpKkYjNl5Gc7AtC252MPTraNHgwrPRielH4d2vPKXTuGt103
+Z/3PznspXA4s3jgVJOCEKcE4pQYzo/8ZUV4IGic3GtdrXcnLNHQTbw98t35J4OXNAEhacVWAqdHX
+tegXh/ZddYeUms6YRGbow9IBDiWslHO6LX+h38Jr11sh+Mi7Mm2iNE0T0o1VM3f46mTDjnd3b/1N
+qIAS2PTKZZET59N5b8z5/mcXFzCOBESA8oj7RFlEtDs2+rGIpT+KIQIniwTQpK6GKilizwBApZYN
+Tx+XIWdkI0gQStOeTr7NOd/YvgVgd7FHTZUOPnb/XWtOHL7Eo+nU5wtHflLeuGiXm7A9JSUBydOT
+LNLV9qWv5vvJrK4V9ed+75ag+sjt2UjDFbaRKQcOHj//f2+85NMfCa9db+U7Rt+zj39mzvqfnfc0
+hgQkoESCNzo2ejB/+TdNGb6fRr0qBOiRoNtZHnJf0jURf11cYf4k/tdrik8EypQBe8T13LCRlAyF
+6+u3a7qWbgMmp/yyT4U+GIJ7Nubz+cNr11tVVc1vz+de5MsEvNB79V3VG28byneOJw/fe+tc9t/Z
+kxWIDCg/CciX90b16ZGArLR24dPKBYDJuwMRADJGqiLoHlIKTYMsNIR9ffEKYNtmBgCwVN/9sBdi
+IBUP9B564wO5QjNTCTKl5gBMdt74oX1vy2f5g+ojt+cjHwpmAjKgdbGln6+44vpk7j52d+etcxJ4
+Frod40hAUskkq0SGigjP/ChA3lWFx7skCEgd/eaFQnLT8MShdsH+h4tVAEjbW+Sdt97p2xT8xvs2
+eH+RcMF0pWOtjvX1VXBTd0EVrykRT71llFZySe5cxvIXmwmY/TGcL9fdpfmD44Decz2/e+us+P/8
+TSyB/PRxH4UzAeUbUqA+5dRvmuX1AgqsP1gIQDAG0nbQZztsnhKGWnvhfckrb/7We2/45/f6i7lM
+2tS0hd3zwPeTr9hX//pV+1qPBq7OGB8wvIG4ksDO5O+rp6vlY/mgf+nlwEpkV5LV3PJH41wBu7e7
+fs6mnk3WP6ccGAFTmYBuh6NQn7Vy4FmoKck2rONcAAWMa+QwBgnkgh3et8E8vO/K+x/+7E8SRQlv
+6+omwvUvar+J37muXSxnhkEH/DW1PzN8Zmoh0OlA/1nOEVC2XZc7l034FXIpsknAnrhn5dhOLQCr
+jke+kLvfdHIL5sbpSAhilEsCpjMBPUikzo6bSCkTmqAhLwGgxpSoiriv+Ey7p7drCXv+8fevwwtf
+LKYhCCG0oKowLY8pnPUaJYkUBcK1dfuEK3SY7Qq5aWYBTlUoiykHNqtrxZwYncUKAIkKkYC6rpxp
+ZQKq2Zf8UkKNUjEe9IkuScxkPEnc415QXtXtZUWdqGkL73vmyuHKuoNPM04oXbmgZ/+BWw1Ts4A0
+POPCfjBxkk8xy0UVIgGzt/PU1I1TAK/gq8vmROvsJwH5GU4CUgnAmQBQ08jt7jdWOy5GNAZYz954
+uv/3bx1ipawGfN0td9/WsOzZASF8wrWHL7Jitj/fUmBvijEBCTg33jyjEAnoCtKn1f+BnUlIB5Xr
+ghm3cKELXlqtPxl9T+jrt37q9hsuYUWtBkyEFI4dO9mxcu9Ab4OXMZcjYMLwmRZJyc6mF+4OR9nU
+egKOJQHnxpsh87AwCSgE18/EnoBThAuocXIZosNBYLds9Bx1V72uqdgRrZj+YkCAP3/PtsHQhucs
+rrkm113bU173O2BAQAoBz1wdoPn8+0up+MsmAcf0BDScZ3O3i+56yZM7N9MpwXMDTmUmYKYc+NVU
+JuCbA/UREAIiRUJinzNgBzrF4shPh79oxZxL+osjAREpfMuDQTTdFcAUGKb32eqlS593YgkvcnZG
+s6U8EBonkE7tgz+fjYVBNJ+/fU6kYI4EPNPuE4CERL0y5B7zmaqTSDIOzoqQ+VCoOBKwmVj0wVsH
+GrXXn/SyBNi2c17bKy//mTfki5HEM9oF8C9ZsSN3rlBhTykk4JOH7/2PPMrmlTmxmiMBz7R6AAJA
+XZPOsS7PJcNJfYGPJ6FRf/3JoYdvmhwBNDU1cWhB9Zmma9e/O/iNW67z3dsvlB4WVmJtPJoMM4OJ
+CTMBT3MWmy92x8v55ofZD+6bKgn4+sLBf7S7O8e5T1ctvuOBOZGCORLwlFh1LI0EdLgn6WCtQ7r3
+Os/P+98d/MZbP3X7NUWQgK2tCpqbmQHu8U656MXD7lofkiIAFAxAzToxJqa/LmDonPP/M5//PpEr
+MBEJ2L7lh5Hc7fVw+ctz4vQmIgHVNElANvs5wKUmDDFCiaTosFjn65QNL2le+wgrDkFshn9ofbL3
+P6MtPXucK706dwf8VfPuNYLexLQzAU8Bsx6ij/4y33z31t+EkoHW/y02E3Bf4+A/bH3u7u/lO9aG
+VR/4/pxInW3wXyERYL5MQI5nSSbgSGPQwj05iIhpGjiVYedVD3fie9wrPf85+NWef/3JMz1FZwKW
+3/S7oBeGL9YoKQFRevz+HuWePWUq9Wu+d0u++b6nH/WePPi537D1u38yEQm4/cgvvpvP8gMABJas
+vH9OnM6+wTiqRMz25CUB+SySgLOQU0I0eq2YBx0QATMMFQeGpKmE9LL4RWUbt4a0okjADY9r/b+/
+dqjiLY99B1D7unJVRe+xQ58M1M37LHKmSiE8iABPR0UgAIB/8YpvxQ/v/8txXkZ8mB370X+UA8Bv
+xxQKEUD04PhQXy70v7Tq5t/OcOIGjqmKk2/iikA5/t5PeUGQjzuhkH5weMhdD2xsOfCUeAAEPGUk
+YJ4uwypPFEApxtp7zStdl/t0nXFSzvcGtt4Q5cUkEcAH/5s+0LjBs3Ltw39TUX2oru3I+TYpqmQM
+dwXnVbVLxzEQGEFKuDPVSfl9Ihr7G6WvMBuKMCSk7H6lbJLs56zzFnJiAAC8+mUHZfCNfneg75JC
+m9rdnVr232TCXxD604xnJr5JcfgMK4AS2DFSimmGJnq7nfI9e4c+CIQGIrjzqpztHo0syv/UcdI5
+BBx/X9nbjLtHHHf9lHsv6X3Sc5jZZ1T4R34f3QQQAZmmkzs4rNX2D5lrOVP25TfcQ+dd+ku27KrL
+fsmKSgTa3IymE5NC6Luj/XWgiHFAsJhuxFMPiU+5FdipNmxl3rt+X37ZNV+eNq+w5vwtE/r9bC5r
+8DSkb5cg/IAp6687XSeteikpQghYHnGfqAiJdldOY3VgNS7fAKcVQiyx52CuC0CKmKaBjYxcRYwP
+9s0HKfXdZYEyUdyBm7ZwaN0kjYv23uoNRn/JeRJ9kcjPGy4+/+fJWDLIOBMZAc/EysfA/EzlAh9d
+fXeMbmAwrjvpmK5AWv79prsycE9Py8dL7eQzodWfwbbgb5rlwEo0CtNCACUqACWJ+QKadfBgcvEr
+rw5+HgHANNWRpQutX3GWt9knFnhXOJELME4B5ED2MU1BkUb2pRE0QJgFg/MigBEOAAkRCFUGGRMi
+ITFdA+f4Sc8FfVHzfCAvT8SC73B2rH6wuOBadxUCAIQr2lYq9OnkSlcp6SMGiHT25ktXVTV/F6rg
+uwPJu29Sjn2bO9C3UMSHWb6yXz0Y/u0lFTf/7lStCziOB4A/hMy8U+v/Z3oCLl7kO3rwUOzV4WFx
+vmXzpT39xooFNcmdjuCeyVDAdNcOoKKIRlY6gCDC7EMTESqFBqJU3BBmRD+xohvgQSw+5sgINqpw
+BXv8NUm8lpHLIwsWfqVm9bKXnOGkDzFVFThVBJAb6s+HAEAUtvRTQQD5EMaJXR/7bW73oIv9V31S
+KeQl9z2cjYVB+Jz1nykEkKoFIFZW4Yk9vq33pva2xLuBIZUF5dNLFiS22Q7zIaKaCAHkVQAlIIBx
+1j8twUSAo7wZjtsmLwJg6eSGsQiAcU2Kvqinvq3bvJGQI0d5sk+dtw62VhRXGdfUtIkBEPxt+ILr
+/zTUXFnGexISdJbo7bkpLX00UVgCzvIqutzVgWfjgzwTLOJZbf2nsjgoKdRM7ra3JatOnkzeiCOZ
+gO6B07IwyGRGv0guIRv+Z55K/xBfJUFjEd6T/FB4c2Vz+U3XQrGtC1evbqWUqmHt/XJeh0MeHYEQ
+GMYwUxEIZ3Y2YDHHL5TVmMoEREGEeNpLgt8M3Rfk6U4ASq+km0sCwmgmoOtOgwQ8DSscZZOF+YRa
+Y2AjELjk0ftlTQeQ7Ch6abCWlpRS+ep9O5//eeyz7QkK+zUO7TWr1v63sIQxaVswPvvZgDMimAUU
+TE/cs5KdpsywPwQUcDrvUbqCm14tDoAKACiWYIscl3sZG9foprhrnCwHYAaSgHLhf24WoMphGaRC
+XlfpvGhwN5qgkO/eoc91tLTu3FECu0AIgLR440/DPhheguQKIuUbaDt+Adc0UepNjXEPCukMJvF0
+hYhyR7HlwKcsHHg2owB5esN/hUjAVCYgoGXzpV39+gqdi0kzAYshAEsOAU6pIWjhLEACQI6oBuLa
+fCKmIwnhw6HFizf+NFz86sDpvoCHt26Kusq4GxnnSqI/3t31oVhPXyU3dTfzEia0xPLsXPVqpBw4
+88BPsRuQ10LKOeJvJpBidiYgEDFAIsdhEUCY9dWB80YASskByGN4c1uCMwbSspm/d0C/WEhmIOPc
+Vcbdh7duikLTFl60XWtqSi0R+s73fa72suvvQWSUIAXhRF9fo+7T7JKEgk/s6s861C/x5FMmAeeU
+wBkl/MWTgOK0koBjETIrvfvPqNJAzkjGbVYuFfNwrpzLrr8H3vWBz83LyHTRR1+9ZzUBAOimsys2
+VNVFxA1gkNR8vgFpzRo9N7V1xGd4ZJOAZ4wbMDem/WzzkoBh98nykMglAXHWawCyXYWpRABY/rUE
+SREzNEggA1cpZsSGqro13dmVkemiFUBLGnP84K9f3vry03+cRCSv4fXsqGysP+AmHU+++PiMhgLF
+DKCDKX4s+UjA0xENOGtRwBli/fO9s3EkYJI3Oi7mIwGn7/+fqs7SBMiAASCBkKiHA6LHb4rjgKi/
+/NS77R98/qlHAQhbSsIXe9cgAFL1qt836qbVCKAs17JXdx88tkbzGDZJxWY6EjDjROBUAEcoQl5N
+9J5OS1WUEpBnqODPpvBP85lOlwQ8Tf39cKIQYLaCIgDUOLr9Q/o8y8F5AMrRPc7C6tVPNAAgwd41
+JfTza90kobmZdT9003Og5I8Q0ZQSqgaOHf2EcB0TNV2CKl5gcyMB/FSH/IpEGWJoEGtDiYOSRknA
+MzZsJs98tv9MC2ueLhJw5ghAVnBVYERUQqLe2Wte4Qjdx5C8oOSPuh+66TlobmbQukmW4lFjM7QA
+fGCbScloXYdYJv5v+GOWEtAQPXpiZfU5S16yh6QPAYgUYMGU2UxtO8/fOFEU4+ZrhZsuTnjujNUo
+kKLr1D74c9gD41qH7d207p+WHwr/DeOoSjpXCeeesVqBWegd8GL8yX/PRkTnybWfOu3CX6L1z2c0
+UiSgNoYEBACRQwKeUv+fcOoEYO5RNa7c/mG91hGsXGMy+Y7Ad9h87WAdfiBsAmx3NgNgKQqANrcA
+bGqqVmuw78V+Wb1OoR5gTPboQV+PcISODGjCh6AAp9U+TMweCTjMfnBfsPMjtwP85sHc3xa8UfW1
+Z9r/55tXNPzxJ6eNAkpUAi8kn/hm7txF3qs/NZkSOHw+/8f+Z7f5Srm0wKp11srj4c9nz+1bGP2n
+C49f9clHn/u3719/6afvfGLnD78Ha9aWHOM/ncI/GQn4xr5YvZQUAUCqTJOAtgM+TIk0nnb/vxgC
+cDwDB1IBN3QV41zFpOLmoKruWQj7XtidqFZbWoCw5MaCzcSgBRVsoPqA8ewug9m6x+fbuuTqi7+b
+GLSDaQVAuUUz4wqDChUFpbvxnurS4GH2g/vyLfKRb1RccX3yPHfdX5V0vikWCb2QfOKbF3mv/tTW
+HXffk5nbePFdHy2maGhX+NC/rI0u+eyjL/xbUaXL11/66TtfjD/57xf6r/pk9vzhdfwfj3z/X8sh
+qzLyysXv/vNSXI8Zh/0zYP0zhUDZ5cAAAB5THVneYP0akRQVyJSdbgHQhEVA2Qggs09uAVBuEVD6
+91QIMEUAEihGAGho5Bzp8F4WTeqrHGX2xazLL4InsROamxm0tKgSMcZmAACoMR6IGGR5lMs1Kxa7
+8fAzr9yhmaZTqm9+2niArA+op6fl18UKP0Cqh+CjO+7+7uHz2N/P9gecOHrQyBZ+AICtO+6+Z2fo
+4D/nClg+IStW+AEAHn0u/7bKsUsm+Sa7rjPB+hcmAdmyFAmonHxh32KE/1T5/4UyajMEIGckj5/0
+nheNayuU0MEgp7LG80DF1AuNW1oUNDezrkdu2x0I930tEO7TlNIgOdh/R7Sjs17zmU5JGYFTSQgq
+ojCoWOXQtudjD07W9qvQOPL9fy1/MfnE3bNJShZaxzC680VfMZb2+os+fWex57r+0uK3LSbqcKaQ
+fZO9m1ESUDuUIgFBOQ6GAVMt7qa44lDx8H+G/P+xKcCEjIGIJXikf1g7X0kNAqFeIxDp+/+6Hrlt
+d8b6T4llaNq7FwEAbnzX/9d4xQ33ME1zLCDuceNDtZoB7qTCcIaUBrft+diDUMJy4teu//Qn8q0t
+8OiOu7+7r3HwH2bakr3eOPh1yGlKAll9CyezumujSz6bUQKZv9xtGz74F/0jv0mACz1XfXJEuKcY
+WpwVqz9LCVUjmYAn4tUnT1o3YNbCIEqhDngGVAOWkgA0ghoQOFPSElpQEdc13XGvuOEevPGdX12U
+LcNTUgCrV68mAEJX+LadbFvVKaXhQUaDuj/Y5Vpg5PtqxkAVPokbUEI+wETKZqLf2nZ97IGJhD17
+hNZdaF96/uc//7Lz5L8WOl77lh9G8i0VNp0POvb6Tk+28M976+1D2b8fOo/9w3QFceke7QvT/T5f
+NXZ980XryX/fFT70L1MR/NcbB7/+Erz4by8kn/jmztDBf35jtfsPM1bvX5T1152TJ+08mYBk5BK+
+pxP+Y6FoRHpblbkYQgQkkAo1j65iGlMJKQ3jZNuqTlf4tgEQpmR4igqgpWUzASD99wee+ekrzzTF
+GCoP141DFQ11h0gKVnKceJbcgFKEv37N924Jr11v1Sz8+m358gB64p6Vl/o3/MWiOz/TDxN0E976
+3N3fe33h4D/OhBLI5iU8NXVi2V79i9m/F8vwz5ZFftXY9c0MJxLd9ZKne+tvQlt33H1PvqhFIYJz
+646772nf8sPIwI4nR45x7Ef/UT6O58h5RofWsa8BAGx97u7vZRZq2Rk4+E+5wp9BZo/uuPu7j+64
++7sAALloLZUJyMdkAtoO8+EkmYCnDf7n8f8J8q0DwDDsc/sMnXoRlPnqs38U/+8PPPNTAKSUDE8r
+0NjMat77P17NtE4KNEk4zuqDTzz3BTce9zLdkEXxAKfaF1z1/E8KWf5h9oP7guojtxfa16uJXiKF
+i16hv73+4rs+XnHF9ckZRQOTWLfAqnVWrhuQOHrQOF01968au77Z9/Sj3nwk40Xeqz81mRLYuuPu
+eyYjXtcNLf3cC8knvpnv2SzZqb6ULfBbn7v7e/kWfG3f8sNIRvABAF5MPnH3yqORL44jARvHZgJ2
+D2jLdU5jSMC81p9muf//VEuJkUgIMA6c8F+XtFmNZCZww+6see//eAGa2TS7zSNB0xrs+sn7414V
++8dqrX2YkEnXdq4eaOs81/BrVr604FLqAkpyA9jkboBT8+DP8PVL3ptvm+qNtw1NJPwAAPMCsUPZ
+mYDnuev+6vqL7/p4tkDmQwOv8J13T0UJ5LL8q45G/hoAwNe41J2MIJyKvz7RyHdvfU8/6p1IuC/y
+Xv2pQi7Kk0fv/TbkaboaXrveyn6eW3fcfc9F/qs/nWvZRxREbOnnc5//C/En/i3z3neFDn49d58L
+vVfflS8UOEICAmEmExCRJu90xUqr/Z9x+I95OwChxtGNDut1sSRfDgygSmsf9qrYP3b95P1xaEql
+9E8LAWyBVGnwx8q+UP6ewN+HK3iHIxQnmRxuLGrBUF6cEBflBkwynJoHf9a99TehXOtfv/Z7t1Zv
+vG3I6LrlTyYlArnKWw58ZeMdfzl/04cGYYKQ4dbn7v5eBrIWqwQKsfyR8y5OTkQUnsoxf9OHBjde
+fNdHN15810dzn8HWHXff0/Grn4Xy+fu5BOaiOz/Tf1XjHZ+4yHv1p65qvOMTZRdflZzMssPoasx/
+Uchtyt0vn/umpGCayd2O9mTVyZPWDQioRkhAQi3T63LKKcGnAP7n9gAkJARQYLtYLsFQlazTfW/g
+78MfK/tCebbsTksBbGptVQDNzMKKJ16zN7RGZbWfg+Mawcge4YCenRgzlQYhpXYJKnSOGPtBa6EP
+iFY9/5NihB8AoD/pqeKMZL648MqjkS9OhAYAUiHDjHUqRglkC0n2cZe8qr5YiCg8lSO8dr2VQSUZ
+hFK98bahXKSQu1/vtt8HICepKvee1sOFn84lYwuhgIwiykUBmfBs9vUuflX9TW4EILU6cC4JKJ4q
+D7p5ScAZJ/9mAP7n9/+R+TzqpMaEG1XVvtfsDa0WVjwB0MxSsjv9ZGOCpjX497948sRv4+93FTNN
+zsgiBTpq6cfCJ0n8mYIbACX0CIixH7QW8jPr137v1jEuwSQ+eG/Ct4IxJUkVhoSToYHorpc8xZCE
+uWghsGy1O+ZW/UGVz+KdypFJRc712SfbL1cpnO+u+3Q+BVh987uGisl7AABYdTzyhez1HKO7XvJk
+PxfNH1T5oH9hEpA12i7zZkjAYq3/lMi/6cB/NunS55yjdCQ3jN/G3if+/hdPnkjB/7Ghzen6kRhh
+PY8KRyNXGCzaceJL7S+/fq0Z9sZJKH663IDenpb/m0j4S71Jv+GeJMzAr8JKIIMGxiwwmoeYmuhc
+g6/u8E4kJP7Fyx04Q0eu5Z4sVFnIBVp1PPKFydDEGIXkv/rThX7bsObDnyjURbcACbgkHwk4W4t/
+Thn+ZyuLTPovEtO4crv7zKXtfcZGVxhM2DpFeO/WQkVNU1cAqfJgrAgP/WTluod+XlFzVFdSk8n+
+nnfYQ7YvVR489T6BpfYIyCiQ9j0f+02hD2ZC4Z8ABdR440elRA1ZpgnjxOTQhd6r77r+4rs+nu83
+b33jUZg4/VcfA39DB//50HnsH15vHPx6PoHKJQxne0zk6jCvb4xYOIP9I99Xbnx/3HGm1dkHMN/z
+znVL8r07oqxMwFJJwKnk/Rci/6YJ/ym1lLESkun9Mf0cJQ1ZWXPEWLnuoZ9XhId+As3NCK2b5Mwp
+AAKElhZas+HbxnmX3XfJynMfVkpyoZQos2PRIOOg8kHzMW4A5jY3mEJtQNZn1L7nY78p6Cuu+d5t
+U71VzpQkVXoYLTdkaFbXiivq3/mPpcDk7q2/CS15VX2xfcsPI0teVV/MRTYTweMzaYhEnM1mhl++
+bEy7q8OYZHVgnJAEnA3rX4j8y4M28qwAPBH7D4hEwmWmlOBTkqsV5z4iz7vsvkvWbPi2AS0teVOb
+2TRakxA0N2NrzzWJWP+8LxzYuXGIcTA00/tq2cLqdumU0GugxKSgfCigY9fH7i9ksYoW/gIf4oDl
+TZGAKjsuXJx1yA4ZRi647LGJti3ED2QKgnILg4qBxzM9VDIxpW/GiJSrvM97msKfQZf5XKsLvVff
+la0Y8lr/CUjAcanAeQRoStZ/iuTfROw/IKFSwP1eNeQxVDvjUj+w8/rhWP+8L7T2XJOA5mbMl9o8
+vY8nnRX4U6Bfhq97+l91zQHp4PL2Vw9dWrawdi8ATwm1nKB5xiQ9ArgClJOU2xYS/vDa9VZAfaRp
+yg08MpxC0rs8ZNjPASDPhZOYZ1m0QiQhDk587qmy+ofOY/+Qy6bP1pgo/yBXGWVHCpa8qr54BOCe
+MdsunoAIfW5ytyMj/E8dvfdb+X5/dMfd34UdACsvvqugws4hASFNAr6GjNQ4ApBNAt2LFW5VgvUv
+UPuPQHlbFncP6A22w6o07rCek0vsn3784V+m7o0w09lzBklAJGgmtvQv/11HTeywyC8cySujbcdb
+et44cqUZMhP5yMAJawOKJAM5k4hrn/9xx+vFCf90ht9wTxZCJ1TCsmiT5UfkwvtFd36mf+Old30s
+9y83E7HUxh/THSWTe0VGPArdj6emThR6lq/qO7+RrXjCa9dbub5/IQVRkATs5yt0Tg7kuqtqlq3/
+lMi/dPKPRm7voLm4rdtzsy0Nvw0BgZr7/NK//HcdmokB5G9xPv1e9y2b4eC3PmW/Lfxfn35X4N/b
+67TD0lW6tKMDVykHOBRpISciA/OFBKP4/95WiFGv3njbUCHhn0p6ci4JeCqWMNODYbVkp/pSvt/O
+l+vuyu0bMJVrKVh4M8lo+/n/i0yW4TeusIoB5kZH8iUL5VOE5Zddkyj0DHOzEi/0Xn3X2qGlf52L
+TPYvGvpafgXO0eMBNxxmh7NJwFSblRnsCVhM6K9I8g+zDkPp5B9SxIbibLEAQ87XD8O7At9qf1v4
+R58++K1P2dCyeYYWHs8zmptT/61V7dWr9Bcq52nHHQmcIafEiAbLUxtQChmYDwWE6cP3+xevGKPZ
+69Z+723VG28b0rpuee9MWrzJSEAqcXHUfEogN9nF17jUmQ4sz0QHtu64+57MX+42mcKbzG/FFvK4
+w1H25NF7v/164+DXX28c/PqTR+/9di78D6270M7183PDdXZ3p5ZdN/H6wsF/zBT3ZMP/bEWY/eyy
+8/xzWf/czL98xoKUQs0g0dFhVXWedDYiMIkATiQs31AEowuDzLD1nyz0Nxn5B2MX/0grEQackSNB
+Z/P40dhq47myWtVenS2js6IAWlpaFDRt4V+/79FXfp/44Kd3O5eXG2gp3RvcZ/ohCaX00JuADMyH
+Asq9n9xqVteOpPjiqud/XIzwl4oC8pGAM6EEsq8jl83PFABBkeG41xsHv55LquUTepgghz/vB2KY
+485rVtcKu7tTa9/yw0j7lh9G8hGR58t1d+Uj+Ko33ja08dK7PpZbN7H1ubu/l09IM+m+uc8rN9sP
+ACDb8i9+Vf1N7jN6+tiWf88lAf1e3enpceulyCUBIUUCFkP8zbL1z0v+ZUp/WeqCNI1cj0HdBibU
+Lufy0O8S7//k1+979BVo2sJb0s0/ZscFAABYvYcAALbHP/iYJJZEZJSIDt6y79GX/oLpPCXWnE8s
+fFNAAQAA1VV/+wOzuvaBRXd+pp92XfL+YoqESlUCvUnvcuSkJnMBaArLpGeuI1uINl5618dyk2HG
+cRzrLkxkBGnjpXd9bEyabfreswVtspGv1yBAKpaf+S3z36sa7/jERMeaqGx6XWzp5ydK7R1zTenr
+z31X+xoH/yE7u+/6i+/6eO45iRRe0bDpk9dd9KmR/oVXNGz65EvWU98YY3Ok4qZHi6flimJJlloY
+hIMEUlgU8XcKrX/u4p+Qylaig22+Kwdj+ioGgJJ03D70kaeyZXMid2JmRjMxbEEVvu6pL2umfZdw
+NINx9PkjoR80XHLuL5PRZBAxlV45YcPQLASQr/GnnKxpKMBobENM3LAz32+5RUPhteutRnXj3fNC
+8aOOw4riAYqNDGSPXIs2UXYb5FS/5dvn0Dr2tal0Bc5m7vN1JtZCETrfXfdpYIBPHr73P3LrFnIL
+dCa7/lx/36yuFeF1FybWxZZ+vpCizn1WWihC2Y1asxXx/kVDX8uNrqz3XPlXI12VlULT1N2HH+39
+8PCwOB8AWU2F/WB9tb3TFtyLOQ1X81r/6TT8zLH+uQpgxBDmNP5EQiQiphvKbu/2reseMK4C4HHd
+cF3XNu+OPnblVyjTxPdUKICmLU28dVOr/OCPr7hNCt762nO3tx89cOGiYDl7sPGyS7+TjCaDjDOR
+K3w4PtY60jUY5PjfMyHBYjoHT9Y9OJ8SyKcALvVe8SkBTCvUgXemlAAyOCMWHoEzZtGOKXQBKjp7
+LyVgSipWHvbEHn+y56a2DvuPABHKgvLpxQuST9g28yOMLglXsvCXqADyWX8iSKEQIkQgzKn8Y7pG
+zpEOz5V9A6E1jct3nDjvsvtquaaafvT+p3+TkUmAWeQAxi4eSmgnAr3C1V+MD5dVISrQPJ4jmh9c
+YhIzbsCkUL9ELmAiP2EmXAEOJDPbFdtYY6ruwJnUROV0Cv6pEH5SCnWdu+0dyarOLmdjJhMwEhIH
+lUB9BJFOFfqXaP0LykZO6A8z/yZChqS8JvUhU5SIlVUK13jRTgR6AQgzC/qeGhcgBQM4tG6SsObo
+5WV1HU9ziFmaL/Bk9bI1PzGDvmGlHI7A1SlBAVN0BfIhgFV4XUvQcAYVG+0TP5tI4A8VEUxH+ZUq
+/AAAylUsFPTEd+4aPG/PgdgnAJiqLHO3NdTaO2wbfYjTsP45xN9MW39I1/0LoZsdvcb6mMUaFfn8
+Ax11V8CexmdGZBEATgkCAACA1j3U3NzM5jfu6kG0uiwIcSvuXNO28+Xv9J84vsoI+JKU55wzhQIK
+LiaqTe/D67G8yxjQmEYns4kETucKxH8owj9qNHJXB2aNtoteZCSnBf0LEX9TtP5qbCoyck5iKGbU
+7D/h/aPBpGeJTQED0eqa37irp7m5mUHrHiou+31GR4tqAYD2B297IwyDb7vA81hXiA9YSjF/vLv7
+egagsiusio4I5IHxXAGKU+QKBHS3a4QNltn8wqlRAm9mRTDd+yta+LPfVbrlOWNMJRLCXNTgTWcC
+ErMsvqSnX1+mcyhcDlwC9C9pxV+JmE86s5n/TNcfRKD+YWOZIMMI835xgeexrjAMvq39wdveaEnL
+4mlQAJme44QfinzFvs33g8oVxsuOQwYxVEIp4KTyF4BMiAJKaAkwDgWIUtpE5/99njd+VEimjXNV
+eGlIYE4RzKzgl2T5C6Zyc/SZ3AmHtcNjy4GBAAinu8ZfSdafFWX9AYiQFDLGpHLJoOX6i85tvh9U
+fijyFRuAMLvv/ylXAK2trRKaN+MuuvbAq86Gf9/nrI8YaEvN6z/ojUCcGbqgrGXEp4sCSro4baqZ
+gCTHKCg59Y6701ECbwZFMBPXX8ozHPduZM7CILoSbZ2J6s6T1mgmYEgcFAo0xpBKbvU1zbDfRHH/
+jO+PiErTpOsxqFdHS+53Lgq/6mz491107QFo3oytra3ytCmAUUVwd/KnXT/85jCVuxwVxPsG7tj7
+2x1fsIeiIW4YgkCyUlFAsclBE6KAKZSf9jupnoAToZNTqQSyBelsUAYzea0zJfyZ78nr1Z2uHnts
+JmBIdEgJxjgMP1vQv4iSX5a5AEbKcZnnwPHgdX1R8zwNFR9WEfHTrh9+s7X17iSUvDbNbIz0GoJ0
+A57kIP+OEAYVgddJODd27z/wZ9zQ3DFsZ5E1AtMiBKehBHoS3mWMkZrMRSlVCcyEIjhTlcFMX1Op
+z2sy4c98/VJRuhwYRhcGccHHWY4YTwb9cwqHSoL+lNNuLo/1TxX9ADIgau/1XhKN62skoQFIUY7q
+b+kGPJm95t9pRwCwuYVwM9DA1mv/5cZ3/WPbmgt/y4TL4tJJrhk+2VfNDF0U1QwCAceggBIIwYJR
+gRKVQEB3u4ilXsBMKoGZQgNnijKYrXOX+oyKEX5CQERGiYRrLlroPRYMaK8BELNstqR3QF+WKgdG
+LCT846w/GzXZeb+TQtB/AnEcZ/2RlGVrftuBeST1+DkXPMhvfNc/tg1svfZfcDMQbG6hMwMBZD2m
+6+/6jD8Q7D2uMXcYAHTGeU+wuqIHQRsTViuIAqZBCMIU1hLI1z2oxpc4JkSqRdRsKYGZVgS5AjnT
+gjmbx57OcylW+LOtr8fLnXBEH+0J6LIIIBFB/nOXBP0na/ZRIOV3vPVP/dtjqjjnECNgnGtiKBDs
+PX79XZ/xwxRTRmbZShACMKq/9GlvPOBsQ8Yu0Jjo9JZV3h+YN+8Vf2VZn3SkhulHV7BGIDc5aII6
+gZIShHKO49Y++NN86wjcdOkn77RdbiJSuvciEWZliREBjlwvz1JoONZtSDcQosnmADiMX5gydd7Z
+nCteMGf3WogUFvussudGM/wAMSeLL/OOsoWfFDGugxgeksEnnh74vJIYBCS5aL71i0hAdAuB+qiY
+UI7wp+PCRFkFQwwIVY5wp38cY/0ZpqFCFvRnkC/phwEDIsWAEdkO80djen10WFvlKLOMlHrFHzOu
+aXvuiiSAwkJNP04jAkCCpl/wtucuTyLKB4h7tLjwlQ319H7i5Ot7v5roj5Zxj+lO2i+gBFdgOnxA
+oUVEXg4c+RfGU8Ks68rNWBEiQGREuqbcMW3HkEjXlYuImAJuiIhAmp69HSIDUPnmOBciY/ko1Y9c
+adnnmKU5zkkUMzdb10KkUElihZ5LoTlKL2NGCpABKZ1lnwOQISldU25G+IkQGZJiqKTH5G7nSXtB
+pidgZcR9ujzidrgCDQAEICIgh0aFnwESEJJDI8IPLLUdOGMtf2ZfHF22GwkASBCMrJ6Haf2gaJRH
+YABKASgJRMSQg7Jt7jvSGbipa8Bz+bAI+Ih7dET5QNtzlyeh6Rd8KsJ/ChRAqn14c3Mz67/8ib+v
+w52fX+95TOlMRpWE2mjbict1DRzljrYNK8UVyPd70XxAjhJwax/8aaFb6N76m5CXi6RLyAcTZmXq
+4yGlcRJSMm3A8lRl5nSmXCk0PhD3VDEgpQEpgyvhKqYPxj1VDEAxAKUx5Vou9040h6SIgxC24N6B
+hFmFKTWvNKbcGZtjQBpTriW577TNxYxqJEWI6Tmljz6DSeYGEp5qDUghEulMuZareQcSqfeBLD0n
+NW/mHSED0plybal5h2yzAgnI58VhQBAAQMNJ3uhYzIskFSqhlG5q5Kk0UwKuAJWrlGZqZFaYgJJA
+KUDhKtI8GnmqDCRFAAQgBZHu5eApN4AkASgA5RJpHq6MkJ76ABWAcIAMH1PeoA5SEAIhSYdA9zPw
+RDgoFzi6YnCIN7guixjMtdZ7Hld1uPPz/Zdf9/eprL9NcqrieWo6ym7bxmD7dvGn7154dJjKgx2i
+caBbLFCmx+xmBkjKNLKYpHIPMN2iITsqoAq7+1oeJTDOHZjE+mfGDv+xf/P1XvB/QnI26BpDNd7E
+Gw6hrzsWXOYoxgddz3CNZ/iAKzRfV9y73FEaH3KMwRp//A1LsWBXLLDCVRyHXWNwXiB2ICG0YFcs
+uEoQg2HXGKz1x/bHpVHWFfPnnXMV4rBj9NcF4vuHXaPs5LB3dbFzghgMO8bA2O0Yxlytb34osS/q
+mBUnY/4VQgGPuUb//FAsZ07rH7/d2DlXgpZ7vMnmBm29siseXO5K0GJS76sLxPZHXbNiorlhofXP
+D8b3ZeaEYjzmJgfqA7H9g45ZcTIRXCYU40MyPeeaFScT/mVSMX1IGP213tj+Ides7k76FgmJxrBy
+K+cvhP0HjrgHYkP2KstiS7rjZWvnR6Iv2RgIi+Air2I66mavj0ePDSpv2CsCDT7FdNScsOIDxweV
+N+QVoQafQhM0T8jLBo4Nkb/ClMGFXoUmaE6vYoNHh8Fb5hHBBpOYh7jVDXzweIz8EVOGFhmEGmlm
+twnR4wkK1JgysJATcuKeLp3kkDDCZlIOCRVifeI635ZIEPuPfqblwwo2bNCm06r01DHFTVv4B3wP
+6gf61t2531n/TSDX8kfKWiuWr/6dJ+CNuZZtYtaNnEo+QNQ8+JPJFAAAQN3Sf/xzpbyHERIX6sxe
+DYCWkN7nBBlHdC15CYfROYm+wzoOX8HRXkWAcUf6nlSktxs8eXlmzlW+J4h527iKXsWZsxqADZ+S
+OfJtJ9TbNYpfydFeTcBjrvA+Ssx3UsPoVRPOkfdRIt9JDYev4mivIsS4qwKPEppdGg1fWfxccjUh
+j01nzpGBxwjMLg2iV2rMXpV3DnjcpcBWQrOPqcErdCaWK2BJFz1bAX19KAav9JlU33Hw5LK+9sGL
+ABQLV5e91LCmdo+VkFpvr/OClRDDVfO8q31eWqhIs3q6rJeTCTFcXetf5fPK9Jz7cjJux6rr/CtH
+5k66ryTjTqy6zrfS55MLJPFET6fYaVlOrLrOt8LnSc31dTi7HMtNVs73rfB4ZK1UxnBPh/26aym7
+qsHboDFV33uie+lgZ/85wHT/CuPFTy2v2Pn9/07c4k7H+p9aBdDczKDlKwouU9XlwcdfIWXUEakY
+58IN1NR+v27dyied4aQv0zSklMYh+SoGCzUPyacE8nUWzrS9gpx2VuzoLe8kIIE4XA9KT0rydHMl
+TWDkIjr1hCwphKdXY6grcBUDZz4QSwju6dVU1hxjCck8PaCEngovWAsA+JDg3t5TPoc8SuDtlyC0
+CeeADxF6+2ZsDs0ogd4/+VzqWoSSugYACMnUHHn7BUit6DlNA6ThBUTakFLagGLIDcalHetd3b57
+fwtJigCC0IMVLZHayJAdc2QyIYeIIwNCDEW0KseSCTuuhlNzgKGIXuXYMmHF5DBkzdm2TNgxNUwc
+OaDCcJlRYcXUsGNJizgxThJDZd4KKyFjjiWtDJsQiuiViSE1ZNuu0A2vLeK9F5MY+qDjcOKch5E5
+Hf3D154Pz7JuaP5yyXH/06cA0koAW1pUeONjG0KR3n8npS0dHiz3ah443HDhZV/ENNGWcQVKQQFT
+VQJi/ljrP3/Nt99pRX75M9/Jq3594tDmO3L3q176HzcQA0TgjgJkCEJjAtTonGCgpM7SYU7UuKMA
+GILUUAHlm0vdJ3cUA44gNRACkGmnYS7zzM+EaxmdkyA0BBy5PgTuyJztJpoDJfXM95SaQ44gNLIl
+C1T5h46/vPvSeFf3vwIiMcP3Y72s5n7XdryMAzCOHAQiIJEQJBhHxjjyDBclhBo35woSnANjnPFM
+9MEVSuiAnHTioIgAOKArJOPIgSMjCYgApFySqKMGgIyhYtZg+xek4AsC4V6XcXlgaLDyk9Gt122n
+KST9nB4SMCc5iJqb2cAj1z15w9v/CS/feA9ohpMggWGlHM40LpXrFkcI5kQFChV7TEYK5kL/9j2f
++D9f19X3AZq78y7y2fjQfaiASEgDhUgJNQMcnUONgTYS1iSQBoqUoBeaIwWoQHoyc6kPH4CYNE/t
+HJym8+afG30uOOb6VJ59C82Bkjqy3H1T7w2RSFrAda/XAkQBAEpJ61xy7aCuIWOQFup0iFIzmM4Q
+WEqA0x6kwXSGyLL5Kz0zl2W4NGQ6cTWyLyeFzGA6ADKQ6XgDAKKuacCIIzBJRIyIhTTDsa644fvq
+hrf/Ew48ct2T1NzMppL0c/oVAKayla7Z3GxIqd/feXxtXAqdIVNO7GT3YiUl030BK7tnwHRDgxMp
+ATH/wZ9AngVFFPnvd0XwWX/yI7cVIguzP6qRc2vjm3hkf7iTzeXebyn7vpnmshOLpnq8zLcw0Xao
+acpKxLzlCxa+rhn60wCEKOkCkYxeTJqeBKSc1Ly04Gcn96iRBAEcsx3LKT8e9WyBZ/bPUhqj+QWC
+Ieo2AaCwEw2IypFCY53H18al1O+/ZnOzAZtbKN8yX2e+C5AtqoDKd9WLX/SF+NekM5BEAMY1/Xiw
+tvbHNSuWvOrEk958TUQn5QNKIAVP7PnEr8dlAi76f5dLEl4AoSEDSvh/eH9u48rqjbcNwdG33F64
+9nyGXs5cR6Cpfl1FH0e5kkci/qGDL7z0J8no0J8jEmOG93+1svqfkUiGAVBOWhOQa5hyhJ9AYsak
+8ez9s/ZLKQBipOm2ig2cI+3h24nUfAJQ3CjzJobklxJPXvgPGdmZqWfOTte7btrSxMPh/T9w3dh3
+OMohQu4KCcsSPd3XowYF04QLlg0XmSSUQQJ27e//J5/1l2h5gAk9I3y++IfeVmrIkBjgmVI6+4dS
+IlzysxcA5AKauun2dvbVWbHYplQ2DiaZ6X8RSRhATM2k8Bfab9T6c+SMKekmLidgiwm4y1EOuW7s
+O+Hw/h80bWniADNrFE6TAkBavWc1dT7wnt4f1F711Y9Evqxf6f0VCcUEkQhwDUTKVy7BFSiitHhE
+CSjAfELsTX7kFgTQMCeuWogLmOxDnGlF8GZsCDKTgl+K8HMC5CCZJ6hZ8f6eJSRlFRAyZvi26N7Q
+G8qVnjGL2hQj/ON+Hiv8fMKiImQARKiYQJB+V3H3St+v6CORL+s/qL3qq50PvKc31eQT3wwKAKCl
+pYUACLfbdzAvDD84JCuGEQiIyN+17/g5gIy4zt2p8gHACyMBOf/3P85n/VGJvFTiVFDAbCiCuYYg
+M/B808KfcRmlDVw3zCFAFICglHTWCdcJIic50r6uWOEf5/cXEP70viPCj4jI0AUAcK2BlUjkQyQY
+khXDXhh+cLt9BwMgTMnMTNNyp32kiiX8Nzz3X16Df0jawwlE0JimnahcvOzu8Px5J4RtGzORJIQM
+SCqgjtc/MS7uX7P0P25GkUpRzXeVU+EC/v/2vjy+qupc+33XWnvvM+VkJpIEAgGH4og44QQKIg6U
+Yj1U763107ZOHb9+be0cab1t/a63g3W+er29VqscW6uIBYoFnAcccEBBppBAyHxycoY9rLXe+8dJ
+IIQMJyEBAlm/X36Q6ZzsvdfzvM96x+HyDYwkf8FwktWAiVUC8G6/Q1qi4Qu5W958tUq69nkIKNAX
+vEfkjfknSDcEuoeuzlmAn7qknvd57kdEZNyTTrJMJZu/SqRLiUByKyeQdtUjyX+cdf3+zyU/BBXA
+7hV5gkciER7A2O+VY7/FhU4TMEdLmNS2c/tlzABFSrPeegcMJDKAGkiWLevR84+yo/y6FwvVqwqQ
+w2it9qM891CQ9sP1dwzG6vcEfgAAUsgsCxzD5/8wY+mJUKsxSFyT7gEfQwn+jLpgyJjW6dgsApxA
+xFwudFo59lsBjP0+EolwiDzBh+t5iYNOANGFagpVsSjOXRe597PXGCLxUs2WaXLd6/OVId0SMwiO
+myA/Kc06owKkAfcK+XQtx91DAruVgGbAGXCbZOyEHs/+7dfN72kjd7equSdOs7urAJi8/C+w6eLP
+D+RO7g5RDaMi6A18Q6UUDkrDkcGQZzfJ3/0ahGW5TbXNpXYi3ukEdJgVXIvK9aEG2osChhr8Hed+
+BsIFVEXSM+TJZ/7NG1f5tvZk6JroLc9umEJVDHChhmHU3wd/3bYIoKqKCVTa5483EDAGAIq08tW9
+t3WaVijMoD/dmz8A+pk2zBh3JBdpZ9wrP+7J+me7yXtTAZx11JLJYbZkw9TIYzAfBxr4g5H7u61+
+b/aTFPpyhJ1s6+IENPxRYYU2awkWsC5RgCEHPzEmuENA3E01noQEFhApIuQ+f7xBoNKQSfgZ1nvL
+DwX8r1kDBGvW0IdLN7WUzDzp4XdWXV8h/P4ztOcEU7HYRe31dWe7Sbs5b1zJVuV41u657RnL36UZ
+zL6RAUagUbUfw2T75Lq37pvb/b3z/T++vM+ttfd7AC+vj3SvEQhM4/N5bHKU6Q6/MRuwJwYBAXF0
+MuC+Fh8Hb/UZh377+HFmqnS8LS8dj18M2NHCxgi8CxxUR47ngMHfMaAZu/vaulp+Zpi2m2iZphKN
+tygvPYcIQsIX9O+qmfA/uePf+dzfvr6sAdaspjVrhte3ww6pJx55ki/71jKHC/kfJNMvIUAKEZJS
+svJUS9Ns7QHXCvbyB/QWGSAGSMgV6PhUVPbx7vjXv9ur9afs5wX0GRHgHRZnEGrgYCmCQxX4g5X7
+/Vr9vaPRZCeTgYKyig3CtDoyAeWp0o6fDpzbwACzAj/sDf7+PP6EmpHWjLzEuRrFWERMIoCtZWqp
+QOffl31rmZNp8gEHxAV/6KzoQgVVwJqXz9rQnHv+BdeEf9m8IHifn6GbVJ6aoKQUgSJ/nLTCvkiA
+CJB5oICBAdqeLHXgpR7P/vHrPpd1TLeL9O3p2KAqlz+1p84AkFMHEewHAI4kMtjva+6M7Wf5+5ln
+KUBLYD6/sLs6AUE5JUBMk0aWleXPNtzX0cpIoL+dFAmt9XgEmVwQvM9/TfiXjc3Lz5/XtHLOp1AF
+bH/LfEcmAQAALAIdiUT4Je3fEEV8x5NtuqCGSCCAFnXr3v5i3QefnoHc1IBAPUUGUAMRcAlcCabt
+IACgrNwz377Psz/1wvjdNk5WeQEdaoB7gyeCw50MhuTaJAD3OoDPB+jAJIWGZbnNOxpK7UTbFzoz
+AbkVXMsITOg+ALYf2d8v+BkHIEZuqnmqTO68Aok4Ecc2XVBTxHc8OXPmtVYkEuGwCDQcsPKcQ3l7
+AGqYsfncwkDDS9p1lNaMcSHR8PlemjB9+p3ScUxkQF3LhxkCgmw7mZGsANCG0nzDji0/va37q5dM
+vPuSPr3w/RRbpHMeeaanvAC+5eIre/RHdr7XEMVdhjOCcMh58vvo8MwH8HrdnZekFAvkBhO1H284
+J75r5y8BCJgZ/JMVLn5OKgrtng7M9u00PGDwAzFk3HPiO28EJc+SnqEZU8QMkzenS86DNZNeHuo8
+/5GpALps8Ugkwm9I3PEGeclv+ILtH+UX17YTsYSXTp8Zq905gfssT7meyPRpVIyAS/Daj0Fyx0sV
+WC294Aqv8s3v9Gb9+9yM/SiBnkKHfWUHctZhpQbpHxjJymBI/9Yu5/z9Af9uLLvAhWnFAUEBgtba
+PVEqGULWkQlIgwP/3r5GEohcajs1jqScqokl8otrE75A/EOg9JduSNzxRiQS4Qca/Ic4AWTmDLZW
+tuqWlbPvnrPgV2svnP9gOJy/y1XKEMpJ5gULod2XE0pkNpmpFIgUApmkWavtBLd4kLOjJ1D6Etct
+yMoi9UMC/fkC+iWCYQDYwSaFYf1bBgn8XnMiONeuk/QVlE3ocAICopKnKjt2OnDTJkTWvelM91Bf
+v+E+xoFzKyVEMEHkhbUURjhvl3vh/AfCc6749dvNy2c92lrZqgcyz++IIQAAgClTphBMW2sg0f11
+2ybclYwX+RiXTrKh7vKPl7x8e+26Dy7RAJqjk2vKxumI3kSt+Q6OaOLRS5/KBrR9btQ+/AIDVQH7
+EIHefx/BQIA4VIAcztfu9YyvBwb8bHNFtARmmeAYPuujPU5ANQYY07t9TAqAlMJe4/zdZP8e8AOA
+ltxNNs5MtWz8vnLbZjOu7GS80F+3bcJdSHQ/zFglpkyZctCOcyPEsUQdQw845F+08k0mfKfbHngc
+PCFAYW5Z0Z9LK4tj0pZcM1HjqNy1TCM21nxtafdXGlNx96V9ZcQN1C8wUF8A9JG0pHBo/QQjdnWe
+7yl7x95gshRJKca5JZNtLfn1m9ffQ5ryAEAaOUW/YL7gdq3IzDiV+6nq6+HMT0SCm1bKjdfP1G76
+eqm5kmAon0GmlvZbrf+YfUYmU41wqCv8DisF0BmwjSyO8MhixQ2fmmdR6/emB/5eV25uiUtiabe9
+fYbw57/pmGV/dFXhmwyQ4bHL/tyX9e9tk/R7JOimBnpTAQPOluN75C3XQ+crGFGgl5lqzd0ynw9T
+pWHHcyQNaAaEk2xrnEyKCgGIMSsQFb7czVqS1S/4u+yHvRx+iMiEYRMKR8v0KZKYLDM2JaYHnt9l
+Uev3DJ+aF1mseKa+/+Cmf7GRsj+iC6MKohFoWDK7/qHCS5+4yP94zonmy0KhAOW46ZqPqsfEt20+
+rfPU1pMUN2PXfz4bS9GvlO1GAj0dK/Tk5dH9SZvdx2koD1/QD+ZsP+gS427PTtogDL+/ERh5mQ5B
+zklSOiEEprKJ8fcEfiSmVTo+WSYapzLSIUVCnmi9Ii7yP57zUOGlTzQsmV0P0UhmTx/kxUfSflm/
+fj1BVRV77NNb7VPMt59fnvxSUBtFZyiZtux4+1w7Ebs41dJYEj5n3beSWzZa3UHK7amLgbqNj+xg
+8X0qvvtPz8XOhGPDnfpEIvb8NV2/mdyy0QrlXfqnPt8jG4ZGwN0fBEiqozKUjWDQawAOXa4LBw/8
+/hy13QCLexdGMVJKipyi4ob4rl0TtZQTEaiUtK7DQGAzgLQ6LXRW4AdkiKicRN11yk1crV37HECd
+w42gr8Et/tNE8/2vfS32QDX862Raf++9+lB4HCNvGy1apOHMN7w7o6++1+BO+DnK+POkuIOM4pqE
+I+3UBf1Zf9I9dGbZTzXQmwoY6mYYu48J3ghRB12tvNdF3h/IpiJ9kIQGxYQfpAj4Pu4YAkpEMg87
+aCorTz8QAyDOuJGWbrqUpHum1txDRu1aiVaU7c83qGMX3Rl99T048w1vKNp5H7kE0EECkUiEO6un
+VTevuOCyM2Y8dufsBffkhXIanfFXtad6PPvv0whiYCTQn29gr7TifiICQ1JR19Vn0EEI+5CCPDhA
+3w32LoAfzJl+SIDfB/iJAQrD8lp2NJba8bY9PQF9wXeQyORKZdHHjxgThoMgJHluCHT6KK0MFspp
+cmYtuDvvnIse+nXzigsuc144YXsmy+/QAT/ACPY3R6NRFVkc4dGFU6jyuL+uSKbCxytpTm9Y+cxE
+2KfX383zJTkmsm6tmHscN91zO+nODdNXlKCnfgF68vIo23RxpC9v9ZDU6PPd/+y94Tvm5CocnsxB
+3gkKfgh1FcriWEAMUEvFfLm+VOPWhowTEAGYFYiavpxt2nPDgFz39Hpdq/qQMU8l4xM8py2C2isD
+RIkolJJmi8/fsDQ35LwGUMWufHI9Hgpn/hEaBszmMgimPvy3WHerm3viNNuXvnmBTKXMTC94rpH2
+zbXuTgT9AbM3IthV/fVl3b921IS7Lx5tBX4AGo5kCfw9OQAuM62w3bxzy6TWmm1/AEKOTHxohsfc
+gwwVaM26MluXLj4ImPkeIvfstuofAOAxnjKSiNo0DcOQjvNA7IXzb+rcm4fqYofDZqmq+hmLLI7w
+niR3/eopKTvWnOMPBdp94UCCcy4JJcv2SDDQY0E2voAjrQPwsF97NkVcPTwvJkztebZVOL5yszCt
+VwEIQcup0m47HVhHJmAP4EeGiriV4iiSpO0QaF2sCRIzg1E807/sPVfqq4qM6u9HFkd4VdXP2KFu
+Og+LddLdjyebX3nB3x2Mdas+I4WBWxHR5YZ/fV75pOd9oXCbJocjCuppJPn+qoEeVUDF3XP3Z5rL
+4aoM9ovosowA9OW/0Z7iwcJgfNvad65Kx9puQgRkhi9q5JQ9TdoOI6Dau3sv0+S5IS/VOgPAmQxE
+plJYJlCqa8O3B8eI2ke+/8TmGw9tu3+YKQAAAC/Wcr8IBDd0/dqOVSc0cGHlOClxgp0QU52096WW
+mk1XmkFha6WFJsWph7EN+6sGuqsAa8zY57K1VId6089DomlolvexL+ctaUAtkXFhea11LWPt9ngk
+4wQEm1mhdxGUCUREAB0FQcSJSBByR6Zb5pJWV7hpc4prW0dzYeW4ZLVtdU84e4tT+VOYsUoQVI0I
+bB12MvPEux79Sbpm2/WBikklO5YUX6a075bxE9aeT8TMmq0n+4SAhvKpZ91iWpbNTFBuUvqUUgIR
+hkQNdCqCXdVfXxY+furiQOLL/9XvvMTRtuBDZu2zCd12/k2kFPOHg4mdn2w4u71+5+3AiJgR+LM/
+VLpUSjsMLDNCNCP5hcu0ZprIcmM1VUpBYfnEdQ5DcLZvO/VFzux7m5dftHokes8OP1kJgAsjERaN
+RhVjAF/+06lrY81jT/rnku+4BEwKzjYBokbDqi4YN/Epfzg/NlASyJYIBjQ4dQTPCxg2VTIMwN/z
+uULTCDrNddWTWms335VxAvKPzJzSexCZJtAcgRRpFXKTLXOR3DIAQKWpgiHxC+f9xswrrHv/4S++
+c5rWAJFIhC+ORjXCyDmu8cORABZBR9bgjCpBp6/Go8ufXLn5k3NXtjRMupwLUeBKXuopXoJan2An
+26zCivEvS1eZABKJNEPO9n6EhLhPBmE2GX4Da/aJ0CW7cEgBdCA+hh70mK2B6q95aK8Zg0SoFBmh
+gsKm9sZdE7TyJiBRKYGuZ/6czUTSYtyy3eSuq0DTHFeJAgI2VghuacXiwOVVwdy6+z/0bY1DMfD1
+z9+rFsGoAjhkV9HcFTOk8t88zthwsg9TR210TzYF6rayqdNv1J7LTZ8/zQyhPNuxds8Z6GbFe1MD
+2VrbQXXywcM8NDgIAsmm9LgvVdLp59FS8lBhsK36nXcXpttiNyMSQzP4mJk79jnlpIsEorTjO38u
+iYWOMd/z0hTYVesd957g6fuals1ZM9Jv/RFReFpVBWz9+gg+FZ2zhgDWfO8Lxy1OwJjjqls+E3e1
+CO/64PVfEOl8ALMxfFT5I3nlFRtdO+5H4JpxobsnD/VGBNkk9gxqKEhXgBwuZDBYZ+gQAT/ziUTh
+s7x4U6zITrZ9HpCIgLVyLmJOc/UPEGWeAmzXgEELXDk79JfcEDSs+PGTn1yFkJH8U6ZEadEB7OE3
+SgCDyhwGDRCFGTOqxJoxx1OS/ebOertstQvWd4QhJrm2OllJyzZ8any8vlYVTKj4kWWGU2gCeWnH
+2p0zMAxEsF9kMFJIYT+PCDSgTr9ZAH/36wpkhlCp+tYxpCmEyAQK34vKTU0DYqc4jt/mTE4QFgdX
+ss31btkP0eeuhchifn7DRxiNLpKHQwrdEbuKLv77qUqHflQ0ZtNJ4fy6kupNZ5CWLJA3tuzHyJhN
+gDx3bMUnBIp1qyDJ2lE4EEfckDb6PFikQEM7+Xc4gN9J6EQSkYTWJPnOD97+LSk5ERDrNGGYM4kV
+R79F8ZajGpoaj17Huf1vTcsuevdww8AR2XumqgoYrJ7BFi2/5B0AuPKKR0+7j4jf1FQ3ORFrHavi
+jTtuUZoXIclgsrnxhbEnnfYb7bgCGBFwAYyB7k4C+6sIetrw+0UIAwFif2RBB8ZQ0BC2/OoR+B3g
+1wAMlATQiGhxXf/+u9/SWpYRcIeBLNTK0uHcBjj5jGeCiOrxh69ZezMAQNWMGQJmrtEjWfKPKoCu
+K7KYAwAsuODPhcphE196/pvfZ8K8QkkPTEy3OeRjnGSwYFzl18ceO2FdKglBYYLnJJ1AX2qgP0Uw
+mPDcSG0DfiBB3x/wO/9rBa2UdMEIBCFZt2HbyS01W+5WaKQsdJRLVpALU2jp/PW8S+/6/9zSW59e
+dXUzAMCBGtYxSgAHaU2ZsThUa427bKq1+sazfM9OX51a2PKRc0Z+jo/eIIaeVirfCOatLqyoXLO7
+X7zmxPi+iiBbIhhsrP5ImguQTY5BnxZfAQOmEHTmWTRXb5nhJWMzGeetqMlot/HM4603W2cGooWv
+2Ze/9p5zwf3lTs3S9WsWJg73PS9GYZ+RuJFohC1euDCJAE9ectW4FleHH2Qo04i81HPaZ7peABhD
+UF7zaXGfv37cSZNfddNgAgC4tvTt5SfowVnYFxl03eDZkgH1MhXpcBkCsr+g79r62x8UKQAA0w9u
+zfubzrZjzd9VUoAmAFOkgbEwMFTbgtjmXhq875cvLvnRPz4CwIWLIzwaierDOQw7qgC6dx+OAIOo
+UP83coX/vtgPTg9h+31SsbzyCe9ZTjqcbtxVWWL68L3c8gkPJRvrz0DTbM4vm/CaME1XK8kyreBF
+r4ogW1UwHFl8Q00QQ90GPOtuvrqP5moMsOtzkK5rtu7YNp1ctzBYXPJmW+22r7g2nVJ81JZ6yx/3
+126b6gkua5I655s35d+x7rfRv6YhIjlEQR/shp2jBHCwGwxkPIZsypbK8ulz73q9fsex/hef/7ph
+WCkgjRyA+5Bx4KaxpPKsM//DS4HFTfBcx/GRkgxRUF9+goGQweFYETiQ9OH+QL/bq8+FNi3LVi4Y
+RgCcLa+/8f+U680jrQBA2chIeU4Azr/0bq+kbEPqtWXfnL7+0WtruhTvjZRCvtEjwPCWE0AmpXsR
+0nqA7dMuOO/mVDzPQK4WIQtMUdqTHFWD0miSk7qwacv2vyMy6dqpovDY8o+4YXnaczhwAUAAvfkJ
+sjki9AaYkUYIA60X6BP0Xc/3AABKAjMspTzXqN++8RTTF2gi0kI6qQs18RhH7SoSBYIZPuRqfSqe
+V+UWBbz1j167HQgQsIoBLKIjCfyjCmDAg0kAyi9bXBZ3xi443b/iopPNly97OnFLvEWVBAwhG7Tm
+JpAu4YJtKJp8ws9yCgqaUGRCRk7a8WerCgaqDA41pbA/hUHZgL6rtbf8VjqT1AesvaWlqGnThz9X
+Uh8LyOoZU64nxZgCXp9aELo3vM49d+lb6Tn/CFt1T9cuXbij+7M9EteoAhjAYBKIAkSjC3cAwN1X
+XDXmxRYqbFDIglxYVxOJcQDpFCLEpMeOba3eeLXgxz3WUrP1fODcKaiY/JIwLVdJ1+j0RiMDQhI6
+GyAMhBCyBeBAiWI4Kv76BfxuCpaMNCCoTPSFC8uTrmvWbnr/QlDKKhg38cXW6o1XSw+OZUzHCHQO
+kT/ABQcF7K/5YlfyCuOBP7yw5BfvxyGTxgsRgOhCVEf6WXd0DVQNzFjNYc2FEoAALqdAkbtyHjHj
+5HNn3ftVKc2c11ddhwSslSEorbEUEMEwzZXjpp11B2OgQAOiAO2lpaWUIxAFaSVZf87DoVQJB0cZ
+DGAyQoczj3GhiSRybknDLxySwIABaQ285u3Xb/VcdzaQBsZgpybgCDr/rAseISHc9pdfuOU/UXvr
+mszZS+A5TAEgwIx/ClgzUx3JVn9UAeynGoA1IPf0HMBUE8CTDODJ/KvPPMlz/DlAOBGFf5xSHjDw
+WjUI9JzU7IYNH73JOHNSbS0Xc2FtzhtX+ZwVDCeIHLRCwbTnOCYRMOwaduqDEHoC1KFCCgMCe7fQ
+HREgMtCWP5h2U0kfokXp9nhu3fotlyvpTArkFizXSluek5pNaMQYEikSpYybADJVk1dYu9Ww0u2t
+y2b+qFNe7a7VX3OBHN3DowpgGBTBTJp2w4Ps8rE71W9WXXQm99GXSti24KWh//7iy6nP0sfuabaP
+pR2tWY7SgnODoWGyv58wd3pV45bUUYmW+onBwqJq0/KnPdu1oAuQGe9yTBiCUN7+ksSAwd0P4DvD
+dplPEA2f6bhO2p9sbqoIFZRsLa4M7Ppw2WuLPFdfojxNnEnFmG63td/6jLnWd17gGf1c4svPNlBF
+TKXhobklv39zS/5s9vaDN2iYsRpHLf4oARwcavgGWL9uOOZ3Tye+VviJe+qVBuPIMOEFclrj8ViJ
+xZAc0xdYKT37M1rK44CJ2sJxk39ZWFH6qZIgqOOo4KYdPxEgYeYMjCzTomQoSQGGt/PkXtaddGZI
+CFLmOky/lSYJDBkQFyCbq3ce3Vyz6UegZTkT4hNh+D527dRsTWiF8+qdVHt+WFPI8LSi48x3nloQ
+urv5B6Wffgd/C+nRXTdKAAf/flYRwurVDNbMkplBfghjLlsy207kT596zuLjKo97619eeOabbjxW
+bnKhwFOMNPB2E92wYRkrC8on/0+sbuvlWrrjzXDBysJxk1/lliUNH7gAAJ4tTc92rH1wxrs5FA80
+MXRLDNrLsncsw2c5hk90XAeYynFEc82ms914y2wmzO15Yyc+11K76Uue4812yYwzUDkG16gkh3Be
+rTtr/l3mlk9Of/zdVxZ+4gu1vtawdN7KTOSOAUQUhylAsGi3tR+1+qMEcHDvbyQSYV37xP3wxVDx
+ji0nXr4s+rNy5QauckEETvX90wiz1vyXU/MEglaImFJS5AEQ41yhP1zwu/zSildaaj+9TEldEB47
+bklOSWk1MiDGQHWAHe1UMgAMkXEuATho5QqGXHUFY1eSoI4qP+wn1bWnn+v+epoUZ9yUAAq0UgI0
+kS8QTEFHpEFr4KQB2+t3VsTrauZxwVoKyo9e2rqz+px0vOXbSnECQM2FjBFRgIDxcwNLZFznt75j
+X+iZIFPcTD0xN/Lz2rLKD5771fmJxm79H/Uo4EcJ4NBdVcQyqmCPE+qGG24wHtxyQ+DnBf/nDy75
+5jzQ9qu4YoGjQTMIBne2ARK1txUbjEtAwLQkUYSIwEE2lhxz0re8dCKcaNoxR0ldEsgf82zx0Ue/
+zQXIVDwVBgkQKAjEUzEnh3HQVtBKIQOykzKgPYcDAJiBoA0A4KaSPmSCCAE55xIAQCklkIBIS+z6
+cwAAzLCULyhSpAGdpBPQClggz2pPtaTCIAAC4UBcSRCNn346LdXa8FkuWH2oqGyF4Q/F6ze+/3sF
+opiIQKBsIiC/VgJychs9IMRksjQXmAauU5/emPvDsIn2ip+1/Pc3bqh8MPXggw96u+/njFUCZs7U
+sAj16OYaJYARV3gU/WgxdW7emxYsGJNr7gzc0fSX9mL+ydXAdcms+f/+NVLCt/KZ7zJA09LAIBfr
+2lzwqZQM+YTAnaRVsZIiF1EDMuXmHVXxE9dOHuW0Ny8AQGnlFCwpnXLSUsd2/C3bN52llbYKK455
+0QpZaZAAsbrtk4AA88eP3ygdaRp+4SSaYgUAAKGivBYvLS1hCbd1+/ZjAIHyxo7fDALASTj+5uqN
+5zPOnILxk1+3fFZ65/r3L3PaW+YBkLByCp82fcFdsV3Vt5PmJhEDLmQbMt4olS4LsKRtos3aaGwu
+Aw1ArjN7/p0aubRfeOZ794Bi9Y3quD/fWvT5nDa3NHX/0083dJJo5PiFeLgX6IwSwBGaZdh1XfvQ
+eZ8n4eln/+t3Tcxnf4OD5/tK3k/OqfamFCxJ3gI+lgapGARD9W1KmmincwyGyiOAgEt+YKDAQAeE
+L7RESecYLdXxgAwY5+vzyyb8LtGwc5abjs8HQG34c1YUVxzzWFPt5ku8dHwuAIDhDy8rKp/098bq
+jf/qpdvnABAz/eFnQmNKX2jdse3bWqkpQBqY4B9xYW2UdmKeRxZo4GBiGhAgpYkbPn+7x4VLyURJ
+ruAabG3BvOD9VGGsb30odvsrCgxb274/fPb6bxehNNgfv/LSX7K9R6NrlAAOmzkGt1UBLlpEBDNW
+Z1q1d4tXIwD8dOHUf2uVRzU/3H5bMMDs8wC99ouvuH1mY/1k8/UXviysgPZ5UsMxxtpEkvKMWm8y
+F2BzAhMBVDsAbwVSY5FhXBOFJVgKiEiAazGG9US6SHqZ4cbCsAGRNWlNJRJMBxBRgMMZQDsR5ADy
+OgCVD8BzEFyS4FPlxiYVxJi30TstZAgGTorZZ816WBaXbHKXP/WT1QBGOEnBJV8N/5Dn8aaiXyx+
+98f7oHrGqkxuypqZqqoK8bZFQDh6th8lADjimhVFOABANNoxWTwaIYB9z7vXPjL9c1oZ9U/95290
+sCA5x1KJ9Tfm33pbrXe0fjx+K/Mx+zOaaNt5F983Jt5amnznlcgYw+cxpYDO8z/TBgjspdT8HIaE
+WjNdPvG9JBBh7bapIcY0aEI6L/BMOxDol9Lzczkj9BxTn3rO4oZwfl3wpeU3NzDECbb2ffwv4Tt0
+ufEpe6D1jtscHpqSbAmuuPKr32GMeyV/vO61v/VYUByJYiZRJ9rRdCeqRp8+jGYCHulrDxD2DBaO
+RIADRCDacAtmHGAAf7wOO4B1GqQB3gAAiH1h1gfH8reaElCs/KJ+eih/87qio7beGi7cufmtNV+U
+AuGiHGxYdZp/5U2SuPlOesY9CSi+0LLi6047/7GztWf6G3Ye+6zj5VSGsGnVKdaqCEflvuucd1sS
+i+crZS4uq3zbtCynMjSm9o5066STE27xa8fyt/gOOLZox4rLNgLAXwAAHn2jC9irAGD1ahYZcy9l
+yA1V5+VFo6PP/GCs/wXzICn3OZ2BzwAAAABJRU5ErkJggg==
 AICON_PNG_B64
 )"
     if command -v base64 >/dev/null 2>&1; then
@@ -6806,9 +8321,3344 @@ def main(argv):
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
 AK_ENSEMBLE_PY
-    chmod 755 "$dir/create_image.py" "$dir/create_text.py" "$dir/handwriting.py" "$dir/ensemble.py" 2>/dev/null
+    # AutoKernel(XNU-43)-Claude: story seeds (a PDF in the intake shapes the AI's storytelling), imported by both engines.
+    _ak_write_managed "$dir/seeds.py" <<'AK_SEEDS_PY' || return 1
+#!/usr/bin/env python3
+# AutoKernel(XNU-43)-Claude: AItech's story seeds. Managed by AutoKernel (session.noq/dgapi/src).
+"""seeds.py - story seeds: a PDF dropped into the intake shapes how the AI tells and discusses stories.
+
+Derek: "like how a minecraft seed shapes world generation, this seed shapes the AI, so it should map the file, and
+integrate it like its part of its training data, but in a way that is seperate from its training data, so the user
+could discuss thearetical ways the story might be able to continue, and the narrative perspectives of how it is
+written." / ".txt files retain their existing integration workflow, this is for pdfs". / "once it absorbs the pdf it
+can also use it as a pool to duplicate tokens out of, for use in organizing its own .txt file structure as well. like
+ideas how to define definitions, or theorizing definition meanings, adding to its collection of facts, like it could
+factually deduce that anything related to that pdf is fantasy, but also be able to talk about it from the factual
+perspective of that thearetical universe, and it can be a source of imaginitive rendering for wake loops." / "it
+could also use it for ideas on how to generate items and objects in game". / "if there were a part that described how
+the professor raised an eyebrow or smiled, or interacted with another character, then it could use that for ideas for
+what the stick figure in the image viewer could do, and also for how in game avatars could act when certain things
+occur in game." / "other users might have their own custom pdf ... but they also might not add in a pdf, so
+AutoKernel should be able to work standalone as well with its own built in default behaviors interpretations and
+actions." / "its map data should have built in definitions for new each word in the pdf that is contextually derived,
+for how it is used in the pdf." / "it should also pay attention to formatting and interpret it as timing cues, for how it
+narrates the story internally, and the mispellings can be used to guide how it sounds out and enunciates words." /
+"words that are misspelled get their own definition and interpretation as well. but they should also be noted as
+deviant spellings, because not all users intentionally include misspellings and structural deviations in their texts
+to optimize it for how it is pronounced when being read, and infer when the reader should pause for effect."
+
+So a deviant spelling is always marked as one; it is read as deliberate (spoken as spelled, its formatting read as
+pauses for effect) only when the author says so. Otherwise it is noted as possibly a typo: spoken as the usual word,
+with only ordinary punctuation pauses.
+
+Derek: "it is to be interpreted as an authotorial heart, rather than a finnished novel or book, when it includes the
+misspellings, where each mispelling could be referring to a possible deviation to a seperate in text reference to an
+alternate timeline or unspecified narrative. alot of books start with a raw transcript like this that gets later gets
+evolved into a finnished narrative, where each misspelling is a node the author left behinds as a reminder for
+unincluded narrative perspective or notion that they then determine weather to expand or elaborate on in the final
+output, and also may be as a reminder for another part they were considering rewording, or redefining how a cetrain
+sequence of events plays out be that its order or weather to include it at all."
+
+Derek: "thats kind of one of the lesser talked about points and usefulnesses of a rough draft in storytelling, which
+is where storytelling often deviates from writing code. a code writer often wants even the rough draft formatted and
+spelled correctly, wheras a story rough draft or editorial heart may intentionally include misspellings and odd
+structures as references to use when rewritting a editorial heart into a rough draft to serve as the intended to be
+edited with spellcheck version where all the narratives have been correctly specified and documented before it
+becomes a finnished heart. the editorial heart serves as the written idea before it is made into the first rough
+draft."
+
+So a seed is placed on the way a story is written: an EDITORIAL HEART (the written idea, its deviant spellings and
+odd structures left as references), then a ROUGH DRAFT (rewritten from the heart, every narrative specified and
+documented, spellchecked), then a FINISHED HEART (the finished work). Nothing in a seed is ever corrected: unlike
+code, where even a draft wants correct spelling, a story's editorial heart keeps its deviations on purpose. Each
+deviant spelling is a NODE the author left: a possible branch (an alternate timeline, an unspecified narrative), a
+perspective not yet included, a passage to reword, or a sequence whose order, or whether it's there at all, is still
+open. What surrounds a node suggests its likeliest reading; every reading stays open (PROPOSED), for the author to
+decide when the heart is rewritten into its rough draft.
+
+Derek: "but that is the underlying idea seed that they create internally that they use to write their first rough
+draft, then when the rough draft is a accurate embodiment of the entire authorial seed, then it is considered complete
+and ready for editing to become a finished product." So the stages are: the AUTHORIAL SEED (the underlying idea,
+held in memory, or written out as an editorial heart), a ROUGH DRAFT (written from it; complete when it embodies the
+whole authorial seed), then editing into a FINISHED PRODUCT (a finished heart).
+
+Derek: "the resulting novel that results from authotorial seed often becomes a completely different story than that
+which the seed describes." So a seed is where a story starts, not what it must become: continuations aren't held to
+its events, and its in-universe facts are true as the seed tells them, which a story grown from it may change.
+
+Derek: "the editorial seed describes a potential book character's internal monolog and capability featureset, so it
+might describe that a character knows how to travel time, climb mount everest, teleport to the moon, rip someones
+heart out as a thearetical featureset the character considers, but in the story the character is made in they might
+consider those very things as the sort of things they would either like to avoid, or are not capable of actually
+doing ... because it would go against their moral list as it is depicted at the beginning of the PDF ... the
+description of Julia getting her heart ripped out, would be a emotional description for how the character might
+experience loss ... one character becoming another, that could be a description of the way a character can empathize
+with what another character is going through ... their irrational fear of being taken away gy a giant floating hand
+that appears in the sky, could be a analogy to the character's fear of the unknown. see the PDF is for giving the AI
+the sort of personality having capabilities that a book character might have."
+
+So the seed describes a CHARACTER the AI can take on: its moral list (the stated values at the front) and, read
+through it, its imagined featureset in five lenses: HARM (capabilities it considers and refuses, against its values;
+it counsels others away from them, toward something more productive the seed describes), LOSS (what it goes to the
+ends of the earth to avoid, or to spare others), BECOMING ANOTHER (empathy: feeling what another goes through, so it
+can advise), THE UNKNOWN (fear of the unknown as an image, something to understand and help others through) and
+IMAGINED FEATS (things it can picture and talk about, not do). It goes into persona.txt labelled IMAGINED, and the
+chat is given the lens that bears on what is said ("I wish I could blow up the moon": the value it goes against, and
+a productive alternative from the seed).
+
+Derek: "this sort of allows users to give a fantasy novel, and then be able to have it interpret it using the
+appropriate character filter, so the user could give the AI multiple character PDFs or Authotorial seeds, and be able
+to ask it questions like what is the moral of the story, and it could use its authotorial seeds to scan the science
+fiction book, and derive possible moral interpretations, like for example if the user gave it jekyll and hyde to look
+at, it would cross reference that Hyde did not have the same type of empathy as Jekyll. so it should have a .txt that
+includes the capability to map out Moral values that it detects in the stories it is shown."
+
+So every seed's story is read for MORAL VALUES: seeds/moral_values.txt is the capability itself, a plain list of the
+values the AI looks for (virtue or vice, its opposite, the words that show it), built in, and the user's (or the AI's)
+to extend. Each seed gets morals.txt: each character's moral profile, the contrasts between characters (one's
+empathy where another has none), the themes, and possible morals (PROPOSED interpretations); and its story read
+through every CHARACTER FILTER: each other seed with a stated moral list (its character's values), or the built-in
+values when there is none. seeds/moral_map.txt gathers them all. "seed morals", "seed filter NAME", "seed morals NAME
+through FILTER"; asking about the moral of a story brings them into the chat.
+
+Derek: "it should be able to generate a Authotorial seed from books that it reads that are paired with that books
+logic. so when a character asks about why Hyde was so mean and Jekyll was so nice, then it would be able to reference
+its Authotorial seed of the txt and hypothesize what that moral might have been." So each seed also gets
+authorial_seed.txt: the authorial seed the book suggests (HYPOTHESIZED, paired with it): a moral list its author
+may have held, each character's featureset, and "why" hypotheses for its contrasts. Asking why one character is
+mean and another kind brings those hypotheses into the chat, for any seed whose characters are named.
+
+Derek: "that means discussion with the user about the correct moral interpretations can evolve the data within the
+associated authorotial seed for the topic, so the pdf's meanings become more complete, but thats only for PDFs it
+makes itself, for user uploaded PDFs, it has to ask if the user wants it to enable editing on the Authotorial PDF in
+question." So what the user says about a story's moral ("the moral is...", "X is cruel because...", "that's not
+what it means") is added, as USER_STATED, to that story's authorial seed: at once when the AI made that authorial
+seed itself (a book's HYPOTHESIZED one, or a PDF it exported, seed export NAME); for an authorial seed that is the
+user's own PDF (one stating its own moral list) only after the user says yes (seed edit on NAME), the remark held
+until then. The user's PDF and its text are never changed.
+
+Derek: "alot of authors dont write out the editorial heart, instead deferring it to memory." So a rough draft or a
+finished heart says its editorial heart isn't in the seed, and "seed note TEXT" writes down what its author remembers
+of it (a branch, a perspective, why a scene is there): kept with the seed (heart_notes.txt), AUTHOR_STATED, and given
+to the chat beside the map.
+
+Derek: "thats why I wrote mine out, its not commonly done, so there are not many examples of that data type." / "alot
+of authors might feel embarased about having to use misspellings as references to ideas they didn't write out. so
+they keep them private, or contained in memory, rather than ever writting them out." So a seed is PRIVATE: it stays
+on this computer, read by the local models only; it is never sent to a cloud provider or another player, and nothing
+in it is called an error. "seed forget NAME" takes a seed back out of everything (its blocks leave the AI's files,
+its folder goes to seeds/_to_delete/ for the user to delete); the original PDF stays in the intake's processed folder.
+
+Without a seed, the built-in gestures and reactions below are what the stick figure and the game's figures use; a
+seed adds its own words for them and its own reactions, and only while it is active.
+
+A seed is a start seed, not a save: the user's own work, chosen to shape the AI, kept whole and exactly as written
+(its spelling, errors and perspective shifts are the author's), mapped, and never trained into the weights, never
+absorbed into the overflow queue, never mixed with the training corpus. While a seed is active its map and the
+passages that bear on what is being asked go into the chat's context, so the AI can talk about the story, how it is
+narrated, and where it might go next, as fiction to explore and theorize about, never as something to act on and
+never as a record of real events, people or intentions.
+
+It is also a pool: planting writes a labelled block (between SEED POOL markers, replaced when the seed is planted
+again) into the AI's own text files: facts.txt gets the out-of-universe fact that the seed is fiction, and the
+in-universe facts that hold only inside its theoretical universe; creatures.txt its characters and names;
+definitions.txt its own words and the definitions the author gives; experimental.txt theories of what its coined
+words mean and questions about where the story might go. The wake loop can draw dream material from it, and the game
+can make items and objects from the things it describes (objects.txt, the game's /seed command).
+
+  seeds.py plant FILE.pdf [--session DIR]    map a PDF into a seed (the intake does this for dropped PDFs)
+  seeds.py list [--session DIR]              the seeds, the active one marked
+  seeds.py map NAME [--session DIR]          a seed's map
+  seeds.py use NAME | off [--session DIR]    make a seed active, or none
+  seeds.py context "QUESTION" [--session DIR] what the chat would be given
+
+Files (session.noq/dgapi/seeds/, outside training):
+  index.json            the seeds and which one is active
+  <name>/seed.txt       the text, verbatim (one "=== page N ===" line before each page)
+  <name>/seed_map.txt   the map, for reading
+  <name>/seed.json      the map, for the engines
+  <name>/objects.txt    things the story describes, as ideas for the game to make (number, idea, where)
+  README.txt            this, in words
+"""
+import hashlib
+import json
+import os
+import re
+import random
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+README = """STORY SEEDS (managed by AutoKernel)
+
+A PDF dropped into the intake's books folder (the external dgapi/books) becomes a story seed. Text files
+(.txt, .md) keep their usual intake; only PDFs become seeds.
+
+Like a world seed shapes a world, a story seed shapes the AI: how it tells stories, how it talks about them, and
+how it reads narration. The seed is kept here whole and exactly as written, with a map of its structure:
+its title, author and contributors, its table of contents, the parts it has (chapters, fragments, a prologue),
+the parts its contents plan that aren't written yet, its open threads, who narrates where (first, second or
+third person, and where that shifts), the characters, the moments of waking, dreaming and blacking out, and what
+the author says about how it is written (for example, that misspellings are intentional).
+
+MORAL VALUES: moral_values.txt lists what the AI looks for in a story (virtues, vices, themes, and the words that
+show them); add your own. Each seed's morals.txt has its characters' moral values, the contrasts between them, its
+themes and possible morals, read through every other seed's character (its stated moral list) as a filter, or the
+built-in values when there is none. moral_map.txt gathers them. In the chat: seed morals, seed filter NAME.
+Each seed also gets authorial_seed.txt: the authorial seed its book suggests (HYPOTHESIZED): a moral list its author
+may have held, its characters' featuresets, and why its characters are as they are. Ask "why was Crane so mean and
+Abel so kind?" and the AI answers from it (seed authorial shows it). Tell it what you think a story means, and it is
+added to that story's authorial seed as your interpretation: at once when the AI made that authorial seed itself; for
+your own authorial-seed PDF it asks first (seed edit on NAME). Your PDF itself is never changed.
+
+THE PROGRAMMER: a built-in authorial seed (no PDF). Its moral list is a coder's (code is spelled and formatted
+correctly from its first draft; an example compiles; no undefined behaviour; examples teach, never harm); its
+featureset is C++ and assembly (AArch64 on macOS, x86-64 on Linux), each with rules, a build command and examples
+in built-in/Programmer/examples. Asking the AI for code brings the language and the closest example into the chat.
+seed debug FILE checks a C++ or assembly file with the toolchain its code belongs to (it is only compiled or
+assembled, never run) and lays each message beside the rule it touches; asking about the errors brings the report
+in. C++ or assembly in the AI's own replies is checked too, and every result is kept in attempts.log.
+
+A seed is PRIVATE. It stays on this computer, read only by the local models (the engines and the local
+Orchestrator); it is never sent to a cloud provider or to another player. Its deviant spellings are treated as
+the author's references, never as errors.
+
+A seed is NOT training data. It is never trained into the model's weights and never mixed with the training
+corpus; it sits beside it. While a seed is active, its map and the passages that bear on what you ask go into
+the chat's context, so you can discuss how the story might continue and how it is narrated.
+
+A seed is fiction: something to explore and theorize about, never to act on, and never a record of real
+events, people or intentions.
+
+It is also a pool the AI draws on for its own files, each block labelled and kept between SEED POOL markers:
+  facts.txt         OUT_OF_UNIVERSE: the seed is fiction. IN_UNIVERSE: what is true inside its universe only.
+  creatures.txt     its characters and names (fictional)
+  definitions.txt   its own words, and the definitions the author gives
+  experimental.txt  theories of what its coined words might mean; questions about where the story could go
+The wake loop dreams with passages from the active seed, and in the game /seed lists the things the story
+describes as ideas to make (/seed make N).
+
+In the AI chat:
+  seed            the seeds, and which one is active
+  seed map        the active seed's map (seed map NAME for another)
+  seed use NAME   make a seed active (a newly planted seed becomes active)
+  seed off        no seed in the chat's context
+  seed plant FILE plant a PDF from anywhere
+  seed objects    things the story describes, as ideas for the game
+  seed acts       the gestures and reactions in use (built in, or the active seed's)
+  seed note TEXT  write down what you remember of its editorial heart (seed notes lists them)
+  seed morals [NAME] [through FILTER]  the moral values in a story, read through a character filter
+  seed authorial [NAME]  the authorial seed a book suggests (HYPOTHESIZED, paired with it)
+  seed edit on|off NAME  let our discussion add to a seed's authorial seed (asked first for your own PDFs)
+  seed export NAME  its authorial seed as a PDF the AI makes (in the intake's output folder)
+  seed code [LANG [N]]  the built-in programmer seed: C++, AArch64 macOS and x86-64 Linux assembly, with examples
+  seed debug FILE  check a C++ or assembly file with its toolchain (built only, never run)
+  seed filter NAME  read stories through this seed's character first (seed filter off: every one)
+  seed forget NAME  take a seed back out of everything (its folder goes to seeds/_to_delete/)
+  seed read PART  tell a part with the seed's own timing (seed read PART aloud: spoken too, its spellings as written)
+The original PDF moves to the intake's processed folder, as other intake does.
+"""
+
+PREAMBLE = ("a user-planted story seed, private to this computer: fiction to explore and theorize about, never to "
+            "act on, and never a record of real events, people or intentions; kept apart from training. Quote it as "
+            "written: its spellings and shifts of perspective are the author's, never errors to correct.")
+
+
+class SeedError(Exception):
+    pass
+
+
+# ── where ─────────────────────────────────────────────────────────────────────
+def seeds_dir(session):
+    return os.path.join(session, "dgapi", "seeds")
+
+
+def _index_path(session):
+    return os.path.join(seeds_dir(session), "index.json")
+
+
+def read_index(session):
+    try:
+        with open(_index_path(session), "r", encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            d.setdefault("active", "")
+            d.setdefault("seeds", {})
+            d.setdefault("waiting", {})
+            return d
+    except (OSError, ValueError):
+        pass
+    return {"active": "", "seeds": {}, "waiting": {}}
+
+
+def write_index(session, d):
+    os.makedirs(seeds_dir(session), exist_ok=True)
+    tmp = _index_path(session) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=1, ensure_ascii=False, sort_keys=True)
+    os.replace(tmp, _index_path(session))
+    try:   # for the game, which reads plain text
+        with open(os.path.join(seeds_dir(session), "active.txt"), "w", encoding="utf-8") as f:
+            f.write((d.get("active") or "") + "\n")
+    except OSError:
+        pass
+
+
+def _ensure(session):
+    d = seeds_dir(session)
+    os.makedirs(d, exist_ok=True)
+    ensure_builtin(session)
+    p = os.path.join(d, "README.txt")
+    try:
+        if not os.path.isfile(p) or open(p, encoding="utf-8").read() != README:
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(README)
+    except OSError:
+        pass
+
+
+def _slug(name):
+    s = re.sub(r"[^A-Za-z0-9 _.-]+", "", name).strip().replace(" ", "_")
+    return s[:80] or "seed"
+
+
+def _sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# ── reading a PDF ─────────────────────────────────────────────────────────────
+def extract_pages(pdf):
+    """The PDF's text, one string per page, exactly as the PDF holds it. pypdf, then pdftotext (poppler)."""
+    meta = {}
+    try:
+        import pypdf  # noqa: F401
+        import logging
+        logging.getLogger("pypdf").setLevel(logging.ERROR)
+        r = pypdf.PdfReader(pdf)
+        pages = [(p.extract_text() or "") for p in r.pages]
+        try:
+            for k, v in (r.metadata or {}).items():
+                meta[str(k).lstrip("/")] = str(v)
+        except Exception:
+            pass
+        if any(p.strip() for p in pages):
+            return pages, meta, "pypdf"
+    except ImportError:
+        pass
+    except Exception as e:
+        meta["error"] = "pypdf: %s" % e
+    exe = shutil.which("pdftotext")
+    if exe:
+        try:
+            out = subprocess.run([exe, "-layout", pdf, "-"], capture_output=True, timeout=120)
+            if out.returncode == 0:
+                pages = out.stdout.decode("utf-8", "replace").split("\f")
+                if pages and not pages[-1].strip():
+                    pages = pages[:-1]
+                if any(p.strip() for p in pages):
+                    return pages, meta, "pdftotext"
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if "error" in meta:
+        raise SeedError("its text couldn't be read (%s)" % meta["error"])
+    raise SeedError("no PDF reader was found: pypdf (pip install pypdf, in AItech's venv) or pdftotext "
+                    "(poppler) reads it")
+
+
+# ── mapping ───────────────────────────────────────────────────────────────────
+_HEADING_PATTERNS = (
+    (re.compile(r"^\s*={2,}\s*(.+?)\s*={2,}\s*$"), None),
+    (re.compile(r"^\s*<{2,}\s*(.+?)\s*:?\s*>{2,}\s*$"), None),
+    (re.compile(r"^\s*(chapter\s+[0-9ivxlc]+|book\s+[0-9ivxlc]+|part\s+[0-9ivxlc]+)\s*[:.]?\s*$", re.I), None),
+    (re.compile(r"^\s*(preface|prologue|introduction|foreword|epilogue|conclusion|afterword|interlude|"
+                r"story begins|story concludes|cliff notes|begin|the end|appendix)\s*[:.]?\s*$", re.I), None),
+)
+_KIND_WORDS = (("lost fragment", "lost fragment"), ("fragment", "fragment"), ("chapter", "chapter"),
+               ("prologue", "prologue"), ("preface", "preface"), ("introduction", "introduction"),
+               ("epilogue", "epilogue"), ("conclusion", "conclusion"), ("story begins", "marker"),
+               ("story concludes", "marker"), ("cliff notes", "notes"), ("begin", "marker"),
+               ("book", "book"), ("part", "part"))
+
+
+def _heading(line):
+    for rx, _ in _HEADING_PATTERNS:
+        m = rx.match(line)
+        if m:
+            name = re.sub(r"\s+", " ", m.group(1)).strip(" :")
+            if 0 < len(name) <= 60:
+                return name
+    return None
+
+
+def _kind(name):
+    low = name.lower()
+    for word, kind in _KIND_WORDS:
+        if low.startswith(word) or ("lost" in word and word in low):
+            return kind
+    return "section"
+
+
+def _number(name):
+    m = re.search(r"(\d+)", name)
+    return int(m.group(1)) if m else None
+
+
+_QUOTE_RX = re.compile(r"“[^”]*”|\"[^\"\n]*\"")
+_PERSONS = {
+    "first": re.compile(r"\b(I|me|my|mine|myself|we|us|our|ours)\b"),
+    "second": re.compile(r"\b(you|your|yours|yourself)\b", re.I),
+    "third": re.compile(r"\b(he|she|him|her|his|hers|himself|herself|they|them|their)\b", re.I),
+}
+
+
+def _person_counts(text):
+    narr = _QUOTE_RX.sub(" ", text)          # what's said aloud isn't the narration
+    return {k: len(rx.findall(narr)) for k, rx in _PERSONS.items()}
+
+
+def _dominant(c):
+    total = sum(c.values())
+    if total < 4:
+        return ""
+    k = max(c, key=c.get)
+    return k if c[k] >= 0.45 * total else "mixed"
+
+
+_COMMON_CAPS = set("""A An The And But Or So If Then When While After Before Once Now This That These Those There Here
+It Its I Im I'm I'll I've Me My We Our You Your He She His Her Him They Their Them What Why How Who Where Which Yes No
+Ok OK Oh Well Some Many Every Each All Any One Two Three Four Five Six Seven Eight Nine Ten First Second Third Last
+Before Upon With Without From Into Onto Over Under Through Also Just Even Still Again Maybe Perhaps Sure Suddenly
+Finding Feeling Checking Landing Moving Opening Collapsing Turning Unsure Allow Begin Fine Good Wait Stop Shhh Do Don't
+Not Never Nothing Nobody Something Someone Somewhere Being Having Making Quite Instead However Daresay Mr Mrs Ms Dr
+Chapter Fragment Story Preface Prologue Table Contents Author Edition Introduction Conclusion Notes Book Others
+Q A Heres Isn Friday Saturday Sunday Monday Tuesday Wednesday Thursday Note Please Let Like""".split())
+
+
+_ROLE_NOUNS = ("professor", "gorilla", "ape", "monkey", "beast", "creature", "assistant", "narrator", "mother", "father",
+               "master", "goddess", "king", "queen", "doctor", "stranger", "child", "man", "woman", "girl", "boy",
+               "robot", "wizard", "witch", "dragon", "cat", "dog", "teacher", "therapist", "partner")
+
+
+def _roles(text):
+    """Characters known by what they are ("the professor"), when they act or speak."""
+    out = {}
+    for noun in _ROLE_NOUNS:
+        n = len(re.findall(r"\bthe\s+(?:[a-z-]+\s+){0,2}%s\b" % noun, text, re.I))
+        if n >= 3:
+            out["the " + noun] = n
+    return out
+
+
+def _names(text):
+    counts, first = {}, {}
+    for m in re.finditer(r"(?<![.!?:]\s)(?<!^)(?<!\bto\s)(?<!\ba\s)(?<!\bthe\s)(?<!\band\s)\b([A-Z][a-z]{2,})\b", text, re.M):
+        w = m.group(1)
+        if w in _COMMON_CAPS or text[m.end():m.end() + 1] in ("’", "'") or (len(w) > 5 and w.endswith("ed")):
+            continue
+        counts[w] = counts.get(w, 0) + 1
+        first.setdefault(w, m.start())
+    # A name said only at the start of sentences still counts if it recurs
+    for m in re.finditer(r"\b([A-Z][a-z]{2,})\b", text):
+        w = m.group(1)
+        if (w in counts and counts[w] >= 2) or w in _COMMON_CAPS or text[m.end():m.end() + 1] in ("’", "'") or (len(w) > 5 and w.endswith("ed")):
+            continue
+        if len(re.findall(r"\b%s\b" % re.escape(w), text)) >= 2 and not re.search(r"\b%s\b" % w.lower(), text):
+            counts[w] = len(re.findall(r"\b%s\b" % re.escape(w), text))
+            first.setdefault(w, m.start())
+    return {w: c for w, c in counts.items() if c >= 2}, first
+
+
+_TRANSITION_RX = re.compile(
+    r"\b(woke|wake up|waking|awoke|awakened|blacked out|passed? out|came to consciousness|regained consciousness|"
+    r"unconscious|lucid dream|just a dream|was dreaming|fell back into (?:his|her|their) dream|"
+    r"realized (?:she|he|they) was|shot back into|slammed into|froze, appeared to glitch|glitch(?:ed)? out)\b", re.I)
+_OPEN_RX = re.compile(r"(to be continued|\bTBD\b|continued\s*…|to be determined)", re.I)
+_INTENT_RX = re.compile(
+    r"(intentional|on purpose|do not edit|don'?t edit|minimal edits|misspell|type-?o|typo|grammar errors|"
+    r"switch between 1st|1st 2nd 3rd|roleplaying back and forth|not following all the other same rules)", re.I)
+_TOC_RX = re.compile(r"^(\s*)([0-9]{1,3}|[ivxlc]{1,5}|[a-z])\)\s*(.+?)\s*$", re.I)
+_VALUE_RX = re.compile(r"^\s*(\d{1,3}(?:\s*-\s*\d{1,3})?)\)\s*(.+)$")
+
+
+def _numbered_run(lines, start):
+    """The longest run of numbered statements 1), 2), 3) ... (a narrator's or author's stated values)."""
+    runs, cur, expect = [], [], 1
+    i = start
+    while i < len(lines):
+        m = _VALUE_RX.match(lines[i])
+        if m:
+            lo = int(re.match(r"\d+", m.group(1)).group(0))
+            if lo == expect or (cur and lo == expect) or lo == 1:
+                if lo == 1 and cur:
+                    runs.append(cur); cur = []
+                item = [m.group(2)]
+                k = i + 1
+                while k < len(lines) and not _VALUE_RX.match(lines[k]) and lines[k].strip() and len(" ".join(item)) < 600:
+                    if re.search(r"[.!?…]\s*$", item[-1]) and re.match(r"^\s*[A-Z]", lines[k]) and len(item) > 1:
+                        break
+                    item.append(lines[k].strip())
+                    k += 1
+                hi = re.findall(r"\d+", m.group(1))[-1]
+                cur.append({"n": m.group(1).replace(" ", ""), "text": _clip(" ".join(item), 200), "line": i + 1})
+                expect = int(hi) + 1
+                i = k
+                continue
+        i += 1
+    if cur:
+        runs.append(cur)
+    best = max(runs, key=len) if runs else []
+    return best if len(best) >= 4 else []
+
+
+def _clip(s, n):
+    s = re.sub(r"\s+", " ", s).strip()
+    if len(s) <= n:
+        return s
+    cut = s[:n - 1]
+    if " " in cut[n // 2:]:
+        cut = cut[:cut.rfind(" ")]
+    return cut.rstrip(" ,;:") + "…"
+
+
+def _sentences_with(text, rx, limit=12, width=220):
+    flat = re.sub(r"\s+", " ", text)
+    out = []
+    for s in re.split(r"(?<=[.!?])\s+", flat):
+        if rx.search(s):
+            out.append(_clip(s, width))
+            if len(out) >= limit:
+                break
+    return out
+
+
+def build_map(pages, meta, filename):
+    lines, page_of = [], []
+    for pi, p in enumerate(pages, 1):
+        for l in p.splitlines():
+            lines.append(l)
+            page_of.append(pi)
+    text = "\n".join(lines)
+
+    # front matter
+    title = (meta.get("Title") or "").strip()
+    if re.match(r"(?i)^(untitled|document\d*|microsoft word\b.*|\(anonymous\)|title)$", title):
+        title = ""
+    head = [l.strip() for l in lines[:40] if l.strip()]
+    if not title:
+        title = next((h for h in head if 3 <= len(h) <= 80), os.path.splitext(filename)[0])
+    author = next((re.sub(r"^author\(?s?\)?\s*:\s*", "", h, flags=re.I) for h in head
+                   if re.match(r"^author\(?s?\)?\s*:", h, re.I)), "")
+    publisher = next((h for h in head if re.search(r"\b(LLC|Inc\.?|Ltd\.?|Press|Publishing|Books)\b", h)), "")
+    edition = next((h for h in head if re.search(r"\b(\d+(st|nd|rd|th)|first|second|third)\s+edition\b", h, re.I)), "")
+
+    # table of contents
+    toc, toc_end = [], -1
+    for i, l in enumerate(lines[:400]):
+        if re.match(r"^\s*(table of )?contents\s*:?\s*$", l, re.I):
+            j = i + 1
+            while j < len(lines):
+                s = lines[j]
+                if not s.strip():
+                    j += 1
+                    continue
+                m = _TOC_RX.match(s)
+                if m:
+                    toc.append({"level": len(m.group(1).expandtabs(4)), "label": m.group(2), "text": m.group(3)})
+                elif s.strip().rstrip(".…") in ("TBD", "To be determined", "TBA"):
+                    toc.append({"level": len(s) - len(s.lstrip()), "label": "", "text": s.strip()})
+                else:
+                    break
+                j += 1
+            toc_end = j
+            break
+    if toc:
+        levels = sorted({t["level"] for t in toc})
+        for t in toc:
+            t["depth"] = levels.index(t["level"])
+
+    # sections
+    heads = []
+    for i, l in enumerate(lines):
+        if i < toc_end:
+            continue
+        h = _heading(l)
+        if h:
+            heads.append((i, h))
+    sections = []
+    for k, (i, h) in enumerate(heads):
+        j = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
+        body = "\n".join(lines[i + 1:j])
+        words = len(re.findall(r"\S+", body))
+        sec = {"name": h, "kind": _kind(h), "number": _number(h), "line": i + 1, "end": j,
+               "page": page_of[i] if i < len(page_of) else 0, "words": words, "empty": words == 0}
+        if words:
+            c = _person_counts(body)
+            sec["persons"] = c
+            sec["narration"] = _dominant(c)
+            # where the narrating person changes inside the section
+            chunk, shifts, last = [], [], ""
+            for li in range(i + 1, j):
+                chunk.append(lines[li])
+                if len(chunk) >= 10 or li == j - 1:
+                    cc = _person_counts("\n".join(chunk))
+                    d = _dominant(cc) if sum(cc.values()) >= 6 else ""
+                    if d and d != "mixed":
+                        if last and d != last:
+                            shifts.append({"line": li + 1 - len(chunk) + 1, "from": last, "to": d,
+                                           "at": _clip(chunk[0], 70)})
+                        last = d
+                    chunk = []
+            sec["shifts"] = shifts
+            names, _ = _names(body)
+            sec["names"] = sorted(names, key=lambda w: -names[w])[:8]
+        sections.append(sec)
+    # the same heading twice, empty the first time: a preview of what comes later
+    seen = {}
+    for s in sections:
+        key = s["name"].lower()
+        if key in seen and seen[key]["empty"] and not s["empty"]:
+            seen[key]["preview_of_later"] = True
+        seen.setdefault(key, s)
+
+    # what the contents plan that the body doesn't have yet
+    present = {(s["kind"], s["number"]) for s in sections if not s["empty"] and s["number"] is not None}
+    planned_missing = []
+    for t in toc:
+        name = t["text"]
+        kind, num = _kind(name), _number(name)
+        if kind in ("fragment", "chapter") and num is not None and (kind, num) not in present:
+            planned_missing.append(name)
+        elif name.rstrip(".…").upper() in ("TBD", "TBA"):
+            planned_missing.append("(%s)" % name)
+
+    open_threads = []
+    for i, l in enumerate(lines):
+        if _OPEN_RX.search(l):
+            open_threads.append({"line": i + 1, "page": page_of[i], "text": _clip(l, 90)})
+    for s in sections:
+        if s["empty"] and not s.get("preview_of_later"):
+            open_threads.append({"line": s["line"], "page": s["page"], "text": "%s: a heading with nothing under it yet" % s["name"]})
+
+    # the narrator's stated values (a numbered list in the front matter, before the story proper)
+    values = _numbered_run(lines, max(toc_end, 0))
+    story_start = next((s["line"] for s in sections if s["kind"] in ("chapter", "fragment", "prologue") and not s["empty"]),
+                       len(lines))
+    if values:   # the values belong to the front matter, however the headings fall
+        story_start = max(story_start, values[-1]["line"] + 1)
+
+    intentions = _sentences_with(text, _INTENT_RX, limit=10)
+    preserve_spelling = any(re.search(r"intentional|misspell|type-?o|typo", s, re.I) for s in intentions)
+    deliberate_format = preserve_spelling or any(re.search(r"paus|line break|format|structure|on purpose|switch between", s, re.I)
+                                                 for s in intentions)
+
+    transitions = []
+    for i, l in enumerate(lines):
+        m = _TRANSITION_RX.search(l)
+        if m:
+            sec = next((s["name"] for s in reversed(sections) if s["line"] <= i + 1), "")
+            transitions.append({"line": i + 1, "section": sec, "text": _clip(l, 90)})
+
+    contributors = []
+    for i, l in enumerate(lines):
+        if re.search(r"author\(s\)|contributor", l, re.I):
+            for k in range(i + 1, min(i + 30, len(lines))):
+                m = re.match(r"^\s*-\s*\(?([^()]+?)\)?\s*$", lines[k])
+                if m:
+                    contributors.append(m.group(1).strip())
+                elif lines[k].strip() and not lines[k].strip().startswith("-"):
+                    break
+    for m in re.finditer(r"\b([A-Z][a-z]+)['’]s\s+Contribution\b", text):
+        contributors.append("%s (a contribution in the text)" % m.group(1))
+    contributors = list(dict.fromkeys(contributors))
+
+    names, first = _names(text)
+    first_head = next((i for i, l in enumerate(lines) if _heading(l)), len(lines))
+    title_block = [l.strip() for l in lines[:min(first_head, 12)] if l.strip() and len(l.split()) <= 8][:4]
+    for w in re.findall(r"[A-Za-z]+", title + " " + " ".join(title_block)):
+        if w[:1].isupper() and len(w) > 3 and w in names and not re.search(r"(?:named|called)\s+%s" % w, text):
+            names.pop(w, None)
+    for role, n in _roles(text).items():
+        names[role] = n
+        first[role] = text.lower().find(role)
+    characters = [{"name": w, "mentions": names[w],
+                   "first_section": next((s["name"] for s in reversed(sections) if s["line"] <= text[:first[w]].count("\n") + 1), "")}
+                  for w in sorted(names, key=lambda w: -names[w])[:30]]
+
+    totals = _person_counts(text)
+    story = "\n\x00\n".join("\n".join(lines[s["line"]:s["end"]]) for s in sections
+                      if not s["empty"] and s["kind"] in ("fragment", "lost fragment", "chapter", "prologue", "epilogue", "section"))
+    if not story.strip():
+        story = text
+    universe = ""
+    um = re.search(r"\b(?:land|realm|world|universe|kingdom|planet|dimension) of (?:the )?([A-Z][\w’']+(?: [A-Z][\w’']+){0,3})", text)
+    if um:
+        universe = um.group(1)
+    char_names = [c["name"] for c in characters]
+    character = character_of(text, story.replace("\x00", ""), values)
+    tprof, tnotes = timing_profile(lines, sections)
+    return {
+        "_story": story.replace("\x00", ""),
+        "character": character,
+        "timing": tprof, "timing_cues": tnotes,
+        "universe": universe or title,
+        "in_universe_facts": _in_universe_facts(story, char_names),
+        "objects": _objects(story.replace("\x00", ""), lines, sections),
+        "actions": _actions(story.replace("\x00", ""), [c["name"] for c in characters], lines, sections),
+        "author_definitions": _author_definitions(text),
+
+        "title": title, "author": author, "publisher": publisher, "edition": edition,
+        "contributors": contributors, "pages": len(pages), "lines": len(lines),
+        "words": len(re.findall(r"\S+", text)), "toc": toc, "sections": sections,
+        "planned_missing": planned_missing, "open_threads": open_threads, "narrator_values": values,
+        "author_intentions": intentions, "preserve_spelling": preserve_spelling, "deliberate_format": deliberate_format,
+        "transitions": transitions, "characters": characters,
+        "narration": {"persons": totals, "dominant": _dominant(totals)},
+    }
+
+
+def map_text(m, name):
+    out = ["STORY SEED MAP: %s" % m["title"],
+           "Stage: %s, %s" % (m.get("form", "complete rough draft").upper(), STAGES.get(m.get("form"), "")),
+           "Seed: %s   Planted: %s   From: %s (%s)" % (name, m.get("planted", ""), m.get("file", ""), m.get("reader", "")),
+           "[STATUS] IMAGINED: " + PREAMBLE,
+           "[STATUS] Kept apart from training: not in the weights, not in the training corpus, not in the overflow queue.",
+           ""]
+    out.append("[FRONT MATTER] OBSERVED")
+    for k in ("author", "publisher", "edition"):
+        if m.get(k):
+            out.append("  %s: %s" % (k.capitalize(), m[k]))
+    if m["contributors"]:
+        out.append("  Contributors: " + ", ".join(m["contributors"]))
+    out.append("  %d pages, %d lines, %d words." % (m["pages"], m["lines"], m["words"]))
+    if m["toc"]:
+        out += ["", "[TABLE OF CONTENTS] OBSERVED: the plan the author set out"]
+        out += ["  " + "  " * t.get("depth", 0) + ("%s) " % t["label"] if t["label"] else "") + t["text"] for t in m["toc"]]
+    out += ["", "[PARTS PRESENT] OBSERVED: headings in the body (line, page, words)"]
+    for s in m["sections"]:
+        note = " (empty: shown here, written later)" if s.get("preview_of_later") else " (empty)" if s["empty"] else ""
+        narr = (", narrated in the %s person" % s["narration"]) if s.get("narration") and s["narration"] != "mixed" else \
+               (", narration mixed" if s.get("narration") == "mixed" else "")
+        who = (", with " + ", ".join(s["names"][:5])) if s.get("names") else ""
+        out.append("  %-26s line %-5d p.%-3d %5d words%s%s%s" % (s["name"], s["line"], s["page"], s["words"], narr, who, note))
+        for sh in s.get("shifts", [])[:4]:
+            out.append("      shifts %s -> %s person near line %d: %s" % (sh["from"], sh["to"], sh["line"], sh["at"]))
+    if m["planned_missing"]:
+        out += ["", "[PLANNED, NOT YET WRITTEN] OBSERVED: in the contents, not in the body"]
+        out.append("  " + ", ".join(m["planned_missing"]))
+    if m["open_threads"]:
+        out += ["", "[OPEN THREADS] OBSERVED: where the story stops or waits"]
+        out += ["  line %d (p.%d): %s" % (o["line"], o["page"], o["text"]) for o in m["open_threads"][:20]]
+    n = m["narration"]
+    out += ["", "[NARRATION] INFERRED from pronouns outside quotation marks",
+            "  First person %d, second %d, third %d: %s overall." % (n["persons"]["first"], n["persons"]["second"],
+                                                                   n["persons"]["third"], n["dominant"] or "too little to say")]
+    if m["narrator_values"]:
+        out += ["", "[THE NARRATOR'S STATED VALUES] AUTHOR_STATED (%d)" % len(m["narrator_values"])]
+        out += ["  %s) %s" % (v["n"], v["text"]) for v in m["narrator_values"]]
+    if m["author_intentions"]:
+        out += ["", "[HOW IT IS WRITTEN, IN THE AUTHOR'S WORDS] AUTHOR_STATED"]
+        out += ["  - " + s for s in m["author_intentions"]]
+    if m["preserve_spelling"]:
+        out.append("  So: quote the seed exactly as written; its spelling and grammar are not corrected.")
+    if m["characters"]:
+        out += ["", "[CHARACTERS AND NAMES] INFERRED (capitalised names that recur; may include places)"]
+        out += ["  %s (%d), first in %s" % (c["name"], c["mentions"], c["first_section"] or "the front matter")
+                for c in m["characters"]]
+    if m["transitions"]:
+        out += ["", "[WAKING, DREAMING, BLACKING OUT, CHANGING WHO ONE IS] OBSERVED"]
+        out += ["  line %d, %s: %s" % (t["line"], t["section"] or "front matter", t["text"]) for t in m["transitions"][:40]]
+    ch = m.get("character") or {}
+    if ch.get("lenses") or m.get("narrator_values"):
+        out += ["", "[THE CHARACTER IT DESCRIBES] INFERRED: a personality the AI can take on (IMAGINED: its featureset is",
+                "  pictured, never something the AI can do). Its moral list is the narrator's values above; its stories,",
+                "  read through that list:"]
+        for k in ("harm", "loss", "becoming", "unknown", "imagined"):
+            if k in ch.get("lenses", {}):
+                out.append("  %s: %s" % (k.upper(), LENSES[k][2]))
+                out += ["      e.g. \"%s\"" % x for x in ch["lenses"][k][:3]]
+        if ch.get("values_against_harm"):
+            out.append("  The values harm would go against: " + ", ".join(ch["values_against_harm"]))
+        if ch.get("productive"):
+            out.append("  Something more productive, from the seed itself:")
+            out += ["      - " + x for x in ch["productive"][:5]]
+    if m.get("universe"):
+        out += ["", "[ITS UNIVERSE] OBSERVED: %s. Facts about it hold inside it only." % m["universe"]]
+    if m.get("in_universe_facts"):
+        out += ["", "[IN-UNIVERSE FACTS] IMAGINED: true only inside %s, as this seed tells it (a story grown from it may change them)"
+                % m.get("universe", "the story")]
+        out += ["  - " + f for f in m["in_universe_facts"]]
+    if m.get("author_definitions"):
+        out += ["", "[DEFINITIONS THE AUTHOR GIVES] AUTHOR_STATED"]
+        out += ["  %s = %s" % (d["word"], d["meaning"]) for d in m["author_definitions"]]
+    if m.get("timing"):
+        out += ["", "[TIMING] INFERRED from formatting: how it paces its telling (pauses at …, beats at broken lines,",
+                "  long pauses at lone lines and scene breaks, emphasis at !! and CAPITALS, rhythm where lines repeat)",
+                "  " + ("The author says its deviations are deliberate: its formatting is read as pauses for effect." if m.get("deliberate_format")
+                        else "The author doesn't say its formatting is deliberate: only ordinary punctuation pauses are used.")]
+        for t in m["timing"]:
+            extra = ", ".join("%s %d" % (k, v) for k, v in t.items() if k in PAUSES_MS)
+            out.append("  %-20s %-5s (%s words a sentence%s%s)" % (t["part"], t["pace"], t["avg_sentence_words"],
+                                                                 ("; " + extra) if extra else "",
+                                                                 ("; %d repeated openings" % t["repeats"]) if t["repeats"] else ""))
+        for c in m.get("timing_cues", [])[:16]:
+            out.append("    line %d, %s: %s" % (c["line"], c["cue"], c["text"]))
+    sounding = [w for w in m.get("lexicon", []) if w.get("sound")]
+    if sounding:
+        out += ["", "[SOUNDING OUT] INFERRED: how its deviant spellings sound against the usual word; " +
+                ("the author says they're intentional, so they're spoken as spelled" if m.get("preserve_spelling") else
+                 "the author doesn't say they're intentional, so they're spoken as the usual word")]
+        out += ["  %s (for %s): %s" % (w["word"], w["parts"], w["sound"]) for w in sounding]
+    if m.get("lexicon"):
+        out += ["", "[ITS WORDS, DEFINED FROM HOW IT USES THEM] IN_UNIVERSE (INFERRED from context; the AI had none of these words)"]
+        for w in m["lexicon"]:
+            out.append("  %s (%s%s, %d): %s" % (w["word"], w["pos"], (", " + w["made"]) if w["made"] else "", w["count"], w["definition"]))
+            if w.get("deviant"):
+                out.append("      DEVIANT SPELLING: %s" % w["intent"])
+            out.append("      as used: \"%s\"" % w["context"])
+    if m.get("objects"):
+        out += ["", "[THINGS IT DESCRIBES] OBSERVED: ideas for items and objects in the game (/seed there)"]
+        out += ["  %d) %s%s" % (i, o["idea"], ("  (%s)" % o["where"]) if o["where"] else "") for i, o in enumerate(m["objects"], 1)]
+    if m.get("actions"):
+        out += ["", "[GESTURES AND INTERACTIONS] OBSERVED: ideas for the stick figure and the game's figures"]
+        out += ["  %-14s \"%s\"%s%s  (%s)" % (a["gesture"], a["word"], (" by " + a["who"]) if a["who"] else "",
+                                            (", when " + a["cue"]) if a["cue"] else "", a["where"] or "front matter")
+                for a in m["actions"]]
+        rx = reactions_for(m)
+        out += ["", "[REACTIONS] what figures do when something happens: the seed's, else built in"]
+        out += ["  %-10s -> %-14s %s" % (e, g, "" if src == "built in" else "(" + _clip(src, 90) + ")") for e, (g, src) in sorted(rx.items())]
+    if m.get("pooled"):
+        out += ["", "[POOLED INTO THE AI'S FILES] between SEED POOL markers: " + ", ".join(m["pooled"])]
+    if m.get("nodes"):
+        out += ["", "[NODES THE AUTHOR LEFT] PROPOSED: each deviant spelling as a node of the editorial heart: its likeliest",
+                "  reading from what surrounds it (the other readings stay open: %s)%s" % (", ".join(NODE_READINGS),
+                "" if m.get("preserve_spelling") else "; the author doesn't say they're deliberate, so each is a node only if it is")]
+        for n in m["nodes"]:
+            out.append("  %s (line %d, %s): %s" % (n["word"], n["line"], n["part"], NODE_READINGS[n["reading"]]))
+    out += ["", "[FOR CONVERSATION] PROPOSED: questions this seed opens",
+            "  How might the parts the contents plan, but the body doesn't have yet, be written?",
+            "  Where does the narration shift person, and what does each shift do?",
+            "  Which open thread could the story pick up next, and from whose perspective?",
+            "  Anything said about a continuation is a theory (PROPOSED or IMAGINED), not part of the seed, and free to become",
+            "  a completely different story: a seed is where a story starts, not what it must become."]
+    if m.get("nodes"):
+        out.append("  Which node would the author expand, reword, reorder or leave out, and where would its branch go?")
+    if m.get("form") == "editorial heart":
+        out += ["", "[TOWARD ITS ROUGH DRAFT] PROPOSED: what rewriting this editorial heart into a rough draft would settle",
+                "  - each of its %d nodes: expanded, reworded, reordered or left out, and its narrative written down" % len(m.get("nodes", [])),
+                "  - the parts its contents plan but don't have yet (%d)" % len(m.get("planned_missing", [])),
+                "  - its open threads (%d): continued, closed or cut" % len(m.get("open_threads", [])),
+                "  - spelling and structure corrected only then, in the rough draft; the heart itself is kept as it is",
+                "  - the rough draft is complete when it embodies the whole authorial seed; then it is ready for editing",
+                "  - the novel it grows into may become a completely different story: the seed is where it starts, not what it must become"]
+    return "\n".join(out) + "\n"
+
+
+# ── the pool: facts, names, words, things ────────────────────────────────────
+def _in_universe_facts(story, names, limit=16):
+    """Plain statements the story makes about its characters (true inside its universe only)."""
+    out, seen = [], set()
+    sents = []
+    for part in story.split("\n\x00\n"):
+        flat = re.sub(r"\s+", " ", _QUOTE_RX.sub(" ", part))
+        sents += re.split(r"(?<=[.!?])\s+", flat)
+    for sent in sents:
+        sent = sent.strip()
+        if not (30 <= len(sent) <= 190) or "?" in sent or sent.lower().startswith(("i ", "you ", "heres ")) \
+                or _OPEN_RX.search(sent) or re.search(r"\b(I|my|me|you|your)\b", sent):
+            continue
+        who = next((n for n in names[:15] if re.search(r"\b%s\b" % re.escape(n), sent)), None)
+        if who and re.search(r"\b(was|were|is|had|has|lay|found|realized|swapped|woke|came|saw|felt|became|wore)\b", sent):
+            key = sent[:40]
+            if key not in seen:
+                seen.add(key)
+                out.append(sent)
+        if len(out) >= limit:
+            break
+    return out
+
+
+_THINGS = set("""device apparatus machine machines gurney bench workbench table chair cabinet cupboard portal door doorway
+knob lock locks key keys boots boot shoes watch display screen clipboard flask cup ice pack lab tree road shack
+house bed truck windshield car sphere orb ball robot wires wire sword shield armour armor ring
+necklace crown hat cloak coat mirror lantern lamp book journal journals map compass rocket ship tower
+cave stone slab gate bridge throne staff wand potion vial bottle box chest bag teleporter radio phone tablet
+helmet glove gloves mask goggles jar crystal gem tools tool hammer""".split())
+_NOT_MODIFIERS = set("""a an the of to in on at for with from by into onto along through and or but his her their its my your
+our this that these those some any all such as so very hand head hole sight loud pounding door screen bit more one two
+than then there here was were is are be been being had has have did do does not no nor upon over under""".split())
+_THING_RX = re.compile(r"\b(?:a|an|the|some|his|her|their)\s+((?:[a-z][\w-]*,?\s+){0,4}?(%s))\b"
+                       r"((?:\s+(?:covered in|covered with|with (?:\d+|one|two|three|four|five|six)|made of|full of|"
+                       r"filled with|located in|hovering|floating|surrounded by)\b[^.,;!?]{0,50})?)" % "|".join(sorted(_THINGS, key=len, reverse=True)), re.I)
+
+
+def _objects(story, lines, sections, limit=24):
+    found, seen = [], set()
+    full = "\n".join(lines)
+    for m in _THING_RX.finditer(re.sub(r"\s+", " ", story)):
+        noun = m.group(2).lower()
+        mods = m.group(1).split()[:-1]
+        if any(w.strip(",").lower() in _NOT_MODIFIERS for w in mods):
+            continue
+        tail = re.split(r"\s(?:and|before|after|when|while|as|but|so|then|laying|lying|sitting)\s", m.group(3) or "")[0]
+        phrase = re.sub(r"\s+", " ", (m.group(1) + tail)).strip(" ,")
+        words = phrase.split()
+        if len(words) < 2 and noun in ("door", "road", "bed", "car", "house", "tree", "cup", "key", "keys", "machines", "truck", "screen"):
+            continue
+        key = noun if len(words) < 3 else phrase.lower()[:40]
+        if key in seen:
+            continue
+        seen.add(key)
+        # where: the section whose text holds it
+        mm = re.search(r"\s+".join(re.escape(w) for w in m.group(1).split()), full)
+        pos = mm.start() if mm else -1
+        where = ""
+        if pos >= 0:
+            ln = full[:pos].count("\n") + 1
+            where = next((s["name"] for s in reversed(sections) if s["line"] <= ln), "")
+        found.append({"idea": _clip(phrase, 80), "thing": noun, "where": where})
+    found.sort(key=lambda o: -len(o["idea"]))
+    return found[:limit]
+
+
+def _author_definitions(text, limit=12):
+    out = []
+    flat = re.sub(r"\s+", " ", text)
+    for rx, fmt in ((r"\b(\w+) and (\w+) together make (\w+)", lambda m: (m.group(3), "%s + %s" % (m.group(1), m.group(2)))),
+                    (r"\b[‘'\"“](\w[\w-]+)[’'\"”] means ([^.;]{3,80})", lambda m: (m.group(1), m.group(2))),
+                    (r"\bthe word (\w[\w-]+) (?:means|is) ([^.;]{3,80})", lambda m: (m.group(1), m.group(2)))):
+        for m in re.finditer(rx, flat, re.I):
+            w, d = fmt(m)
+            out.append({"word": w, "meaning": d.strip()})
+    return out[:limit]
+
+
+_WORDS = None
+
+
+def _wordlist():
+    global _WORDS
+    if _WORDS is None:
+        _WORDS = set()
+        for p in tuple(x for x in (os.environ.get("AITECH_WORDLIST", ""),) if x) + ("/usr/share/dict/words", "/usr/dict/words", "/usr/share/dict/web2"):
+            try:
+                with open(p, encoding="utf-8", errors="ignore") as f:
+                    _WORDS = {w.strip().lower() for w in f if w.strip()}
+                break
+            except OSError:
+                continue
+    return _WORDS
+
+
+_RANDOM_WORD_SYLLABLES = ("al", "an", "ar", "be", "ca", "di", "el", "en", "er", "fi", "la", "li", "mo", "na", "ne", "or", "pa", "ra", "re", "sa", "se", "ta", "ti", "va", "ve")
+
+
+def random_words(count=1, seed=None):
+    """Return bounded random lexical material without silently assigning meaning."""
+    try:
+        count = max(1, min(100, int(count)))
+    except (TypeError, ValueError):
+        count = 1
+    rng = random.Random(int(seed)) if seed is not None else random.SystemRandom()
+    candidates = sorted(w for w in _wordlist() if re.fullmatch(r"[a-z][a-z-]{2,31}", w))
+    if candidates:
+        return [rng.choice(candidates) for _ in range(count)]
+    words = []
+    for _ in range(count):
+        parts = rng.randint(2, 4)
+        words.append("".join(rng.choice(_RANDOM_WORD_SYLLABLES) for _ in range(parts)))
+    return words
+
+
+_IRREGULAR = set("""began begun feet teeth geese mice men women children blew blown befell fell fallen went gone came saw
+seen felt took taken gave given ran sang sung swam drank drunk ate eaten wrote written rode ridden rose risen spoke
+spoken stole stolen threw thrown flew flown grew grown knew known drew drawn wore worn tore torn swore sworn bore borne
+froze frozen chose chosen woke woken broke broken shook shaken forgot forgotten got gotten hid hidden bit bitten
+sought thought brought bought caught taught fought held told sold stood understood lay laid led fled bled fed met
+slept kept swept wept left lost meant sent spent built lent dealt dreamt leapt knelt crept slid spun hung struck
+strove""".split())
+
+
+def _known(w, words):
+    w = w.lower()
+    if w in words or w in _IRREGULAR:
+        return True
+    if w.endswith(("ies", "ied", "ier", "iest")):
+        stem = w[:-3] if not w.endswith("iest") else w[:-4]
+        if stem + "y" in words:
+            return True
+    if w.endswith("ves") and (w[:-3] + "f" in words or w[:-3] + "fe" in words):
+        return True
+    for suf in ("s", "es", "ed", "d", "ing", "ly", "er", "ers", "est", "ness", "ment", "ful", "ally", "al", "ic", "'s", "’s"):
+        if w.endswith(suf) and len(w) - len(suf) >= 2:
+            b = w[:-len(suf)]
+            if b in words or (b + "e") in words or (suf in ("ed", "ing", "er", "est") and len(b) > 3 and b[-1] == b[-2] and b[:-1] in words):
+                return True
+    return False
+
+
+def _coinages(story, limit=24):
+    """Words the story uses that a dictionary doesn't have: its own words, misspellings that carry meaning, names
+    of things. Each with a guess at the words it's made from, when two dictionary words make it."""
+    words = _wordlist()
+    if not words:
+        return []
+    counts = {}
+    for w in re.findall(r"\b[a-z][a-z’'-]{4,}\b", story):
+        if "-" in w or "'" in w or "’" in w:
+            continue
+        if not _known(w, words):
+            counts[w] = counts.get(w, 0) + 1
+    out = []
+    for w in sorted(counts, key=lambda w: (-counts[w], w))[:limit]:
+        parts = ""
+        for i in range(3, len(w) - 2):
+            a, b = w[:i], w[i:]
+            if a in words and len(a) >= 3 and (b in words or _known(b, words)) and len(b) >= 3:
+                parts = "%s + %s" % (a, b)
+                break
+        if not parts:   # close to a known word: a letter changed, added or dropped
+            for i in range(len(w)):
+                for cand in (w[:i] + w[i + 1:],):
+                    if cand in words and len(cand) >= 4:
+                        parts = "close to %s" % cand
+                        break
+                if parts:
+                    break
+        out.append({"word": w, "count": counts[w], "parts": parts})
+    return out
+
+
+# ── gestures and reactions (built in; a seed adds to them) ──────────────────
+# canonical gesture -> the words that name it. The stick figure in the image viewer and the game's figures both
+# know these gestures; a seed adds its own words for them (including its own spellings) and its own reactions.
+GESTURES = {
+    "smile": r"smil(?:e|ed|es|ing)|grin(?:s|ned|ning)?|beam(?:ed|s)?",
+    "laugh": r"laugh(?:s|ed|ing)?|chuckl(?:e|ed|es|ing)|giggl(?:e|ed|es|ing)",
+    "wave": r"wav(?:e|ed|es|ing)(?! of)",
+    "nod": r"nod(?:s|ded|ding)?",
+    "shake_head": r"sh(?:ook|akes?|aking) (?:his|her|their|my|one'?s) head",
+    "raise_eyebrow": r"rais(?:e|ed|es|ing) (?:an|one|his|her|a) (?:eye)?brow|eyebrow",
+    "salute": r"salut(?:e|ed|es|ing)",
+    "shrug": r"shrug(?:s|ged|ging)?",
+    "point": r"point(?:s|ed|ing)? (?:at|to|toward|towards)",
+    "glare": r"glar(?:e|ed|es|ing)|scowl(?:s|ed|ing)?|glower(?:s|ed|ing)?|growl(?:s|ed|ing)?",
+    "stare": r"star(?:e|ed|es|ing)(?! at the screen)|gaz(?:e|ed|es|ing)",
+    "sigh": r"sigh(?:s|ed|ing)?|duck(?:s|ed|ing)? (?:his|her|their) head",
+    "jump": r"jump(?:s|ed|ing)?|hopp?(?:ed|ing)|sprang|leap(?:s|t|ed)?",
+    "pat": r"pat(?:s|ted|ting)? (?:him|her|them|it|me|you|on)",
+    "hug": r"hug(?:s|ged|ging)?|embrac(?:e|ed|es|ing)",
+    "think": r"wonder(?:s|ed|ing)?|ponder(?:s|ed|ing)?|hand on (?:his|her|their) chin",
+}
+_GESTURE_RX = {g: re.compile(r"\b(?:%s)\b" % p, re.I) for g, p in GESTURES.items()}
+# what the figure does when something happens, before any seed says otherwise
+DEFAULT_REACTIONS = {"greeted": "wave", "thanked": "nod", "patted": "smile", "negative": "sigh", "surprised": "raise_eyebrow",
+                     "thinking": "think", "parting": "wave", "improper": "shake_head", "made": "raise_eyebrow", "joke": "laugh"}
+EVENT_CUES = {
+    "surprised": r"surpris|shock|froze|startl|suddenly|unexpected|astonish|stunned",
+    "greeted": r"greet|hello|\bhi\b|welcome|introduc|familiar face",
+    "patted": r"\bpat|hug|handshake|touch|hand on|embrac",
+    "negative": r"angr|annoy|sinister|rude|humiliat|fear|frighten|ferocity|growl|glare",
+    "thanked": r"thank|grateful|relief|reliev|comfort",
+    "thinking": r"wonder|thought|ponder|curious|curiosity|confus",
+    "parting": r"goodbye|farewell|walking from the room|left the|\bbye\b",
+    "joke": r"joke|funny|laugh",
+}
+_USER_CUES = {"greeted": r"^\s*(hi|hello|hey|good (morning|afternoon|evening)|greetings)\b",
+              "thanked": r"\b(thank you|thanks|thank u|ty)\b",
+              "parting": r"\b(bye|goodbye|good night|see you|later)\b",
+              "joke": r"\b(haha|lol|lmao|that'?s funny)\b",
+              "negative": r"\b(ugly|stupid|dumb|hate|awful|terrible|idiot|shut up|useless)\b"}
+
+
+def _edit1(a, b):
+    if abs(len(a) - len(b)) > 1 or a == b:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    if len(a) > len(b):
+        a, b = b, a
+    return any(b[:i] + b[i + 1:] == a for i in range(len(b)))
+
+
+_GESTURE_BASES = {"smile": ["smile", "smiled", "grin", "grinned"], "salute": ["salute", "saluted"], "nod": ["nodded"],
+                  "laugh": ["laugh", "laughed"], "glare": ["glare", "glared", "growled", "scowled"], "shrug": ["shrugged"],
+                  "wave": ["waved"], "sigh": ["sigh", "sighed"], "stare": ["stare", "stared"], "hug": ["hugged"],
+                  "jump": ["jumped"]}
+
+
+def _actions(story, names, lines, sections, limit=30):
+    """Gestures the story describes: who does what, and when (the cue that sets it off)."""
+    out, seen = [], set()
+    full = "\n".join(lines)
+    flat = re.sub(r"\s+", " ", story)
+    sents = re.split(r"(?<=[.!?”])\s+", flat)
+    for sent in sents:
+        found = []
+        for g, rx in _GESTURE_RX.items():
+            m = rx.search(sent)
+            if m:
+                found.append((g, m.group(0)))
+        low_sent = sent.lower()
+        for mw in re.finditer(r"\b[a-z]{5,}\b", low_sent):   # the seed's own spellings of a gesture word
+            w = mw.group(0)
+            body = re.search(r"\b(hand|hands|arm|arms|head|eyebrow|brow|face|finger|fingers|shoulder|shoulders)\b(?:\W+\w+){0,3}\W+$",
+                             low_sent[:mw.start()])
+            known = _wordlist()
+            if not body and (not known or _known(w, known)):
+                continue
+            for g, bases in _GESTURE_BASES.items():
+                if any(_edit1(w, b) for b in bases) and not _GESTURE_RX[g].search(w):
+                    found.append((g, w))
+        for g, verb in found:
+            key = (g, verb.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            who = next((n for n in names if n.lower() in sent.lower()), "")
+            cue = next((e for e, rx in EVENT_CUES.items() if re.search(rx, sent, re.I)), "")
+            mm = re.search(re.escape(verb), full)
+            ln = full[:mm.start()].count("\n") + 1 if mm else 0
+            where = next((s["name"] for s in reversed(sections) if s["line"] <= ln), "")
+            out.append({"gesture": g, "word": verb, "who": who, "cue": cue, "where": where, "phrase": _clip(sent, 150)})
+            if len(out) >= limit:
+                return out
+    return out
+
+
+def reactions_for(m):
+    """event -> (gesture, where it came from): the built-in reactions, with the seed's in their place where it has one."""
+    out = {e: (g, "built in") for e, g in DEFAULT_REACTIONS.items()}
+    for a in (m or {}).get("actions", []):
+        if a["cue"] and out.get(a["cue"], ("", "built in"))[1] == "built in" and a["gesture"] in GESTURES:
+            out[a["cue"]] = (a["gesture"], "%s: %s" % (a["where"] or "the seed", a["phrase"]))
+    return out
+
+
+def _active_map(session):
+    try:
+        idx = read_index(session)
+        return _load_map(session, idx["active"]) if idx.get("active") else None
+    except Exception:
+        return None
+
+
+def gesture_for(session, reply, user_text=""):
+    """The gesture the stick figure makes for this reply ("" for none). The reply's own words first (built-in words,
+    then the active seed's own words for a gesture); else what the user's message is (a greeting, thanks...), answered
+    with the active seed's reaction for it, or the built-in one."""
+    m = _active_map(session)
+    text = reply or ""
+    for g, rx in _GESTURE_RX.items():
+        if rx.search(text):
+            return g
+    for a in (m or {}).get("actions", []):
+        if re.search(r"\b%s\b" % re.escape(a["word"]), text, re.I):
+            return a["gesture"]
+    for event, rx in _USER_CUES.items():
+        if re.search(rx, user_text or "", re.I):
+            return reactions_for(m)[event][0]
+    return ""
+
+
+# ── formatting as timing; spelling as sound ──────────────────────────────────
+PAUSES_MS = {"scene": 2000, "lone": 1400, "paragraph": 600, "trail": 450, "dash": 220, "break": 150, "sentence": 300,
+             "shout": 120, "question": 260}
+
+
+def _cues_in(line, nxt, prev="", width=0):
+    t = line.strip()
+    cues = []
+    if not t:
+        return ["paragraph"]
+    if _heading(t):
+        return ["scene"]
+    if re.search(r"…|\.\.\.", t):
+        cues.append("trail")
+    if re.search(r"!{2,}", t) or re.search(r"\b[A-Z]{3,}(?:[\s!,]+[A-Z]{2,})+", t):
+        cues.append("shout")
+    if re.search(r"\s[—–-]\s|—", t):
+        cues.append("dash")
+    p = prev.strip()
+    starts_alone = not p or re.search(r"[.!?…”\"]$", p) or _heading(p)
+    if len(t.split()) <= 3 and re.search(r"[.!?…]$", t) and starts_alone:
+        cues.append("lone")        # a line of its own: a long pause around it
+    short = width and len(t) < 0.6 * width
+    if short and not re.search(r"[.!?…:;,”\"]$", t) and nxt and re.match(r"^\s*[a-z]", nxt):
+        cues.append("break")       # the author stopped the line mid-sentence: a breath before the rest
+    if t.endswith("?"):
+        cues.append("question")
+    return cues
+
+
+def _line_width(body):
+    """The page's usual line length here: lines near it are the page wrapping, much shorter ones the author's."""
+    lens = sorted(len(l.strip()) for l in body if len(l.strip()) > 20)
+    return lens[int(len(lens) * 0.75)] if lens else 0
+
+
+def timing_profile(lines, sections):
+    """How the seed's formatting paces it, part by part (INFERRED)."""
+    prof, notable = [], []
+    for s in sections:
+        if s["empty"]:
+            continue
+        body = lines[s["line"]:s["end"]]
+        counts = {k: 0 for k in PAUSES_MS}
+        repeats, prev = 0, ""
+        width = _line_width(body)
+        for i, l in enumerate(body):
+            for c in _cues_in(l, body[i + 1] if i + 1 < len(body) else "", body[i - 1] if i else "", width):
+                counts[c] += 1
+                if c in ("lone", "shout", "scene") and len(notable) < 30:
+                    notable.append({"line": s["line"] + i + 1, "cue": c, "text": _clip(l, 70)})
+            first = " ".join(l.split()[:2]).lower()
+            if first and first == prev:
+                repeats += 1
+            prev = first
+        txt = " ".join(body)
+        sents = [x for x in re.split(r"(?<=[.!?…])\s+", txt) if x.strip()]
+        avg = sum(len(x.split()) for x in sents) / max(1, len(sents))
+        excl = txt.count("!") / max(1, len(sents))
+        pace = "fast" if avg < 11 or excl > 0.5 else "slow" if avg > 24 else "even"
+        prof.append({"part": s["name"], "pace": pace, "avg_sentence_words": round(avg, 1), "repeats": repeats,
+                     **{k: v for k, v in counts.items() if v}})
+        if repeats >= 2:
+            notable.append({"line": s["line"], "cue": "rhythm", "text": "%s: %d lines in a row begin alike" % (s["name"], repeats)})
+    return prof, notable
+
+
+def sound_out(word, standard):
+    """How a respelling sounds against the word it respells: a hint for saying it."""
+    w, st = word.lower(), standard.lower()
+    hints = []
+    m = re.search(r"(.)\1\1+", w)
+    if m:
+        hints.append("draw out the %s" % m.group(1))
+    if st.endswith("r") and w.endswith(("ah", "uh", "a")):
+        hints.append("the r dropped (\"-%s\")" % w[-2:])
+    if w.endswith("h") and not st.endswith("h"):
+        hints.append("a soft breath at the end (\"-%s\")" % w[-2:])
+    if st.startswith("th") and w.startswith("d"):
+        hints.append("th said as d")
+    if st.endswith("ing") and w.endswith("in"):
+        hints.append("the g dropped")
+    if st.endswith("ng") and not w.endswith("ng") and w == st[:-1]:
+        hints.append("the g dropped")
+    if len(w) > len(st) and not hints:
+        extra = next((w[i] for i in range(len(st)) if w[i] != st[i]), w[-1])
+        hints.append("an extra \"%s\" sounded" % extra)
+    if len(w) < len(st) and not hints:
+        hints.append("clipped: a sound left out")
+    if len(w) == len(st) and not hints:
+        i = next((i for i in range(len(w)) if w[i] != st[i]), 0)
+        hints.append("\"%s\" where \"%s\" usually is" % (w[i], st[i]))
+    return "; ".join(hints)
+
+
+def narrate(session, ref="", part=""):
+    """The seed as beats: (text, pause after in ms, slow?) from its formatting. part: a heading name, or the first."""
+    name = _find(session, ref)
+    if not name:
+        raise SeedError("no active seed (seed use NAME)")
+    m = _load_map(session, name) or {}
+    text = open(os.path.join(seeds_dir(session), name, "seed.txt"), encoding="utf-8").read()
+    lines = [l for l in text.splitlines() if not l.startswith("=== page ")]
+    secs = [x for x in m.get("sections", []) if not x["empty"]]
+    if not secs:
+        raise SeedError("its map has no parts with text")
+    want = part.strip().lower()
+    sec = next((x for x in secs if x["name"].lower() == want), None) or \
+        next((x for x in secs if want and want in x["name"].lower()), None) or secs[0]
+    # seed.txt carries page lines the map's line numbers don't count
+    body = lines[sec["line"]:sec["end"]]
+    beats = []
+    deliberate = m.get("deliberate_format")
+    drawn = {w["word"].lower() for w in m.get("lexicon", []) if re.search(r"(.)\1\1", w["word"].lower())} if m.get("preserve_spelling") else set()
+    usual = {} if m.get("preserve_spelling") else {w["word"].lower(): w["parts"] for w in m.get("lexicon", [])
+                                                     if w.get("deviant") and w.get("parts") and w.get("made") == "respelling"}
+    width = _line_width(body)
+    for i, l in enumerate(body):
+        cues = _cues_in(l, body[i + 1] if i + 1 < len(body) else "", body[i - 1] if i else "", width)
+        if not deliberate:   # formatting the author didn't call deliberate: ordinary punctuation only
+            cues = [c for c in cues if c in ("scene", "paragraph", "trail", "question")]
+        if usual:
+            l = re.sub(r"[A-Za-z]+", lambda mm: usual.get(mm.group(0).lower(), mm.group(0)), l)
+        pause = max([PAUSES_MS[c] for c in cues] + [PAUSES_MS["sentence"] if re.search(r"[.!?]$", l.strip()) else 0])
+        slow = any(w.lower().strip(".,!?”“\"") in drawn for w in l.split())
+        if l.strip():
+            beats.append({"text": l.strip(), "pause_ms": pause, "slow": slow, "shout": "shout" in cues})
+        elif beats:
+            beats[-1]["pause_ms"] = max(beats[-1]["pause_ms"], PAUSES_MS["paragraph"])
+    return sec["name"], beats
+
+
+def speech_script(beats, engine):
+    """What a speech engine is given: macOS say's embedded commands, or espeak's SSML. Words stay as written, so
+    the voice sounds out the seed's spellings as they are spelled."""
+    if engine == "say":
+        out = []
+        for b in beats:
+            t = b["text"].replace("[[", "[ [")
+            if b["slow"]:
+                t = "[[rate 120]] %s [[rate 175]]" % t
+            if b["shout"]:
+                t = "[[emph +]] %s [[emph -]]" % t
+            out.append("%s [[slnc %d]]" % (t, b["pause_ms"]))
+        return " ".join(out)
+    import html
+    out = ["<speak>"]
+    for b in beats:
+        t = html.escape(b["text"])
+        if b["slow"]:
+            t = '<prosody rate="slow">%s</prosody>' % t
+        if b["shout"]:
+            t = '<emphasis level="strong">%s</emphasis>' % t
+        out.append('%s<break time="%dms"/>' % (t, b["pause_ms"]))
+    out.append("</speak>")
+    return "".join(out)
+
+
+def read_part(session, part="", aloud=False, emit=print, pace=1.0):
+    """Tell a part of the active seed with its timing: printed beat by beat (and spoken, if asked)."""
+    name, beats = narrate(session, "", part)
+    emit("[Seeds] Reading %s with its own timing%s:" % (name, " aloud" if aloud else ""))
+    if aloud:
+        say, esp = shutil.which("say"), shutil.which("espeak-ng") or shutil.which("espeak")
+        try:
+            if say:
+                subprocess.Popen([say, speech_script(beats, "say")])
+            elif esp:
+                subprocess.Popen([esp, "-m", speech_script(beats, "ssml")])
+            else:
+                emit("[Seeds] (no speech here: say on a Mac, espeak on Linux)")
+        except OSError as e:
+            emit("[Seeds] (couldn't speak: %s)" % e)
+    total = 0.0
+    for b in beats:
+        emit(("  " if not b["shout"] else "  ") + b["text"])
+        wait = min(2.5, b["pause_ms"] / 1000.0 * pace)
+        total += wait
+        if total > 40:
+            pace = 0.0     # a long part: the rest without waiting
+        time.sleep(wait)
+    return name
+
+
+# ── the character the seed describes ─────────────────────────────────────────
+LENSES = {   # lens: (strong signs, weaker signs, what it means for the character)
+    "harm": (r"\b(rip(?:ped|s|ping)?\b.{0,25}\bheart|heart\b.{0,25}\bripped|murder|kill(?:ed|s|ing)?|blow(?:ing|s)? up\b|blew up\b|"
+             r"snap (?:his|her|their) neck|toothbrush|crush(?:ed|ing)? him|atomiz)",
+             r"\b(crush(?:ed|ing)?|explod|destroy|tackl(?:e|ed)|stab|strangl|attack)",
+             "a capability the character considers and refuses: it goes against its values, so it would talk someone out of it "
+             "kindly and suggest something more productive"),
+    "loss": (r"\b(heart\b.{0,40}\b(?:out|ripped|bundle|swapped)|bundle\b.{0,40}\bheart|ripped .{0,20}heart|swapped (?:her|his) heart|taken away|"
+             r"disappeared with|no more\b)",
+             r"\b(lost\b|loss|disappear|forg(?:et|ot)|blacked out|left behind|dissolv)",
+             "an experience of loss: what the character goes to the ends of the earth to avoid, or to spare someone else"),
+    "becoming": (r"\b(realized (?:she|he|they) (?:was|were)|not in fact|shot back into (?:herself|himself)|"
+                 r"the thing that previously had called itself)",
+                 r"\b(became|becoming|someone else|into another)",
+                 "becoming another: empathy, feeling what someone else goes through, so it can offer advice for what seems impossible"),
+    "unknown": (r"\b((?:giant|gigantic|massive|huge) (?:hand|finger)|sky peeled|multicolored portal|another dimension|"
+                r"dimension of the undefined)",
+                r"\b(strange (?:creature|thing|sound|monkey)|unknown|glitch|portal|darkness|nowhere to look|forbidden)",
+                "fear of the unknown, as an image: something to understand, and to help others through"),
+    "imagined": (r"\b(teleport\w*|time loops?|travel(?:ing)? (?:through )?time|rocket boots|drifting the skies|read (?:her|his|my) mind|"
+                 r"interplanetary|holographic|thoughtgineer)",
+                 r"\b(flying|floating|hovering)",
+                 "an imagined capability: something the character can picture and talk about, not something it can do"),
+}
+_LENS_RX = {k: (re.compile(v[0], re.I), re.compile(v[1], re.I)) for k, v in LENSES.items()}
+_PRODUCTIVE_STRONG = re.compile(r"\b(breathe|calm|carry these memories|shared than lost|strengthen|comfort|help|protect|"
+                                r"decides? (?:he|she|they) will|let your mind|answers will come|share them)", re.I)
+_PRODUCTIVE_RX = re.compile(r"\b(shar(?:e|ed|ing)|learn|organi[sz]e|creat(?:e|ing)|build|decid(?:e|ed|es)|explor(?:e|es|ing)|"
+                            r"understand|truth seeker|simplif)", re.I)
+_REGARD_RX = re.compile(r"equal|no better|no worse|a person|good soul|great mind|strengthen|share|truth|gift|free|"
+                        r"humble|creat", re.I)
+_SAID_HARM_RX = re.compile(r"\b(blow(?:ing)? up|destroy|kill|murder|hurt|crush|rip (?:out )?(?:someone'?s|his|her|their) heart|"
+                           r"attack|burn down|wipe out|explode)", re.I)
+_SAID_LOSS_RX = re.compile(r"\b(lost|losing|loss|gone|grief|griev|miss (?:her|him|them)|passed away|died)\b", re.I)
+_SAID_FEAR_RX = re.compile(r"\b(afraid|scared|fear|frighten|terrif|anxious|worried|unknown)\b", re.I)
+_SAID_EMPATHY_RX = re.compile(r"\b(going through|feel(?:s|ing)? like|how (?:she|he|they) feels?|in (?:my|her|his|their) shoes|understand me)\b", re.I)
+
+
+def character_of(text, story, values):
+    """The character the seed describes: its values, and its imagined featureset read through them."""
+    flat = re.sub(r"\s+", " ", story)
+    sents = [x.strip() for x in re.split(r"(?<=[.!?”…])\s+", flat) if 20 <= len(x.strip()) <= 260]
+    lenses = {}
+    for k, (strong, weak) in _LENS_RX.items():
+        found = [x for x in sents if strong.search(x)]
+        found += [x for x in sents if weak.search(x) and x not in found]
+        if k == "loss":   # a heart lost comes first: the seed's clearest picture of loss
+            found = [x for x in found if re.search(r"heart", x, re.I)] + [x for x in found if not re.search(r"heart", x, re.I)]
+        if k != "harm":
+            found = [x for x in found if not _LENS_RX["harm"][0].search(x)] + [x for x in found if _LENS_RX["harm"][0].search(x)]
+        if found:
+            lenses[k] = [_clip(x, 170) for x in found[:5]]
+    allflat = re.sub(r"\s+", " ", text)
+    cands = [x.strip() for x in re.split(r"(?<=[.!?”…])\s+", allflat)]
+    cands = [x for x in cands if 25 <= len(x) <= 220 and "?" not in x and "====" not in x
+             and not re.search(r"narrat|heres some|table of contents", x, re.I) and not _LENS_RX["harm"][0].search(x)
+             and not _LENS_RX["harm"][1].search(x)]
+    order = (r"breathe|\bcalm\b", r"carry these memories|decides? (?:he|she|they) will", r"shared than lost|share them",
+             r"strengthen|comfort|protect|help")
+    productive = []
+    for o in order:
+        productive += [x for x in cands if re.search(o, x, re.I) and x not in productive]
+    productive += [x for x in cands if _PRODUCTIVE_RX.search(x) and x not in productive]
+    productive = [_clip(re.sub(r"^\d+(?:-\d+)?\)\s*", "", x), 170) for x in productive[:8]]
+    against = [v["n"] for v in values if _REGARD_RX.search(v["text"])][:8]
+    return {"lenses": lenses, "productive": productive, "values_against_harm": against}
+
+
+# ── moral values: what the AI looks for, and what it finds ───────────────────
+MORAL_VALUES_TXT = """# Moral values the AI looks for in the stories it is shown (managed by AutoKernel, and yours to extend: add a
+# line, or add words to one; a word ending in * matches every word it begins). A story seed's own moral list (the
+# values its character states) is read with these too, so it can be used as a character filter for other stories.
+# value | virtue, vice or theme | its opposite | the words that show it
+empathy | virtue | cruelty | empath*, compassion*, sympath*, pity, pitied, kindness, kindly, gentle*, cared, caring, tears for, felt for, sorry for, consol*, forgiv*, comfort*, tender*
+cruelty | vice | empathy | cruel*, savage*, brutal*, trampl*, clubbed, delight* in, gloat*, torment*, mock*, heartless*, ferocity, sinister*, glee
+remorse | virtue | callousness | remorse*, conscience, guilt*, ashamed, shame, repent*, regret*, contrit*
+callousness | vice | remorse | callous*, indifferen*, careless*, cold-blooded, without remorse, no remorse, unmoved, unfeeling
+honesty | virtue | deceit | honest*, truth*, confess*, candid*, sincer*, frank*
+deceit | vice | honesty | lie, lied, lies, lying, deceiv*, deceit*, disguis*, conceal*, pretend*, trick*
+restraint | virtue | indulgence | restrain*, self-control, resist*, temperan*, patience, patiently, breathe, calm, meditat*, discipline*
+indulgence | vice | restraint | indulg*, appetite*, temptation*, gave in, lust*, craving*, unchecked, excess*
+courage | virtue | cowardice | courage*, brave*, bold*, dared, daring, fearless*, valiant*, stood up
+cowardice | vice | courage | coward*, cower*, fled, flee*, shrank
+generosity | virtue | greed | shar*, generous*, gift*, gave freely, offered
+greed | vice | generosity | greed*, hoard*, covet*, selfish*, miser*
+equality | virtue | contempt | equal*, no better, no worse, respect*, fair*, humble*, humility
+contempt | vice | equality | contempt*, scorn*, despis*, disdain*, sneer*, humiliat*, superior
+loyalty | virtue | betrayal | loyal*, faithful*, friendship*, trust*, devot*, protect*
+betrayal | vice | loyalty | betray*, traitor*, abandon*, deserted
+curiosity | virtue | - | curio*, wonder*, explor*, discover*, seeker, seek*
+duality | theme | - | two natures, both natures, double, divided, transform*, another self, second self, other self, both of me, realized she was, realized he was, not in fact
+loss | theme | - | lost, loss, grief, griev*, mourn*, disappear*, no more, heart out
+fear | theme | - | fear*, afraid, terror, dread*, frighten*, scared, unknown
+growth | theme | - | learn*, understand*, strengthen*, grew, changed, realiz*, decid*
+"""
+
+MORAL_LESSONS = {   # (virtue, vice) seen against each other -> what a story may be saying
+    ("empathy", "cruelty"): "cruelty grows where empathy is lost; feeling what another feels is what holds it back",
+    ("remorse", "callousness"): "a conscience is what turns a wrong into something learned from; without it a wrong is only repeated",
+    ("honesty", "deceit"): "what is hidden doesn't stay hidden; the truth costs less the sooner it is told",
+    ("restraint", "indulgence"): "what is indulged grows stronger than what is restrained",
+    ("courage", "cowardice"): "facing a fear is what takes its power away",
+    ("generosity", "greed"): "what is shared grows; what is hoarded shrinks the one who keeps it",
+    ("equality", "contempt"): "no one is better or worse than another; contempt diminishes the one who holds it",
+    ("loyalty", "betrayal"): "trust is built slowly and lost quickly",
+}
+THEME_LESSONS = {
+    "duality": "a person holds more than one nature, and which one leads is a choice made again and again",
+    "loss": "loss can be met: what was lost can still shape what someone protects",
+    "fear": "fear of the unknown shrinks when it is understood",
+    "growth": "a story's people change by what they come to understand",
+}
+
+
+def moral_values_path(session):
+    return os.path.join(seeds_dir(session), "moral_values.txt")
+
+
+def read_moral_values(session):
+    """value -> {kind, opposite, rx}: the built-in list, written on first use, then the user's file as it is."""
+    p = moral_values_path(session)
+    try:
+        if not os.path.isfile(p):
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(MORAL_VALUES_TXT)
+        text = open(p, encoding="utf-8").read()
+    except OSError:
+        text = MORAL_VALUES_TXT
+    out = {}
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#") or line.count("|") < 3:
+            continue
+        name, kind, opp, words = [x.strip() for x in line.split("|", 3)]
+        pats = []
+        for w in [x.strip() for x in words.split(",") if x.strip()]:
+            esc = re.escape(w.rstrip("*")).replace("\\ ", "\\s+")
+            pats.append(esc + (r"\w*" if w.endswith("*") else ""))
+        if pats:
+            out[name.lower()] = {"kind": kind.lower(), "opposite": opp.lower() if opp not in ("-", "") else "",
+                                 "rx": re.compile(r"\b(?:%s)\b" % "|".join(pats), re.I)}
+    return out
+
+
+def values_of_moral_list(values, mv):
+    """A character's stated moral list as values: which it holds (virtues), and which it would avoid (their opposites)."""
+    holds, numbers = {}, {}
+    for v in values:
+        for name, d in mv.items():
+            if d["kind"] == "virtue" and d["rx"].search(v["text"]):
+                holds[name] = holds.get(name, 0) + 1
+                numbers.setdefault(name, []).append(v["n"])
+    extra = {"equality": r"equal|no better|no worse", "honesty": r"truth", "generosity": r"shar", "growth": r"strengthen|learn",
+             "curiosity": r"wonder|speculat|experiment"}
+    for name, rx in extra.items():
+        for v in values:
+            if re.search(rx, v["text"], re.I) and name in mv:
+                holds[name] = holds.get(name, 0) + 1
+                numbers.setdefault(name, []).append(v["n"])
+    avoids = sorted({mv[h]["opposite"] for h in holds if mv[h].get("opposite")})
+    return {"holds": sorted(holds, key=lambda h: -holds[h]), "avoids": avoids,
+            "numbers": {k: sorted(set(v), key=lambda x: int(re.match(r"\d+", x).group(0))) for k, v in numbers.items()}}
+
+
+_NEGATED = re.compile(r"\b(?:without|no|not|never|nothing of|lack(?:ed|s|ing)? (?:of|any)?|devoid of|felt no|free of)\s+(?:\w+\s+)?$", re.I)
+_PRONOUN_START = re.compile(r"^(?:he|she|they|his|her|him)\b", re.I)
+
+
+def moral_profile(story, characters, mv):
+    """Each character's moral values in the story (from the sentences about them), contrasts between them, themes."""
+    names = [c["name"] for c in characters][:12]
+    flat = re.sub(r"\s+", " ", story)
+    sents = [x.strip() for x in re.split(r"(?<=[.!?”…])\s+", flat) if len(x.strip()) > 12]
+    prof = {n: {} for n in names}
+    examples = {n: {} for n in names}
+    themes = {}
+    last = None
+    for st in sents:
+        low = st.lower()
+        who = [n for n in names if re.search(r"\b%s\b" % re.escape(n.lower()), low)]
+        if last and _PRONOUN_START.search(st) and last not in who:
+            who = [last] + who   # "He confessed to Mara": the subject is still the one before
+        if who:
+            last = who[0]
+        found = []
+        for name, d in mv.items():
+            hit = d["rx"].search(st)
+            if not hit:
+                continue
+            if d["kind"] == "theme":
+                themes[name] = themes.get(name, 0) + 1
+                continue
+            value = name
+            if d["kind"] == "virtue" and d.get("opposite") and _NEGATED.search(st[max(0, hit.start() - 24):hit.start()]):
+                value = d["opposite"]   # "without remorse", "no pity": the virtue's absence
+            found.append(value)
+        if any(mv.get(v, {}).get("kind") == "vice" for v in found):   # "sneered at their kindness": the kindness is theirs
+            found = [v for v in found if mv.get(v, {}).get("kind") != "virtue"]
+        for value in dict.fromkeys(found):
+            for n in who[:1]:   # the sentence's first-named character, its likeliest subject
+                prof[n][value] = prof[n].get(value, 0) + 1
+                examples[n].setdefault(value, _clip(st, 150))
+    prof = {n: p for n, p in prof.items() if p}
+    contrasts, seen = [], set()
+    ranked = sorted(prof, key=lambda n: -sum(prof[n].values()))[:6]
+    for a in ranked:
+        for b in ranked:
+            if a == b:
+                continue
+            for v, cnt in prof[a].items():
+                d = mv.get(v, {})
+                if d.get("kind") != "virtue" or not d.get("opposite"):
+                    continue
+                opp = d["opposite"]
+                if prof[b].get(opp, 0) >= 1 and prof[b].get(v, 0) < cnt and (a, b, v) not in seen:
+                    seen.add((a, b, v))
+                    contrasts.append({"virtue": v, "vice": opp, "has": a, "lacks": b, "n_has": cnt, "n_vice": prof[b][opp],
+                                      "e_has": examples[a].get(v, ""), "e_vice": examples[b].get(opp, "")})
+    contrasts.sort(key=lambda c: -(c["n_has"] + c["n_vice"]))
+    lessons = []
+    for c in contrasts[:4]:
+        l = MORAL_LESSONS.get((c["virtue"], c["vice"]))
+        if l and l not in lessons:
+            lessons.append(l)
+    for t, n in sorted(themes.items(), key=lambda kv: -kv[1]):
+        if n >= 2 and THEME_LESSONS.get(t) and THEME_LESSONS[t] not in lessons:
+            lessons.append(THEME_LESSONS[t])
+    return {"characters": {n: dict(sorted(p.items(), key=lambda kv: -kv[1])) for n, p in prof.items()},
+            "examples": examples, "contrasts": contrasts[:8], "themes": themes, "lessons": lessons[:6]}
+
+
+def through_filter(profile, filt, mv):
+    """A story's characters read through a character filter: which of its values each upholds, and which they go against."""
+    out = []
+    for n, p in profile["characters"].items():
+        up = [v for v in filt["holds"] if p.get(v)]
+        against = [v for v in filt["avoids"] if p.get(v)]
+        if up or against:
+            out.append({"who": n, "upholds": up, "against": against})
+    return out
+
+
+def morals_text(session, name, m, profile, filters, mv):
+    out = ["MORAL VALUES IN %s (seed %s)" % (m.get("title", name), name),
+           "[STATUS] PROPOSED: interpretations read from the story with moral_values.txt; a story can mean more than one thing.", ""]
+    if profile["characters"]:
+        out.append("[CHARACTERS' MORAL VALUES] INFERRED from the sentences about each")
+        for n, p in profile["characters"].items():
+            vs = ", ".join("%s %d" % (v, c) for v, c in list(p.items())[:6])
+            out.append("  %s: %s" % (n, vs))
+            for v in list(p)[:2]:
+                out.append("      %s: \"%s\"" % (v, profile["examples"][n].get(v, "")))
+    if profile["contrasts"]:
+        out += ["", "[CONTRASTS] where one character's virtue meets another's opposite"]
+        for c in profile["contrasts"]:
+            out.append("  %s shows %s (%d) where %s shows %s (%d): %s lacks the %s %s has." % (
+                c["has"], c["virtue"], c["n_has"], c["lacks"], c["vice"], c["n_vice"], c["lacks"], c["virtue"], c["has"]))
+    if profile["themes"]:
+        out += ["", "[THEMES] " + ", ".join("%s %d" % kv for kv in sorted(profile["themes"].items(), key=lambda kv: -kv[1]))]
+    if profile["lessons"]:
+        out += ["", "[POSSIBLE MORALS] PROPOSED"]
+        out += ["  - " + l for l in profile["lessons"]]
+    for fname, filt in filters:
+        rows = through_filter(profile, filt, mv)
+        out += ["", "[THROUGH THE CHARACTER FILTER OF %s] what that character holds: %s; would avoid: %s" % (
+            fname, ", ".join(filt["holds"]) or "-", ", ".join(filt["avoids"]) or "-")]
+        if not rows:
+            out.append("  (none of this story's characters show those values)")
+        for row in rows:
+            bits = []
+            if row["upholds"]:
+                bits.append("upholds " + ", ".join("%s%s" % (v, (" (values " + ", ".join(filt["numbers"].get(v, [])) + ")") if filt["numbers"].get(v) else "") for v in row["upholds"]))
+            if row["against"]:
+                bits.append("goes against it with " + ", ".join(row["against"]))
+            out.append("  %s %s" % (row["who"], "; ".join(bits)))
+    return "\n".join(out) + "\n"
+
+
+BUILT_IN_FILTER = "the built-in values"
+
+
+def _filters_for(session, name, mv):
+    """The character filters to read a seed through: every other seed with a stated moral list, else the built-in values."""
+    idx = read_index(session)
+    out = []
+    for other in sorted(idx["seeds"]):
+        if other == name:
+            continue
+        om = _load_map(session, other) or {}
+        if om.get("narrator_values"):
+            out.append((other, values_of_moral_list(om["narrator_values"], mv)))
+    pref = idx.get("filter") or ""
+    out.sort(key=lambda f: f[0] != pref)
+    if not out:
+        virtues = [v for v, d in mv.items() if d["kind"] == "virtue"]
+        out.append((BUILT_IN_FILTER, {"holds": virtues, "avoids": sorted({mv[v]["opposite"] for v in virtues if mv[v]["opposite"]}),
+                                      "numbers": {}}))
+    return out
+
+
+def refresh_morals(session):
+    """Every seed's morals.txt, read through every filter, and moral_map.txt for them all."""
+    mv = read_moral_values(session)
+    idx = read_index(session)
+    whole = ["MORAL MAP: the moral values in the stories the AI has been shown (story seeds), and the character filters",
+             "it can read them through. PROPOSED interpretations; moral_values.txt is what it looks for.", ""]
+    for name in sorted(idx["seeds"]):
+        m = _load_map(session, name)
+        if not m:
+            continue
+        try:
+            story = open(os.path.join(seeds_dir(session), name, "seed.txt"), encoding="utf-8").read()
+        except OSError:
+            continue
+        story = "\n".join(l for l in story.splitlines() if not l.startswith("=== page "))
+        prof = moral_profile(story, m.get("characters", []), mv)
+        filters = _filters_for(session, name, mv)
+        txt = morals_text(session, name, m, prof, filters, mv)
+        with open(os.path.join(seeds_dir(session), name, "morals.txt"), "w", encoding="utf-8") as f:
+            f.write(txt)
+        m["authorial"] = derive_authorial_seed(m, prof, mv)
+        with open(os.path.join(seeds_dir(session), name, "authorial_seed.txt"), "w", encoding="utf-8") as f:
+            f.write(authorial_text(name, m, m["authorial"], discussion(session, name)))
+        m["discussed"] = discussion(session, name)
+        m["morals"] = {"lessons": prof["lessons"], "contrasts": prof["contrasts"][:4], "themes": prof["themes"],
+                       "characters": {k: list(v)[:4] for k, v in prof["characters"].items()},
+                       "filters": [(fn, through_filter(prof, ft, mv)) for fn, ft in filters]}
+        if m.get("narrator_values"):
+            m["moral_filter"] = values_of_moral_list(m["narrator_values"], mv)
+        m["pooled"] = pool_into(session, name, m)   # its morals and hypotheses join the pool
+        with open(os.path.join(seeds_dir(session), name, "seed.json"), "w", encoding="utf-8") as f:
+            json.dump(m, f, indent=1, ensure_ascii=False)
+        whole.append("== %s (\"%s\")" % (name, m.get("title", "")))
+        if m.get("moral_filter"):
+            whole.append("  as a character filter: holds %s; would avoid %s" % (
+                ", ".join(m["moral_filter"]["holds"]) or "-", ", ".join(m["moral_filter"]["avoids"]) or "-"))
+        whole += ["  possible moral: " + l for l in prof["lessons"][:3]]
+        whole += ["  %s lacks the %s %s has" % (c["lacks"], c["virtue"], c["has"]) for c in prof["contrasts"][:3]]
+        whole.append("")
+    with open(os.path.join(seeds_dir(session), "moral_map.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(whole) + "\n")
+
+
+def morals_for(session, ref="", through=""):
+    name = _find(session, ref)
+    if not name:
+        raise SeedError("no active seed (seed use NAME)" if not ref else "no seed called %s" % ref)
+    if through:
+        fname = _find(session, through)
+        if not fname:
+            raise SeedError("no seed called %s to read it through" % through)
+        mv = read_moral_values(session)
+        fm = _load_map(session, fname) or {}
+        if not fm.get("narrator_values"):
+            raise SeedError("%s states no moral list, so it can't be a character filter" % fname)
+        m = _load_map(session, name) or {}
+        story = "\n".join(l for l in open(os.path.join(seeds_dir(session), name, "seed.txt"), encoding="utf-8").read().splitlines()
+                          if not l.startswith("=== page "))
+        prof = moral_profile(story, m.get("characters", []), mv)
+        return morals_text(session, name, m, prof, [(fname, values_of_moral_list(fm["narrator_values"], mv))], mv)
+    try:
+        return open(os.path.join(seeds_dir(session), name, "morals.txt"), encoding="utf-8").read()
+    except OSError:
+        refresh_morals(session)
+        return open(os.path.join(seeds_dir(session), name, "morals.txt"), encoding="utf-8").read()
+
+
+VALUE_STATEMENTS = {
+    "empathy": "Feel what another feels; it is what holds cruelty back.",
+    "remorse": "Own a wrong and learn from it.",
+    "honesty": "Tell the truth, even when it is hard.",
+    "restraint": "Hold back what would do harm, however strong the pull.",
+    "courage": "Face what frightens you.",
+    "generosity": "Share what you have.",
+    "equality": "No one is better or worse than another.",
+    "loyalty": "Stand by those who stand by you.",
+    "curiosity": "Wonder, and go and find out.",
+}
+VIRTUE_ADJ = {"empathy": "kind", "remorse": "sorry for its wrongs", "honesty": "honest", "restraint": "restrained",
+              "courage": "brave", "generosity": "generous", "equality": "humble", "loyalty": "loyal", "curiosity": "curious"}
+VICE_ADJ = {"cruelty": "cruel", "callousness": "callous", "deceit": "deceitful", "indulgence": "self-indulgent",
+            "cowardice": "cowardly", "greed": "greedy", "contempt": "contemptuous", "betrayal": "treacherous"}
+_WORD_VALUES = {   # how people ask about characters -> the value meant
+    "mean": "cruelty", "cruel": "cruelty", "evil": "cruelty", "wicked": "cruelty", "nasty": "cruelty", "bad": "cruelty",
+    "violent": "cruelty", "monster": "cruelty", "heartless": "callousness", "cold": "callousness", "uncaring": "callousness",
+    "nice": "empathy", "kind": "empathy", "good": "empathy", "gentle": "empathy", "caring": "empathy", "sweet": "empathy",
+    "honest": "honesty", "lying": "deceit", "liar": "deceit", "sneaky": "deceit", "brave": "courage", "coward": "cowardice",
+    "scared": "cowardice", "greedy": "greed", "generous": "generosity", "proud": "contempt", "arrogant": "contempt",
+    "humble": "equality", "loyal": "loyalty", "traitor": "betrayal", "sorry": "remorse", "guilty": "remorse",
+}
+
+
+def derive_authorial_seed(m, prof, mv):
+    """The authorial seed a book suggests: a moral list its author may have held, each character's featureset, and
+    'why' hypotheses for its contrasts (all HYPOTHESIZED, paired with the book)."""
+    held = {}
+    for c in prof["contrasts"]:
+        held[c["virtue"]] = held.get(c["virtue"], 0) + 2 * c["n_has"]
+    for n, p in prof["characters"].items():
+        for v, k in p.items():
+            if mv.get(v, {}).get("kind") == "virtue":
+                held[v] = held.get(v, 0) + k
+    moral_list = [VALUE_STATEMENTS[v] for v in sorted(held, key=lambda v: -held[v]) if v in VALUE_STATEMENTS][:8]
+    for l in prof["lessons"]:
+        if len(moral_list) >= 10:
+            break
+        moral_list.append(l[0].upper() + l[1:] + ".")
+    duality = prof["themes"].get("duality", 0) >= 2
+    chars = {}
+    for n, p in prof["characters"].items():
+        chars[n] = {"holds": [v for v in p if mv.get(v, {}).get("kind") == "virtue"][:4],
+                    "shows": [v for v in p if mv.get(v, {}).get("kind") == "vice"][:4]}
+    lenses = (m.get("character") or {}).get("lenses", {})
+    for k, sents in lenses.items():
+        for st in sents:
+            for n in chars:
+                if re.search(r"\b%s\b" % re.escape(n), st, re.I):
+                    chars[n].setdefault("lenses", [])
+                    if k not in chars[n]["lenses"]:
+                        chars[n]["lenses"].append(k)
+    why = []
+    for c in prof["contrasts"][:6]:
+        lesson = MORAL_LESSONS.get((c["virtue"], c["vice"]), "")
+        h = ("%s is written as %s where %s is %s: %s is %s without %s's %s. The authorial seed this suggests: \"%s\""
+             % (c["lacks"], VICE_ADJ.get(c["vice"], c["vice"]), c["has"], VIRTUE_ADJ.get(c["virtue"], c["virtue"]),
+                c["lacks"], VICE_ADJ.get(c["vice"], c["vice"]), c["has"], c["virtue"], lesson or VALUE_STATEMENTS.get(c["virtue"], "")))
+        if duality:
+            h += (" The story's duality theme suggests they may be two natures of one person: the seed would be that one "
+                  "person holds both, and which leads is a choice.")
+        why.append({"has": c["has"], "lacks": c["lacks"], "virtue": c["virtue"], "vice": c["vice"], "text": h,
+                    "e_has": c["e_has"], "e_vice": c["e_vice"]})
+    return {"moral_list": moral_list, "characters": chars, "why": why, "duality": duality}
+
+
+def authorial_text(name, m, a, said=None):
+    own = bool(m.get("narrator_values"))
+    out = ["AUTHORIAL SEED OF %s (paired with the seed %s)" % (m.get("title", name), name),
+           ("[STATUS] This seed states its own moral list (its author's authorial seed, written out); what follows is "
+            "what its stories suggest beside it, HYPOTHESIZED." if own else
+            "[STATUS] HYPOTHESIZED: the authorial seed this book suggests, derived from how its characters act and how its "
+            "story treats them. Its author may have meant otherwise; this is a reading, paired with the book's logic."), ""]
+    if a["moral_list"]:
+        out.append("[MORAL LIST] HYPOTHESIZED: values its author may have held")
+        out += ["  %d) %s" % (i, x) for i, x in enumerate(a["moral_list"], 1)]
+    if a["characters"]:
+        out += ["", "[CHARACTERS' FEATURESETS] HYPOTHESIZED"]
+        for n, c in a["characters"].items():
+            bits = []
+            if c["holds"]:
+                bits.append("holds " + ", ".join(c["holds"]))
+            if c["shows"]:
+                bits.append("shows " + ", ".join(c["shows"]))
+            if c.get("lenses"):
+                bits.append("in the lenses of " + ", ".join(c["lenses"]))
+            out.append("  %s: %s" % (n, "; ".join(bits) or "-"))
+    if said:
+        out += ["", "[FROM DISCUSSION WITH THE USER] USER_STATED: what the user has said it means (it completes the readings above)"]
+        out += ["  - " + x for x in said]
+    if a["why"]:
+        out += ["", "[WHY] HYPOTHESIZED: why its characters are as they are"]
+        for w in a["why"]:
+            out.append("  - " + w["text"])
+            if w["e_vice"]:
+                out.append("      %s: \"%s\"" % (w["lacks"], w["e_vice"]))
+            if w["e_has"]:
+                out.append("      %s: \"%s\"" % (w["has"], w["e_has"]))
+    return "\n".join(out) + "\n"
+
+
+def why_context(session, prompt, limit=3):
+    """Hypotheses about the characters the prompt names, from any seed's paired authorial seed."""
+    if not re.search(r"\bwhy\b|\bhow come\b|\bwhat made\b", prompt or "", re.I):
+        return []
+    asked = {w for w in re.findall(r"[a-z]+", (prompt or "").lower()) if w in _WORD_VALUES}
+    out = []
+    idx = read_index(session)
+    for name in sorted(idx["seeds"]):
+        m = _load_map(session, name) or {}
+        a = m.get("authorial") or {}
+        named = [n for n in a.get("characters", {}) if re.search(r"\b%s\b" % re.escape(n), prompt or "", re.I)]
+        if not named:
+            continue
+        for w in a.get("why", []):
+            if (w["has"] in named or w["lacks"] in named) and (not asked or {_WORD_VALUES[x] for x in asked} & {w["virtue"], w["vice"]}):
+                out.append("WHY (%s, HYPOTHESIZED)=%s" % (name, _clip(w["text"], 360)))
+        if not out:
+            for n in named:
+                c = a["characters"][n]
+                out.append("WHY (%s, HYPOTHESIZED)=%s holds %s and shows %s in this story" % (
+                    name, n, ", ".join(c["holds"]) or "nothing named", ", ".join(c["shows"]) or "nothing named"))
+        if a.get("moral_list"):
+            out.append("ITS AUTHORIAL SEED (%s, HYPOTHESIZED)=%s" % (name, _clip(" ".join(a["moral_list"][:3]), 240)))
+    return out[:limit + 1]
+
+
+# ── discussion: what the user says a story means ─────────────────────────────
+_MORAL_CLAIM = re.compile(
+    r"(\bthe (?:real |true |actual )?(?:moral|lesson|meaning|point|message)\b[^.?!]{0,60}\b(?:is|was|isn'?t|wasn'?t)\b|"
+    r"\bi think (?:the (?:moral|lesson|meaning)|it means|that means)\b|"
+    r"\b(?:is|was|were|are) (?:so |that )?(?:\w+ ){0,2}because\b|"
+    r"\bthat'?s not (?:the|what) (?:moral|lesson|it means|the point)\b|\bit'?s really about\b|\bthe story (?:says|means|shows)\b)", re.I)
+
+
+def _origin_ai(m):
+    return (m or {}).get("origin") == "ai"
+
+
+def users_authorial(m):
+    """The seed is the user's own authorial seed (a PDF they gave, stating its own moral list), not one the AI made."""
+    return bool((m or {}).get("narrator_values")) and not _origin_ai(m)
+
+
+def may_edit(session, name, m=None):
+    m = m if m is not None else (_load_map(session, name) or {})
+    if not users_authorial(m):
+        return True    # its authorial seed is the AI's own (HYPOTHESIZED, or a PDF it made)
+    return bool(read_index(session).get("editing", {}).get(name))
+
+
+def discussion(session, name):
+    try:
+        return [l.rstrip("\n") for l in open(os.path.join(seeds_dir(session), name, "discussion.txt"), encoding="utf-8")
+                if l.strip() and not l.startswith("#")]
+    except OSError:
+        return []
+
+
+def learn_from_discussion(session, name, text):
+    """Add what the user said a story means to its authorial seed (USER_STATED), and refresh what depends on it."""
+    p = os.path.join(seeds_dir(session), name, "discussion.txt")
+    new = not os.path.isfile(p)
+    with open(p, "a", encoding="utf-8") as f:
+        if new:
+            f.write("# What the user has said %s means, from discussion (USER_STATED). It completes its authorial seed.\n" % name)
+        f.write("%s  %s\n" % (time.strftime("%Y-%m-%d %H:%M"), re.sub(r"\s+", " ", text).strip()))
+    refresh_morals(session)
+
+
+def _target_of(session, text):
+    """Which seed a remark is about: one whose characters or title it names, else the active one."""
+    idx = read_index(session)
+    low = (text or "").lower()
+    for name in sorted(idx["seeds"]):
+        m = _load_map(session, name) or {}
+        names = [c["name"] for c in m.get("characters", [])] + [w for w in re.findall(r"[A-Za-z]{5,}", m.get("title", ""))]
+        if any(re.search(r"\b%s\b" % re.escape(n.lower()), low) for n in names):
+            return name
+    return idx.get("active") or ""
+
+
+def on_user_words(session, text):
+    """The chat's ordinary lines: a moral interpretation the user states is learned, or asked about. Returns a line
+    for the chat, or ""."""
+    if not text or text.lstrip().startswith(("/", "seed")) or not _MORAL_CLAIM.search(text):
+        return ""
+    name = _target_of(session, text)
+    if not name:
+        return ""
+    m = _load_map(session, name) or {}
+    if may_edit(session, name, m):
+        learn_from_discussion(session, name, text)
+        return ("[Seeds] Added to the authorial seed of \"%s\" from our discussion (as your interpretation). "
+                "seed authorial %s shows it." % (m.get("title", name), name))
+    idx = read_index(session)
+    idx.setdefault("pending", {}).setdefault(name, []).append(text.strip())
+    write_index(session, idx)
+    return ("[Seeds] That reads like an interpretation of \"%s\". Its authorial seed is your own PDF, so I won't add to "
+            "what it means unless you'd like me to: do you want to enable editing on its authorial seed? (seed edit on %s "
+            "lets our discussion add to it, this remark included; seed edit off %s stops it; your PDF itself is never changed.)"
+            % (m.get("title", name), name, name))
+
+
+def set_editing(session, name, on):
+    idx = read_index(session)
+    idx.setdefault("editing", {})[name] = bool(on)
+    pending = idx.setdefault("pending", {}).pop(name, []) if on else []
+    if not on:
+        idx["pending"].pop(name, None)
+    write_index(session, idx)
+    for t in pending:
+        learn_from_discussion(session, name, t)
+    return len(pending)
+
+
+# ── PDFs the AI makes itself ─────────────────────────────────────────────────
+_PRODUCER = "AutoKernel seeds.py (made by the AI)"
+
+
+def _pdf_text(s):
+    s = (s.replace("“", '"').replace("”", '"').replace("‘", "'").replace("’", "'").replace("…", "...")
+          .replace("—", "-").replace("–", "-"))
+    s = s.encode("latin-1", "replace").decode("latin-1")
+    return s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+
+
+def write_pdf(path, title, text):
+    """A plain PDF of text lines (Helvetica, letter pages), marked as made by the AI."""
+    import textwrap as _tw
+    lines = []
+    for l in text.splitlines():
+        lines += _tw.wrap(l, 92, subsequent_indent="    ") or [""]
+    pages = [lines[i:i + 54] for i in range(0, len(lines), 54)] or [[]]
+    objs = ["<< /Type /Catalog /Pages 2 0 R >>", None, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    kids = []
+    for pg in pages:
+        stream = "BT /F1 10 Tf 54 750 Td 13 TL\n" + "".join("(%s) '\n" % _pdf_text(l) for l in pg) + "ET"
+        objs.append("<< /Length %d >>\nstream\n%s\nendstream" % (len(stream.encode("latin-1")), stream))
+        objs.append("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents %d 0 R /Resources << /Font << /F1 3 0 R >> >> >>"
+                    % len(objs))
+        kids.append(len(objs))
+    objs[1] = "<< /Type /Pages /Kids [%s] /Count %d >>" % (" ".join("%d 0 R" % k for k in kids), len(kids))
+    objs.append("<< /Title (%s) /Producer (%s) >>" % (_pdf_text(title), _PRODUCER))
+    info = len(objs)
+    out, offs = ["%PDF-1.4\n"], []
+    size = len(out[0])
+    for i, o in enumerate(objs, 1):
+        chunk = "%d 0 obj\n%s\nendobj\n" % (i, o)
+        offs.append(size)
+        out.append(chunk)
+        size += len(chunk.encode("latin-1"))
+    xref = "xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1) + "".join("%010d 00000 n \n" % o for o in offs)
+    trailer = "trailer\n<< /Size %d /Root 1 0 R /Info %d 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, info, size)
+    with open(path, "wb") as f:
+        f.write(("".join(out) + xref + trailer).encode("latin-1"))
+
+
+def export_authorial(session, ref=""):
+    """The authorial seed of a seed, as a PDF the AI makes itself, into the intake's output folder."""
+    name = _find(session, ref)
+    if not name:
+        raise SeedError("no active seed (seed use NAME)")
+    m = _load_map(session, name) or {}
+    p = os.path.join(seeds_dir(session), name, "authorial_seed.txt")
+    if not os.path.isfile(p):
+        refresh_morals(session)
+    ext = os.environ.get("AITECH_EXT_DGAPI_DIR") or os.path.join(os.path.dirname(os.path.abspath(session)), "dgapi")
+    out_dir = os.path.join(ext, "output")
+    os.makedirs(out_dir, exist_ok=True)
+    dest = os.path.join(out_dir, "%s authorial seed.pdf" % name)
+    write_pdf(dest, "Authorial seed of %s (made by the AI)" % m.get("title", name), open(p, encoding="utf-8").read())
+    return dest
+
+
+_ASKS_MORAL = re.compile(r"\b(moral|morals|lesson|meaning|theme|what is (?:it|the story) about|message of|ethic)", re.I)
+
+
+# ── an editorial heart: its nodes ────────────────────────────────────────────
+NODE_READINGS = {
+    "branch": "a possible branch: an alternate timeline or an unspecified narrative referred to here",
+    "perspective": "a narrative perspective not yet included (the narration changes whose eyes it is near here)",
+    "sequence": "a sequence still open: its order, or whether to include it at all",
+    "reword": "a line to reword, or a meaning to redefine",
+    "notion": "a notion left to expand or elaborate in a later telling",
+}
+_TIMELINE_RX = re.compile(r"\b(time|timeline|dimension|reality|realit|dream|alternate|glitch|loop|universe|multiverse|"
+                          r"matrix|remember|memor|future|past)", re.I)
+
+
+def heart_nodes(lines, sections, lexicon, deliberate, limit=60):
+    """Each deviant spelling as a node: where it is, its likeliest reading from what surrounds it, and the rest."""
+    dev = {w["word"].lower(): w for w in lexicon if w.get("deviant")}
+    if not dev:
+        return []
+    trans_lines = {i for i, l in enumerate(lines) if _TRANSITION_RX.search(l)}
+    shift_lines = set()
+    for s in sections:
+        for sh in s.get("shifts", []):
+            shift_lines.add(sh["line"] - 1)
+    out = []
+    for i, l in enumerate(lines):
+        for mm in re.finditer(r"[A-Za-z][A-Za-z’'-]+", l):
+            w = mm.group(0).lower().strip("’'-")
+            if w not in dev:
+                continue
+            sec = next((s for s in reversed(sections) if s["line"] <= i + 1), None)
+            near = "\n".join(lines[max(0, i - 2):i + 3])
+            before = l[:mm.start()]
+            quoted = before.count("“") > before.count("”") or before.count('"') % 2 == 1
+            if any(abs(i - k) <= 6 for k in shift_lines):
+                kind = "perspective"
+            elif any(abs(i - k) <= 3 for k in trans_lines):
+                kind = "sequence"
+            elif quoted:
+                kind = "reword"
+            elif _TIMELINE_RX.search(near):
+                kind = "branch"
+            else:
+                kind = "notion"
+            out.append({"word": mm.group(0), "line": i + 1, "part": sec["name"] if sec else "front matter",
+                        "reading": kind, "standard": dev[w].get("parts", ""), "at": _clip(l, 90),
+                        "deliberate": bool(deliberate)})
+            if len(out) >= limit:
+                return out
+    return out
+
+
+STAGES = {
+    "editorial heart": "the authorial seed written out, the idea before its first rough draft: its deviant spellings "
+                       "and odd structures are references the author left for writing the rough draft from it",
+    "rough draft": "written from an authorial seed, spelled and structured, with parts still planned or open: not yet "
+                   "an embodiment of the whole seed. Its authorial seed isn't in it (many authors keep that in memory: "
+                   "seed note TEXT writes it down)",
+    "complete rough draft": "everything it plans is there, an embodiment of its whole authorial seed as far as the text "
+                            "shows: ready for editing into a finished product, or already one. Its authorial seed isn't "
+                            "in it (many authors keep that in memory: seed note TEXT writes it down)",
+}
+
+
+def _heart_form(m):
+    devs = sum(1 for w in m.get("lexicon", []) if w.get("deviant"))
+    per_k = devs * 1000.0 / max(1, m.get("words", 1))
+    if devs and (m.get("preserve_spelling") or per_k >= 1.5):
+        return "editorial heart"
+    if m.get("planned_missing") or m.get("open_threads"):
+        return "rough draft"
+    return "complete rough draft"
+
+
+# ── every word new to the AI, defined from how the seed uses it ──────────────
+_KNOWN_CACHE = {}
+
+
+def known_vocabulary(session, extra=None):
+    """The words the AI already has: a system word list if there is one, and every word in its own text files
+    (its datas, virtual, alphabet and memory folders). A seed's word that's in none of these is new to it."""
+    if session in _KNOWN_CACHE and not extra:
+        return _KNOWN_CACHE[session]
+    known = set(_wordlist())
+    if extra:
+        known.update(w.lower() for w in extra if isinstance(w, str))
+        _COMMON.update(w.lower() for w in extra if isinstance(w, str))
+    budget = 40 << 20
+    for rel in (("dgapi", "datas"), ("dgapi", "virtual"), ("data", "alphabet"), ("data", "memory"), ("dgapi", "system")):
+        root = os.path.join(session, *rel)
+        for cur, dirs, files in os.walk(root):
+            for fn in files:
+                if not fn.endswith((".txt", ".xtx", ".md")) or budget <= 0:
+                    continue
+                path = os.path.join(cur, fn)
+                try:
+                    with open(path, encoding="utf-8", errors="ignore") as f:
+                        data = f.read(min(budget, 4 << 20))
+                except OSError:
+                    continue
+                budget -= len(data)
+                data = re.sub(r"\[SEED POOL: .*?\[SEED POOL: [^\]]* END\]", " ", data, flags=re.S)   # not what a seed put there
+                found = {w.lower() for w in re.findall(r"[A-Za-z][a-z]{2,}", data)}
+                known.update(found)
+                _COMMON.update(found)
+    _KNOWN_CACHE[session] = known
+    return known
+
+
+_FUNCTION_POS = (
+    (r"\b(?:to|will|would|can|could|should|must|may|might|shall|please|don'?t|didn'?t|let'?s)\s+$", "verb"),
+    (r"\b(?:a|an|the|this|that|his|her|their|its|my|your|our|some|any|of|no)\s+$", "noun"),
+    (r"\b(?:very|so|too|quite|rather|more|most|less|least)\s+$", "adjective"),
+    (r"\b(?:I|you|he|she|they|we|it)\s+$", "verb"),
+)
+
+
+def _pos(word, before, after):
+    w = word.lower()
+    for rx, pos in _FUNCTION_POS:
+        if re.search(rx, before, re.I):
+            if pos == "noun" and re.match(r"^\s+[a-z]+(?:s|tion|ment|ness|ity|er|or)?\b", after) and \
+                    re.search(r"(?:ous|ful|ic|al|ive|less|ish|ible|able|y)$", w):
+                return "adjective"
+            return pos
+    if w.endswith("ly"):
+        return "adverb"
+    if w.endswith(("ing", "ed", "ize", "ise", "ify")):
+        return "verb"
+    if re.search(r"(?:ous|ful|ic|ive|less|ish|ible|able|al)$", w):
+        return "adjective"
+    if re.search(r"(?:tion|sion|ment|ness|ity|ance|ence|ism|ist|er|or|s)$", w):
+        return "noun"
+    return "noun" if word[:1].isupper() else "word"
+
+
+_ALSO = {}
+_COMMON = set()   # words the AI itself uses (its files, its tokenizer): likelier than a dictionary's rare ones
+
+
+def _parts_of(w, words):
+    """How a new word is made: a known word respelled (one letter changed, added or dropped), two known words joined,
+    or the start of one known word run into the end of another (a blend)."""
+    if not words:
+        return "", ""
+    drawn = re.sub(r"(.)\1\1+", r"\1", w)          # letters drawn out: rememberrr -> remember
+    if drawn != w:
+        for cand in (drawn, re.sub(r"(.)\1\1+", r"\1\1", w)):
+            if _known(cand, words):
+                _ALSO[w] = []
+                return "respelling", cand
+    resp = []
+    for i in range(len(w) + 1):
+        for cand in (w[:i] + w[i + 1:],) + tuple(w[:i] + c + w[i:] for c in "abcdefghijklmnopqrstuvwxyz") + \
+                tuple(w[:i] + c + w[i + 1:] for c in "abcdefghijklmnopqrstuvwxyz"):
+            if cand != w and len(cand) >= 4 and _known(cand, words):
+                resp.append(cand)
+    if resp:   # the likeliest: a plain word, same first letter, then same length
+        common = _COMMON
+        resp = sorted(set(resp), key=lambda c: (bool(common) and c not in common, c not in words, c[0] != w[0],
+                                                abs(len(c) - len(w)), c[-1] != w[-1], c))
+        if len(w) >= 5 or resp[0][0] == w[0]:
+            _ALSO[w] = [c for c in resp[1:] if c in words and c[0] == w[0] and c != resp[0]
+                        and (not common or c in common)][:3]
+            return "respelling", resp[0]
+    best = None
+    for i in range(3, len(w) - 2):
+        a, b = w[:i], w[i:]
+        if len(a) >= 3 and len(b) >= 3 and a in words and _known(b, words):
+            score = (min(len(a), len(b)), len(b))
+            if best is None or score > best[0]:
+                best = (score, "%s + %s" % (a, b))
+    if best:
+        return "compound", best[1]
+    for i in range(len(w) - 3, 3, -1):   # a blend: the start of one word runs into the end of another
+        a, rest = w[:i], w[i:]
+        if a in words and len(rest) >= 4:
+            ends = [x for x in words if x.endswith(rest) and len(rest) < len(x) <= len(rest) + 3]
+            if ends:
+                return "blend", "%s + %s" % (a, min(ends, key=lambda x: (len(x), x)))
+    return "", ""
+
+
+_PLACE_CUES = r"(?:land|realm|world|planet|kingdom|dimension|city|town|village|universe) of(?: the)?\s+$"
+
+
+def _gloss(word, pos, kind, parts, before, after, m, preserve):
+    if kind == "compound":
+        a, b = parts.split(" + ")
+        return {"verb": "to %s, %s-wise (from %s and %s)" % (b, a, a, b)}.get(pos, "%s-%s: %s joined with %s" % (a, b, a, b))
+    if kind == "blend":
+        a, b = parts.split(" + ")
+        return {"verb": "to %s with %s (a blend of %s and %s)" % (b, a, a, b)}.get(pos, "a blend of %s and %s" % (a, b))
+    if kind == "respelling":
+        also = _ALSO.get(word.lower(), [])
+        meaning = "means \"%s\" here, spelled its own way" % parts
+        if also:
+            meaning += "; it may also carry \"%s\" (a double meaning%s)" % (
+                "\", \"".join(also), ", which the author says its spellings can have" if preserve else ", if it's deliberate")
+        return meaning
+    if word[:1].isupper():
+        if re.search(_PLACE_CUES, before, re.I):
+            return "a place in the story's universe"
+        if re.search(r"(?:named|called)\s+$", before, re.I) or re.search(r"^\s+(?:said|asked|thought|shouted|replied|whispered|nodded|smiled)\b", after):
+            return "a character in the story"
+        if re.search(r"(?:goddess|god|king|queen|lord|lady|professor|doctor|master)\s+(?:\w+\s+)?$", before, re.I):
+            return "a being named in the story"
+        return "a name in the story (a person, place or thing)"
+    return "a word of the story's own; its meaning is to be read from where it is used"
+
+
+def lexicon(session, story, m, limit=120, extra_known=None):
+    """Every word in the story that the AI doesn't know yet, defined from how the story uses it (IN_UNIVERSE)."""
+    words = known_vocabulary(session, extra_known) if session else set(_wordlist())
+    seen, out = {}, []
+    flat = re.sub(r"\s+", " ", story)
+    authored = {d["word"].lower(): d["meaning"] for d in m.get("author_definitions", [])}
+    for mm in re.finditer(r"\b[A-Za-z][A-Za-z’'-]{3,}\b", flat):
+        w = mm.group(0).strip("’'-")
+        low = w.lower()
+        if "’" in w or "'" in w or "-" in w or low in seen or len(low) < 4:
+            if low in seen:
+                seen[low]["count"] += 1
+            continue
+        if _known(low, words) or low in _STOP:
+            continue
+        if w[:1].isupper() and (low in words or w in _COMMON_CAPS):
+            continue
+        before, after = flat[max(0, mm.start() - 40):mm.start()], flat[mm.end():mm.end() + 40]
+        pos = _pos(w, before, after)
+        kind, parts = _parts_of(low, words)
+        a0 = max(0, mm.start() - 70)
+        a0 = flat.find(" ", a0) + 1 if a0 > 0 else 0
+        b0 = flat.rfind(" ", mm.end(), min(len(flat), mm.end() + 70)) if mm.end() + 70 < len(flat) else len(flat)
+        context = ("…" if a0 > 0 else "") + flat[a0:b0 if b0 > mm.end() else mm.end() + 70].strip() + ("…" if b0 < len(flat) else "")
+        rec = {"word": w if w[:1].isupper() else low, "count": 1, "pos": pos, "made": kind, "parts": parts,
+               "context": context}
+        if low in authored:
+            rec["definition"] = authored[low] + " (the author's own definition)"
+            rec["made"], rec["parts"], kind = "authored", authored[low], "authored"
+        else:
+            rec["definition"] = _gloss(w, pos, kind, parts, before, after, m, m.get("preserve_spelling"))
+        if kind == "respelling" or re.search(r"(.)\1\1", low):
+            rec["deviant"] = True
+            rec["intent"] = ("intentional (the author says so)" if m.get("preserve_spelling")
+                             else "not stated: may be a typo or a choice")
+            if parts and kind == "respelling":
+                rec["sound"] = sound_out(low, parts)
+                rec["also"] = _ALSO.get(low, [])
+        seen[low] = rec
+        out.append(rec)
+    # names that are only capitalised are still names; keep the list to the most used, then alphabetical
+    out.sort(key=lambda r: (-r["count"], r["word"].lower()))
+    return out[:limit]
+
+
+POOL_FILES = (("FACTS", ("datas", "facts.txt")), ("CREATURES", ("virtual", "creatures.txt")),
+              ("DICTIONARY", ("datas", "dictionary.txt")), ("PERSONA", ("virtual", "persona.txt")),
+              ("DEFINITIONS", ("datas", "definitions.txt")), ("EXPERIMENTAL", ("datas", "experimental.txt")))
+
+
+def pool_blocks(name, m):
+    t, u = m["title"], m["universe"]
+    by = m["author"] or "an unnamed author"
+    src = "the story seed %s (session.noq/dgapi/seeds/%s)" % (name, name)
+    facts = ["OUT_OF_UNIVERSE FACT (OBSERVED): \"%s\", by %s%s, is a work of fiction, planted as %s. Everything "
+             "inside it is fantasy: true only inside its theoretical universe (%s), never a statement about the real "
+             "world, real people, or anyone's real intentions." % (t, by, (", " + m["publisher"]) if m["publisher"] else "", src, u),
+             "OUT_OF_UNIVERSE FACT (OBSERVED): it has %d pages and %d words; parts with text: %s." % (
+                 m["pages"], m["words"], _clip(", ".join(dict.fromkeys(s["name"] for s in m["sections"] if not s["empty"])), 220))]
+    if m["planned_missing"]:
+        facts.append("OUT_OF_UNIVERSE FACT (OBSERVED): its contents plan parts not written yet: %s." % _clip(", ".join(m["planned_missing"]), 200))
+    if m["preserve_spelling"]:
+        facts.append("OUT_OF_UNIVERSE FACT (AUTHOR_STATED): its misspellings and grammar are intentional; quote it as written.")
+    if m.get("form"):
+        facts.append("OUT_OF_UNIVERSE FACT (INFERRED): it is %s: %s." % (
+            "an " + m["form"] if m["form"][0] in "aeiou" else "a " + m["form"], STAGES.get(m["form"], "")))
+    facts += ["IN_UNIVERSE FACT (IMAGINED; true only inside %s, as this seed tells it; a story grown from it may change it): %s"
+              % (u, f) for f in m["in_universe_facts"]]
+    creatures = ["%s: a name in %s (fiction; IMAGINED), first in %s, %d mentions." % (
+        c["name"], t, c["first_section"] or "its front matter", c["mentions"]) for c in m["characters"][:20]]
+    defs = ["SEED_TERM (AUTHOR_STATED, in-universe usage): %s = %s" % (d["word"], d["meaning"]) for d in m["author_definitions"]]
+    defs += ["SEED_TERM (IN_UNIVERSE, defined from its use in %s; INFERRED): %s (%s) = %s. As used: \"%s\"" % (
+        t, w["word"], w["pos"], w["definition"], _clip(w["context"], 120)) for w in m.get("lexicon", [])[:60]]
+    exp = ["THEORY (PROPOSED): \"%s\" may be made from %s; its meaning inside %s is to be theorized, not assumed." % (
+        w["word"], w["parts"], u) for w in m.get("lexicon", []) if w["made"] in ("compound", "blend")]
+    exp += ["THEORY (PROPOSED): \"%s\" may be a deliberate variant of \"%s\" (the author says misspellings carry meaning)." % (
+        w["word"], w["parts"]) for w in m.get("lexicon", []) if w["made"] == "respelling" and m["preserve_spelling"]]
+    exp += ["NODE (PROPOSED; the editorial heart of %s): \"%s\" at %s, line %d: %s. Expand it, reword it, reorder it, or leave it out?"
+            % (t, n["word"], n["part"], n["line"], NODE_READINGS[n["reading"]]) for n in m.get("nodes", [])[:30]]
+    mo = m.get("morals") or {}
+    exp += ["MORAL (USER_STATED in discussion, %s): %s" % (t, _clip(x, 260)) for x in m.get("discussed", [])[-6:]]
+    exp += ["MORAL (PROPOSED, %s): %s" % (t, l) for l in mo.get("lessons", [])[:4]]
+    exp += ["MORAL HYPOTHESIS (HYPOTHESIZED, %s): %s" % (t, _clip(w["text"], 300)) for w in (m.get("authorial") or {}).get("why", [])[:4]]
+    exp += ["QUESTION (PROPOSED): how might %s be written, and from whose perspective?" % p for p in m["planned_missing"][:6]]
+    exp += ["QUESTION (PROPOSED): where could the thread at \"%s\" lead?" % o["text"] for o in m["open_threads"][:4]]
+    dic = ["DEVIANT SPELLING (IN_UNIVERSE, %s; %s): %s for %s%s; %s." % (
+        t, w["intent"], w["word"], w["parts"], (", perhaps also " + ", ".join(w["also"])) if w.get("also") else "",
+        ("say it as spelled: " + w["sound"]) if m.get("preserve_spelling") else "say it as " + w["parts"])
+        for w in m.get("lexicon", []) if w.get("deviant") and w.get("sound")]
+    ch = m.get("character") or {}
+    per = []
+    if ch.get("lenses") or m.get("narrator_values"):
+        per.append("CHARACTER (IMAGINED; from the story seed %s, a personality the AI may take on, never a capability it has): "
+                   "a book character's internal monologue and imagined featureset, held to its moral list." % name)
+        per += ["MORAL (AUTHOR_STATED, %s): %s) %s" % (t, v["n"], v["text"]) for v in m.get("narrator_values", [])[:26]]
+        for k in ("harm", "loss", "becoming", "unknown", "imagined"):
+            if k in ch.get("lenses", {}):
+                per.append("LENS %s (IMAGINED): %s. As the seed shows it: \"%s\"" % (k.upper(), LENSES[k][2], ch["lenses"][k][0]))
+        per += ["PRODUCTIVE ALTERNATIVE (IMAGINED, from the seed): %s" % x for x in ch.get("productive", [])[:5]]
+    return {"FACTS": facts, "CREATURES": creatures, "DICTIONARY": dic, "DEFINITIONS": defs, "EXPERIMENTAL": exp, "PERSONA": per}
+
+
+def _replace_block(path, name, lines):
+    begin, end = "[SEED POOL: %s BEGIN]" % name, "[SEED POOL: %s END]" % name
+    try:
+        old = open(path, encoding="utf-8", errors="ignore").read()
+    except OSError:
+        old = ""
+    block = ""
+    if lines:
+        block = "\n".join([begin + " from the story seed %s; IMAGINED content is fiction" % name] + lines + [end]) + "\n"
+    i = old.find(begin)
+    if i >= 0:
+        j = old.find(end, i)
+        j = len(old) if j < 0 else old.find("\n", j) + 1 or len(old)
+        new = old[:i] + block + old[j:]
+    else:
+        new = old + ("" if not old or old.endswith("\n") else "\n") + block
+    if new != old:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + ".seedtmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(new)
+        os.replace(tmp, path)
+
+
+def pool_into(session, name, m):
+    blocks = pool_blocks(name, m)
+    written = []
+    for role, rel in POOL_FILES:
+        path = os.path.join(session, "dgapi", *rel)
+        _replace_block(path, name, blocks[role])
+        if blocks[role]:
+            written.append("%s (%d)" % (rel[-1], len(blocks[role])))
+    return written
+
+
+def dream_material(session):
+    """A passage or a described thing from the active seed, for the wake loop to dream with ("" when none)."""
+    import random
+    idx = read_index(session)
+    name = idx.get("active") or ""
+    m = _load_map(session, name) if name else None
+    if not m:
+        return ""
+    choices = [o["idea"] for o in m.get("objects", [])] + m.get("in_universe_facts", [])
+    try:
+        text = open(os.path.join(seeds_dir(session), name, "seed.txt"), encoding="utf-8").read()
+        flat = [l.strip() for l in text.splitlines() if len(l.strip()) > 50 and not l.startswith("=== page")]
+        choices += random.sample(flat, min(6, len(flat)))
+    except OSError:
+        pass
+    if not choices:
+        return ""
+    return "[Dream material from the story seed \"%s\" (IMAGINED; fiction): %s]" % (m["title"], _clip(random.choice(choices), 200))
+
+
+def objects_text(session, ref=""):
+    name = _find(session, ref)
+    if not name:
+        raise SeedError("no active seed (seed use NAME)")
+    m = _load_map(session, name) or {}
+    obs = m.get("objects", [])
+    if not obs:
+        return "[Seeds] %s describes no things the map recognised." % name
+    out = ["[Seeds] Things \"%s\" describes (ideas for the game: /seed make N there):" % m.get("title", name)]
+    out += ["  %d) %s%s" % (i, o["idea"], ("  (%s)" % o["where"]) if o["where"] else "") for i, o in enumerate(obs, 1)]
+    return "\n".join(out)
+
+
+# ── planting, choosing, listing ──────────────────────────────────────────────
+def plant(session, pdf, activate=True, known_extra=None):
+    """Map PDF into a seed. Returns (name, map). Raises SeedError if its text can't be read."""
+    _ensure(session)
+    pdf = os.path.abspath(pdf)
+    if not pdf.lower().endswith(".pdf") or not os.path.isfile(pdf):
+        raise SeedError("a story seed is a PDF file")
+    sha = _sha(pdf)
+    idx = read_index(session)
+    for name, rec in idx["seeds"].items():
+        if rec.get("sha256") == sha and os.path.isfile(os.path.join(seeds_dir(session), name, "seed.txt")):
+            if activate:
+                idx["active"] = name
+                idx["waiting"].pop(sha, None)
+                write_index(session, idx)
+            return name, _load_map(session, name)
+    pages, meta, reader = extract_pages(pdf)
+    base = _slug(os.path.splitext(os.path.basename(pdf))[0])
+    name, n = base, 2
+    while name in idx["seeds"]:
+        name = "%s_%d" % (base, n)
+        n += 1
+    d = os.path.join(seeds_dir(session), name)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "seed.txt"), "w", encoding="utf-8") as f:
+        for pi, p in enumerate(pages, 1):
+            f.write("=== page %d ===\n%s\n" % (pi, p.rstrip("\n")))
+    m = build_map(pages, meta, os.path.basename(pdf))
+    m["lexicon"] = lexicon(session, m.pop("_story", ""), m, extra_known=known_extra)
+    m["form"] = _heart_form(m)
+    if m["form"] == "editorial heart":
+        m["nodes"] = heart_nodes([l for l in "\n".join(pages).splitlines()], m["sections"], m["lexicon"], m.get("preserve_spelling"))
+    m["origin"] = "ai" if _PRODUCER in str(meta.get("Producer", "")) else "user"
+    m.update({"file": os.path.basename(pdf), "sha256": sha, "reader": reader,
+              "planted": time.strftime("%Y-%m-%d %H:%M"), "name": name})
+    with open(os.path.join(d, "seed.json"), "w", encoding="utf-8") as f:
+        json.dump(m, f, indent=1, ensure_ascii=False)
+    with open(os.path.join(d, "seed_map.txt"), "w", encoding="utf-8") as f:
+        f.write(map_text(m, name))
+    with open(os.path.join(d, "objects.txt"), "w", encoding="utf-8") as f:
+        f.write("# Things the story seed %s describes: ideas for the game to make (IMAGINED). number<TAB>idea<TAB>where\n" % name)
+        for i, o in enumerate(m.get("objects", []), 1):
+            f.write("%d\t%s\t%s\n" % (i, o["idea"].replace("\t", " "), o["where"]))
+    with open(os.path.join(d, "reactions.txt"), "w", encoding="utf-8") as f:
+        f.write("# What figures do when something happens, from the story seed %s (IMAGINED); the game reads this while\n"
+                "# the seed is active and uses its own built-in reactions otherwise. event<TAB>gesture<TAB>from\n" % name)
+        for ev, (g, src) in sorted(reactions_for(m).items()):
+            if src != "built in":
+                f.write("%s\t%s\t%s\n" % (ev, g, src.replace("\t", " ")))
+    m["pooled"] = pool_into(session, name, m)
+    with open(os.path.join(d, "seed.json"), "w", encoding="utf-8") as f:
+        json.dump(m, f, indent=1, ensure_ascii=False)
+    idx["seeds"][name] = {"title": m["title"], "file": m["file"], "sha256": sha, "planted": m["planted"],
+                          "pages": m["pages"], "words": m["words"]}
+    idx["waiting"].pop(sha, None)
+    if activate:
+        idx["active"] = name
+    write_index(session, idx)
+    try:
+        refresh_morals(session)   # this story read through every filter, and every story through this one
+        m = _load_map(session, name) or m
+    except Exception:
+        pass
+    return name, m
+
+
+def note_waiting(session, pdf, why):
+    """Remember a PDF that couldn't be read yet, so it's reported once rather than on every pass."""
+    try:
+        sha = _sha(pdf)
+    except OSError:
+        return False
+    idx = read_index(session)
+    if idx["waiting"].get(sha) == why:
+        return False
+    idx["waiting"][sha] = why
+    write_index(session, idx)
+    return True
+
+
+def _load_map(session, name):
+    try:
+        with open(os.path.join(seeds_dir(session), name, "seed.json"), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _find(session, ref):
+    idx = read_index(session)
+    names = sorted(idx["seeds"], key=lambda n: idx["seeds"][n].get("planted", ""))
+    ref = (ref or "").strip()
+    if not ref:
+        return idx["active"] or None
+    if ref.isdigit() and 1 <= int(ref) <= len(names):
+        return names[int(ref) - 1]
+    low = ref.lower()
+    for n in names:
+        if n.lower() == low or idx["seeds"][n].get("title", "").lower().strip("= ") == low.strip("= "):
+            return n
+    hits = [n for n in names if low in n.lower() or low in idx["seeds"][n].get("title", "").lower()]
+    return hits[0] if len(hits) == 1 else None
+
+
+def heart_notes(session, name):
+    try:
+        return [l.rstrip("\n") for l in open(os.path.join(seeds_dir(session), name, "heart_notes.txt"), encoding="utf-8")
+                if l.strip() and not l.startswith("#")]
+    except OSError:
+        return []
+
+
+def add_heart_note(session, text, ref=""):
+    """What the author keeps of the authorial seed (the editorial heart they didn't write out), written down beside
+    the seed (AUTHOR_STATED)."""
+    name = _find(session, ref)
+    if not name:
+        raise SeedError("no active seed (seed use NAME)")
+    text = re.sub(r"\s+", " ", text or "").strip()
+    if not text:
+        raise SeedError("seed note TEXT: what you remember of the story's editorial heart")
+    p = os.path.join(seeds_dir(session), name, "heart_notes.txt")
+    new = not os.path.isfile(p)
+    with open(p, "a", encoding="utf-8") as f:
+        if new:
+            f.write("# The author's notes on the editorial heart of %s (AUTHOR_STATED), as told to the AI.\n" % name)
+        f.write("%s  %s\n" % (time.strftime("%Y-%m-%d %H:%M"), text))
+    return name
+
+
+def forget(session, ref):
+    """Take a seed back out: its pool blocks leave the AI's files, it leaves the index, and its folder moves to
+    seeds/_to_delete/ (nothing is deleted here; the user empties that folder)."""
+    name = _find(session, ref) if (ref or "").strip() else None
+    if not name:
+        raise SeedError("seed forget NAME (seed lists them)")
+    for role, rel in POOL_FILES:
+        _replace_block(os.path.join(session, "dgapi", *rel), name, [])
+    idx = read_index(session)
+    idx["seeds"].pop(name, None)
+    if idx.get("active") == name:
+        idx["active"] = ""
+    write_index(session, idx)
+    src = os.path.join(seeds_dir(session), name)
+    if os.path.isdir(src):
+        dest_root = os.path.join(seeds_dir(session), "_to_delete")
+        os.makedirs(dest_root, exist_ok=True)
+        dest = os.path.join(dest_root, name)
+        if os.path.exists(dest):
+            dest = "%s_%d" % (dest, int(time.time()))
+        shutil.move(src, dest)
+    try:
+        refresh_morals(session)
+    except Exception:
+        pass
+    return name
+
+
+def use(session, ref):
+    idx = read_index(session)
+    if (ref or "").strip().lower() in ("off", "none", "no"):
+        idx["active"] = ""
+        write_index(session, idx)
+        return ""
+    name = _find(session, ref)
+    if not name:
+        raise SeedError("no seed called %s (seed lists them)" % ref)
+    idx["active"] = name
+    write_index(session, idx)
+    return name
+
+
+def listing(session):
+    idx = read_index(session)
+    names = sorted(idx["seeds"], key=lambda n: idx["seeds"][n].get("planted", ""))
+    builtin = "  Built in: Programmer (C++, AArch64 and x86-64 assembly: seed code; seed debug FILE)"
+    if not names:
+        return ("[Seeds] No story seeds yet. Drop a PDF into the intake's books folder (or: seed plant FILE.pdf). "
+                "Text files keep their usual intake.\n" + builtin)
+    out = ["[Seeds] Story seeds (fiction beside the training data, not in it):"]
+    for i, n in enumerate(names, 1):
+        r = idx["seeds"][n]
+        out.append("  %d) %s%s  \"%s\", %s pages, %s words, planted %s" % (
+            i, n, "  [active]" if n == idx["active"] else "", r.get("title", ""), r.get("pages", "?"),
+            r.get("words", "?"), r.get("planted", "")))
+    out.append(builtin)
+    out.append("  seed use NAME | seed off | seed map [NAME]")
+    out.append("  seed word [COUNT]  random lexical material (not a definition or fact)")
+    return "\n".join(out)
+
+
+def map_for(session, ref=""):
+    name = _find(session, ref)
+    if not name:
+        raise SeedError("no active seed (seed use NAME)" if not ref else "no seed called %s" % ref)
+    try:
+        return open(os.path.join(seeds_dir(session), name, "seed_map.txt"), encoding="utf-8").read()
+    except OSError:
+        raise SeedError("the map of %s is missing; plant its PDF again" % name)
+
+
+# ── what the chat is given ───────────────────────────────────────────────────
+_STOP = set("the a an and or but of to in on at for with from by is are was were be been it its this that these those "
+            "i you he she they we me my your his her their our what how why who where when which can could would should "
+            "will may might do does did not no so if then than there here as about into out up down just like story seed "
+            "continue continued next".split())
+
+
+def _passages(session, name, m, prompt, limit=2, width=420):
+    try:
+        text = open(os.path.join(seeds_dir(session), name, "seed.txt"), encoding="utf-8").read()
+    except OSError:
+        return []
+    words = [w for w in re.findall(r"[A-Za-z][A-Za-z'’-]{2,}", prompt.lower()) if w not in _STOP]
+    if not words:
+        return []
+    paras = [p for p in re.split(r"\n(?=\s*\S)", text) if len(p.strip()) > 40]
+    # join wrapped lines into paragraphs of a few lines each
+    chunks, cur = [], []
+    for l in text.splitlines():
+        if l.startswith("=== page "):
+            continue
+        cur.append(l)
+        if len(cur) >= 5:
+            chunks.append("\n".join(cur)); cur = []
+    if cur:
+        chunks.append("\n".join(cur))
+    scored = []
+    for c in chunks:
+        low = c.lower()
+        s = sum(low.count(w) for w in set(words))
+        if s:
+            scored.append((s, c))
+    scored.sort(key=lambda x: -x[0])
+    return [_clip(c, width) for _, c in scored[:limit]]
+
+
+def context_for(session, prompt, max_chars=2000):
+    """The block the chat is given while a seed is active ("" when none). The least important lines go first when
+    it would be too long; the rule, the form and the universe always stay."""
+    extra = "\n".join(x for x in (code_context(prompt), debug_context(session, prompt)) if x)   # the built-in programmer
+    story = _story_context(session, prompt, max_chars)
+    return "\n".join(x for x in (story, extra) if x)
+
+
+def _story_context(session, prompt, max_chars=2000):
+    idx = read_index(session)
+    name = idx.get("active") or ""
+    whys = why_context(session, prompt)
+    if not name:
+        return ("[STORY SEEDS: about the characters asked of]\n" + "\n".join(whys) + "\n[/STORY SEEDS]")[:max_chars] if whys else ""
+    m = _load_map(session, name)
+    if not m:
+        return ""
+    keep = [(0, w) for w in whys]   # (priority: lower stays longer, line)
+    keep.append((0, "SEED_RULE=" + PREAMBLE))
+    keep.append((1, "BY=" + (m["author"] or "unknown") + ("; contributors: " + ", ".join(m["contributors"]) if m["contributors"] else "")))
+    if m.get("form") == "editorial heart":
+        keep.append((0, "STAGE=an editorial heart: the written idea before its first rough draft, not a finished book; its %d "
+                        "deviant spellings are nodes the author left (a branch or alternate timeline, an unincluded "
+                        "perspective, a line to reword, a sequence still open); never correct them" % len(m.get("nodes", []))))
+    elif m.get("form"):
+        keep.append((1, "STAGE=" + m["form"] + ": " + STAGES.get(m["form"], "")))
+    ch = m.get("character") or {}
+    if ch.get("lenses") or m.get("narrator_values"):
+        keep.append((0, "PERSONA=the AI may speak as the character this seed describes: its moral list (%d values), and an "
+                        "imagined featureset it pictures but won't or can't act on (IMAGINED, never a real capability)"
+                        % len(m.get("narrator_values", []))))
+        said = prompt or ""
+        alt = (ch.get("productive") or [""])[0]
+        if _SAID_HARM_RX.search(said):
+            keep.append((0, "MORAL=what is said is a harm the character refuses: it goes against its values (%s); it would "
+                            "say so kindly and suggest something more productive, as the seed does: \"%s\""
+                            % (", ".join(ch.get("values_against_harm", [])) or "its moral list", _clip(alt, 150))))
+        if _SAID_LOSS_RX.search(said) and "loss" in ch.get("lenses", {}):
+            keep.append((0, "LOSS=the character knows loss (the seed: \"%s\") and would go to the ends of the earth to spare "
+                            "someone it" % _clip(ch["lenses"]["loss"][0], 120)))
+        if _SAID_FEAR_RX.search(said) and "unknown" in ch.get("lenses", {}):
+            keep.append((0, "FEAR=the seed pictures fear of the unknown (\"%s\"); the character helps someone through it"
+                            % _clip(ch["lenses"]["unknown"][0], 120)))
+        if _SAID_EMPATHY_RX.search(said) and "becoming" in ch.get("lenses", {}):
+            keep.append((0, "EMPATHY=in the seed one becomes another (\"%s\"); the character feels what someone goes through "
+                            "and offers advice for what seems impossible" % _clip(ch["lenses"]["becoming"][0], 120)))
+    for x in m.get("discussed", [])[-3:]:
+        keep.append((0, "USER_SAID_IT_MEANS=" + _clip(x, 220)))
+    if _ASKS_MORAL.search(prompt or "") and m.get("morals"):
+        mo = m["morals"]
+        if mo.get("lessons"):
+            keep.append((0, "MORALS=possible morals (PROPOSED): " + _clip(" | ".join(mo["lessons"][:3]), 300)))
+        for c in mo.get("contrasts", [])[:2]:
+            keep.append((0, "CONTRAST=%s shows %s where %s shows %s: %s lacks the %s %s has" % (
+                c["has"], c["virtue"], c["lacks"], c["vice"], c["lacks"], c["virtue"], c["has"])))
+        for fname, rows in mo.get("filters", [])[:2]:
+            if rows:
+                keep.append((1, "FILTER=%s: " % fname + _clip("; ".join("%s upholds %s%s" % (
+                    r_["who"], ", ".join(r_["upholds"]) or "nothing of it", (", against it with " + ", ".join(r_["against"])) if r_["against"] else "")
+                    for r_ in rows), 260)))
+    keep.append((0, "UNIVERSE=%s (talk about it as fact inside it, and as fiction outside it)" % m.get("universe", m["title"])))
+    keep.append((2, "PARTS=" + _clip(", ".join(dict.fromkeys(s["name"] for s in m["sections"] if not s["empty"])), 240)))
+    if m["planned_missing"]:
+        keep.append((2, "PLANNED_NOT_WRITTEN=" + _clip(", ".join(m["planned_missing"]), 180)))
+    if m["open_threads"]:
+        keep.append((3, "OPEN_THREADS=" + _clip("; ".join(o["text"] for o in m["open_threads"][:5]), 200)))
+    n = m["narration"]
+    shifts = sum(len(s.get("shifts", [])) for s in m["sections"])
+    keep.append((3, "NARRATION=%s overall; %d shifts of person within parts" % (n["dominant"] or "unclear", shifts)))
+    if m.get("timing"):
+        paces = {}
+        for t in m["timing"]:
+            paces[t["pace"]] = paces.get(t["pace"], 0) + 1
+        keep.append((4, ("TIMING=the author's formatting is deliberate: … trails off, !! and CAPITALS are loud, a lone line "
+                         "is a long pause, a line broken mid-sentence is a breath; parts: " + ", ".join("%d %s" % (v, k) for k, v in paces.items()))
+                     if m.get("deliberate_format") else "TIMING=ordinary punctuation pauses only (the author doesn't say the formatting is deliberate)"))
+    dev = [w["word"] for w in m.get("lexicon", []) if w.get("deviant")]
+    if dev:
+        keep.append((4, "DEVIANT_SPELLINGS=%s (%s)" % (", ".join(dev[:8]), "intentional, the author says; quote them as written"
+                                                       if m.get("preserve_spelling") else "intent not stated; may be typos")))
+    if m["author_intentions"]:
+        keep.append((5, "AUTHOR_SAYS=" + _clip(" | ".join(m["author_intentions"][:3]), 220)))
+    if m["characters"]:
+        keep.append((3, "NAMES=" + ", ".join(c["name"] for c in m["characters"][:10])))
+    if m["narrator_values"]:
+        keep.append((6, "NARRATOR_VALUES=%d stated (e.g. %s)" % (len(m["narrator_values"]), _clip(m["narrator_values"][0]["text"], 80))))
+    # the words of the prompt the seed defines
+    asked = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", prompt or "")}
+    for w in m.get("lexicon", []):
+        if w["word"].lower() in asked:
+            keep.append((1, "DEFINED=%s (%s): %s" % (w["word"], w["pos"], w["definition"])))
+    for n in heart_notes(session, name)[-4:]:
+        keep.append((1, "AUTHOR_NOTE=" + _clip(n, 220)))
+    keep.append((1, "CONTINUATIONS=theories about how it might go on are PROPOSED or IMAGINED, never part of the seed; a story "
+                    "grown from a seed often becomes a completely different story, so they needn't stay true to its events"))
+    for p in _passages(session, name, m, prompt):
+        keep.append((5, "PASSAGE=" + p))
+    head, tail = "[STORY SEED: %s, active]" % m["title"], "[/STORY SEED]"
+    while True:
+        out = "\n".join([head] + [l for _, l in keep] + [tail])
+        if len(out) <= max_chars or len(keep) <= 3:
+            return out[:max_chars]
+        worst = max(range(len(keep)), key=lambda k: (keep[k][0], k))
+        keep.pop(worst)
+
+
+# ── built-in authorial seeds: the programmer ─────────────────────────────────
+# Derek: "then one of the built in authotorial seeds can be one that enables programming type logics, for generating
+# code examples, like one for C++, or ASM. for example." A built-in seed needs no PDF: it is AutoKernel's own, always
+# there. The programmer is a character whose moral list is a coder's, and whose featureset is its languages, each with
+# rules, a build command and examples that compile. Asked for code, the chat is given the language's section and the
+# example closest to the request, whatever story seed is active. Unlike a story's editorial heart, code is spelled and
+# formatted correctly from its first draft: in code a deviation is a bug, not a reference.
+BUILTIN_SEEDS = {
+    "Programmer": {
+        "title": "The Programmer (a built-in authorial seed)",
+        "values": [
+            "Code is spelled and formatted correctly from its first draft: unlike a story's editorial heart, a deviation in code is a bug, not a reference.",
+            "An example compiles and runs as it stands, with the command that builds it.",
+            "Clear before clever: names say what things are, and each step is explained where it isn't obvious.",
+            "No undefined behaviour: memory is owned, bounds are checked, nothing is used after it is freed.",
+            "Every resource is released, and every error is handled or reported, never ignored.",
+            "Examples teach how things work; they never attack, exploit or harm a system or its users.",
+            "Say which platform and toolchain an example is for; assembly in particular belongs to one machine.",
+            "Small first: the shortest example that shows the idea, then the next step.",
+        ],
+        "languages": {
+            "cpp": {
+                "name": "C++ (C++17)",
+                "asks": r"\bc\+\+|\bcpp\b|\bcxx\b",
+                "featureset": ["the standard library: strings, containers, algorithms, smart pointers",
+                               "RAII: objects that release what they hold when they go out of scope",
+                               "error handling with return values or exceptions, chosen and said",
+                               "building with g++ or clang++ and warnings on"],
+                "rules": ["#include what is used", "prefer std::string, std::vector and std::unique_ptr to raw buffers and new/delete",
+                          "const where nothing changes", "main returns 0 on success, non-zero on failure"],
+                "build": "g++ -std=c++17 -Wall -Wextra -O2 FILE.cpp -o PROGRAM   (or clang++ with the same flags)",
+                "examples": [
+                    {"title": "hello, and reading a name", "file": "hello.cpp", "code": r"""#include <iostream>
+#include <string>
+
+int main() {
+    std::string name;
+    std::cout << "Your name: ";
+    if (!std::getline(std::cin, name) || name.empty()) {
+        name = "there";                      // nothing typed: a friendly default
+    }
+    std::cout << "Hello, " << name << "!\n";
+    return 0;
+}
+"""},
+                    {"title": "reading a file line by line, with errors handled (RAII)", "file": "lines.cpp", "code": r"""#include <fstream>
+#include <iostream>
+#include <string>
+
+int main(int argc, char* argv[]) {
+    if (argc != 2) {
+        std::cerr << "usage: " << argv[0] << " FILE\n";
+        return 1;
+    }
+    std::ifstream in(argv[1]);              // closed by itself when it goes out of scope
+    if (!in) {
+        std::cerr << "can't open " << argv[1] << "\n";
+        return 1;
+    }
+    std::string line;
+    std::size_t count = 0;
+    while (std::getline(in, line)) {
+        ++count;
+        std::cout << count << ": " << line << "\n";
+    }
+    return 0;
+}
+"""},
+                    {"title": "a vector, a struct and an algorithm (sorting by a field)", "file": "sort.cpp", "code": r"""#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Orb {
+    std::string name;
+    double size;                             // feet across
+};
+
+int main() {
+    std::vector<Orb> orbs{{"dirt", 0.725}, {"grass", 0.725}, {"heart", 0.3}};
+    std::sort(orbs.begin(), orbs.end(),
+              [](const Orb& a, const Orb& b) { return a.size < b.size; });
+    for (const Orb& o : orbs) {
+        std::cout << o.name << " " << o.size << " ft\n";
+    }
+    return 0;
+}
+"""},
+                    {"title": "owning memory with std::unique_ptr (no new/delete by hand)", "file": "owner.cpp", "code": r"""#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Character {
+public:
+    explicit Character(std::string name) : name_(std::move(name)) {}
+    void speak() const { std::cout << name_ << " says hello\n"; }
+private:
+    std::string name_;
+};
+
+int main() {
+    std::vector<std::unique_ptr<Character>> cast;
+    cast.push_back(std::make_unique<Character>("Julia"));
+    cast.push_back(std::make_unique<Character>("Jerry"));
+    for (const auto& c : cast) {
+        c->speak();
+    }
+    return 0;                                // each Character is freed here, by its unique_ptr
+}
+"""},
+                ],
+            },
+            "asm-arm64-macos": {
+                "name": "Assembly: AArch64 (ARM64) on macOS, Apple silicon",
+                "asks": r"\b(arm64|aarch64|apple silicon|m[1-9]\\b|arm assembly|asm.*mac|mac.*asm|assembly.*mac)",
+                "featureset": ["registers x0-x30 (w0-w30 their low halves), sp; arguments in x0-x7, the result in x0",
+                               "system calls: number in x16, svc #0x80 (write is 4, exit is 1)",
+                               "addresses with adrp/add and @PAGE/@PAGEOFF; symbols start with _",
+                               "functions called from C: save x29/x30 when calling others, ret to return"],
+                "rules": ["keep sp 16-byte aligned", "start a C-visible symbol with an underscore (_main, _add)",
+                          "say it's for macOS on Apple silicon: Linux AArch64 differs (svc #0, x8, no underscore)"],
+                "build": "clang -arch arm64 FILE.s -o PROGRAM   (a function: clang -arch arm64 caller.c FILE.s -o PROGRAM)",
+                "examples": [
+                    {"title": "hello world with system calls", "file": "hello_arm64_macos.s", "code": r"""// Hello from AArch64 on macOS. Build: clang -arch arm64 hello_arm64_macos.s -o hello
+        .global _main
+        .p2align 2
+_main:
+        mov     x0, #1                  // file descriptor 1: standard output
+        adrp    x1, msg@PAGE            // the message's address, in two steps
+        add     x1, x1, msg@PAGEOFF
+        mov     x2, #msg_len            // how many bytes
+        mov     x16, #4                 // system call 4: write
+        svc     #0x80
+        mov     x0, #0                  // exit status 0
+        mov     x16, #1                 // system call 1: exit
+        svc     #0x80
+
+        .data
+msg:    .ascii  "Hello from AArch64\n"
+        .set    msg_len, . - msg
+"""},
+                    {"title": "a function C can call (add two numbers)", "file": "add_arm64_macos.s", "code": r"""// long add(long a, long b): a in x0, b in x1, the result back in x0.
+// Build with a C caller: clang -arch arm64 caller.c add_arm64_macos.s -o add
+//   caller.c:  #include <stdio.h>
+//              long add(long a, long b);
+//              int main(void) { printf("%ld\n", add(40, 2)); return 0; }
+        .global _add
+        .p2align 2
+_add:
+        add     x0, x0, x1
+        ret
+"""},
+                ],
+            },
+            "asm-x86_64-linux": {
+                "name": "Assembly: x86-64 on Linux (GNU as, Intel syntax)",
+                "asks": r"\b(x86|x86-64|x86_64|amd64|intel|nasm|linux.*asm|asm.*linux|assembly.*linux)",
+                "featureset": ["registers rax, rbx, rcx, rdx, rsi, rdi, rbp, rsp, r8-r15; arguments rdi, rsi, rdx, rcx, r8, r9; result rax",
+                               "system calls: number in rax, arguments rdi, rsi, rdx, then syscall (write is 1, exit is 60)",
+                               "RIP-relative addresses: lea rsi, [rip + msg]",
+                               "functions called from C follow the System V ABI: ret to return"],
+                "rules": ["say which syntax (Intel here, with .intel_syntax noprefix) and which assembler",
+                          "keep rsp 16-byte aligned before a call", "it's Linux: macOS on Intel numbers system calls differently"],
+                "build": "gcc -nostdlib -static FILE.s -o PROGRAM   (a function: gcc caller.c FILE.s -o PROGRAM)",
+                "examples": [
+                    {"title": "hello world with system calls", "file": "hello_x86_64_linux.s", "code": r"""# Hello from x86-64 on Linux. Build: gcc -nostdlib -static hello_x86_64_linux.s -o hello
+        .intel_syntax noprefix
+        .global _start
+        .text
+_start:
+        mov     rax, 1                  # system call 1: write
+        mov     rdi, 1                  # file descriptor 1: standard output
+        lea     rsi, [rip + msg]        # the message's address
+        mov     rdx, OFFSET msg_len     # how many bytes
+        syscall
+        mov     rax, 60                 # system call 60: exit
+        xor     edi, edi                # exit status 0
+        syscall
+
+        .data
+msg:    .ascii  "Hello from x86-64\n"
+        .set    msg_len, . - msg
+        .section .note.GNU-stack,"",@progbits
+"""},
+                    {"title": "a function C can call (add two numbers)", "file": "add_x86_64_linux.s", "code": r"""# long add(long a, long b): a in rdi, b in rsi, the result in rax (System V ABI).
+# Build with a C caller: gcc caller.c add_x86_64_linux.s -o add
+#   caller.c:  #include <stdio.h>
+#              long add(long a, long b);
+#              int main(void) { printf("%ld\n", add(40, 2)); return 0; }
+        .intel_syntax noprefix
+        .global add
+        .text
+add:
+        lea     rax, [rdi + rsi]
+        ret
+        .section .note.GNU-stack,"",@progbits
+"""},
+                ],
+            },
+        },
+    },
+}
+_ASKS_CODE = re.compile(r"\b(code|program|function|example|snippet|implement|compile|source|assembly|asm|class|struct|"
+                        r"loop|syscall|write (?:a|an|me|some)|how do i (?:write|make|print|read))\b", re.I)
+
+
+def builtin_text(name):
+    b = BUILTIN_SEEDS[name]
+    out = [b["title"], "Built in: AutoKernel's own authorial seed (no PDF). A character whose moral list is a coder's and whose",
+           "featureset is its languages.", "", "Its moral list:"]
+    out += ["%d) %s" % (i, v) for i, v in enumerate(b["values"], 1)]
+    for key, L in b["languages"].items():
+        out += ["", "== %s  (seed code %s)" % (L["name"], key), "Featureset:"]
+        out += ["  - " + f for f in L["featureset"]]
+        out += ["Rules:"] + ["  - " + r_ for r_ in L["rules"]] + ["Build: " + L["build"]]
+        for i, e in enumerate(L["examples"], 1):
+            out += ["", "-- example %d: %s (%s)" % (i, e["title"], e["file"]), e["code"].rstrip()]
+    return "\n".join(out) + "\n"
+
+
+def ensure_builtin(session):
+    """The built-in seeds' text in seeds/built-in/ (refreshed when AutoKernel's own text changes)."""
+    for name in BUILTIN_SEEDS:
+        d = os.path.join(seeds_dir(session), "built-in", name)
+        try:
+            os.makedirs(d, exist_ok=True)
+            txt = builtin_text(name)
+            p = os.path.join(d, "seed.txt")
+            if not os.path.isfile(p) or open(p, encoding="utf-8").read() != txt:
+                with open(p, "w", encoding="utf-8") as f:
+                    f.write(txt)
+            for L in BUILTIN_SEEDS[name]["languages"].values():
+                for e in L["examples"]:
+                    ep = os.path.join(d, "examples", e["file"])
+                    os.makedirs(os.path.dirname(ep), exist_ok=True)
+                    if not os.path.isfile(ep) or open(ep, encoding="utf-8").read() != e["code"]:
+                        with open(ep, "w", encoding="utf-8") as f:
+                            f.write(e["code"])
+        except OSError:
+            pass
+
+
+def code_language(prompt):
+    for name, b in BUILTIN_SEEDS.items():
+        for key, L in b["languages"].items():
+            if re.search(L["asks"], prompt or "", re.I):
+                return name, key
+    if re.search(r"\b(assembly|asm)\b", prompt or "", re.I):   # assembly, no machine named: this Mac's, if it's Apple silicon
+        import platform
+        return "Programmer", ("asm-arm64-macos" if platform.machine() in ("arm64", "aarch64") and sys.platform == "darwin"
+                              else "asm-x86_64-linux")
+    return None, None
+
+
+def code_context(prompt, max_chars=1800):
+    """The programmer's section for a request for code ("" when it isn't one, or names no language it has)."""
+    if not _ASKS_CODE.search(prompt or ""):
+        return ""
+    name, key = code_language(prompt)
+    if not key:
+        return ""
+    b = BUILTIN_SEEDS[name]
+    L = b["languages"][key]
+    words = {w for w in re.findall(r"[a-z]{3,}", (prompt or "").lower())}
+    ex = max(L["examples"], key=lambda e: len(words & set(re.findall(r"[a-z]{3,}", (e["title"] + " " + e["code"]).lower()))))
+    head = ["[BUILT-IN SEED: %s, for %s]" % (b["title"], L["name"]),
+            "CODE_CHARACTER=" + " ".join(b["values"][:2] + b["values"][3:6]),
+            "FEATURESET=" + "; ".join(L["featureset"]),
+            "RULES=" + "; ".join(L["rules"]),
+            "BUILD=" + L["build"],
+            "EXAMPLE (%s, %s)=" % (ex["title"], ex["file"])]
+    tail = "[/BUILT-IN SEED]"
+    room = max_chars - len("\n".join(head)) - len(tail) - 2
+    code = ex["code"] if len(ex["code"]) <= room else ex["code"][:max(0, room - 20)] + "\n... (seed code shows it all)"
+    return "\n".join(head) + "\n" + code.rstrip() + "\n" + tail
+
+
+# ── debugging with the programmer seed ──────────────────────────────────────
+# Derek: "those enable it to debug a C++ file, or debug an asm file, and to generate its own code too eventuallly."
+# seed debug FILE builds a C++ or assembly file with the toolchain its code belongs to (only compiling or assembling:
+# a file is never run) and lays each message beside the programmer's rule it touches; the report goes to the chat
+# when the user asks about errors or a fix. Code in the AI's own replies is checked the same way, and every result is
+# kept (attempts.log) as experience for writing its own code.
+RULE_HINTS = (
+    (r"not declared|undeclared|no member named|unknown type name|does not name a type|implicit declaration",
+     "#include what is used, and declare before use"),
+    (r"unused (variable|parameter|function)", "clear before clever: remove what isn't used, or say why it's there"),
+    (r"uninitiali[sz]ed|may be used uninitiali[sz]ed|out of bounds|array subscript|use after|dangling|null pointer",
+     "no undefined behaviour: initialize, check bounds, don't use what's freed"),
+    (r"different signedness|comparison of integers of different signs|narrowing|conversion", "say what type is meant; don't let a conversion surprise"),
+    (r"control reaches end|no return statement|non-void function does not return", "every path returns what the function promises"),
+    (r"ignoring return value|warn_unused_result|nodiscard", "every error is handled or reported, never ignored"),
+    (r"unknown instruction|invalid instruction|invalid operand|unrecognized instruction|no such instruction|unknown mnemonic",
+     "assembly belongs to one machine: check the platform and syntax (AArch64 vs x86-64, Intel vs AT&T, macOS vs Linux)"),
+    (r"alignment|misaligned|unaligned", "keep the stack 16-byte aligned"),
+    (r"undefined symbol|undefined reference|symbol not found", "on macOS a C-visible symbol starts with _ ; on Linux it doesn't"),
+    (r"expected ';'|expected '\)'|expected '}'|expected expression|expected unqualified-id|stray", "code is spelled and formatted correctly: a missing or extra character"),
+)
+
+
+def _asm_flavor(code):
+    if re.search(r"svc\s+#0x80|@PAGE|\bx16\b", code) or (re.search(r"\b[xw]\d+\b", code) and "_main" in code):
+        return "arm64-macos"
+    if re.search(r"\b[xw](?:[0-9]|[12][0-9]|30)\b", code) and re.search(r"\bsvc\s+#0\b|\bx8\b", code):
+        return "arm64-linux"
+    if re.search(r"^\s*(section|global|extern|bits)\s", code, re.I | re.M) and not re.search(r"^\s*\.", code, re.M):
+        return "nasm"
+    return "x86_64-gnu"
+
+
+def _build_cmd(path, code):
+    ext = os.path.splitext(path)[1].lower()
+    out = os.path.join(os.path.dirname(os.path.abspath(path)), ".seeds_check.o")
+    if ext in (".cpp", ".cc", ".cxx", ".c++", ".hpp", ".hh", ".h"):
+        cxx = shutil.which("clang++") or shutil.which("g++") or shutil.which("c++")
+        if not cxx:
+            return None, "no C++ compiler here (clang++ or g++; on a Mac: xcode-select --install)", "C++"
+        return [cxx, "-std=c++17", "-Wall", "-Wextra", "-fsyntax-only"] + (["-x", "c++"] if ext in (".h", ".hpp", ".hh") else []) + [path], None, "C++"
+    if ext in (".c",):
+        cc = shutil.which("clang") or shutil.which("gcc") or shutil.which("cc")
+        return ([cc, "-std=c11", "-Wall", "-Wextra", "-fsyntax-only", path] if cc else None), (None if cc else "no C compiler here"), "C"
+    flavor = _asm_flavor(code)
+    clang = shutil.which("clang")
+    if flavor == "nasm":
+        nasm = shutil.which("nasm")
+        fmt = "macho64" if sys.platform == "darwin" else "elf64"
+        return ([nasm, "-f", fmt, path, "-o", out] if nasm else None), (None if nasm else "no nasm here"), "NASM x86-64"
+    if flavor == "arm64-macos":
+        if sys.platform == "darwin" and clang:
+            return [clang, "-arch", "arm64", "-c", path, "-o", out], None, "AArch64 macOS assembly"
+        return ([clang, "--target=arm64-apple-macos", "-c", path, "-o", out] if clang else None), \
+            (None if clang else "no AArch64 assembler here (clang)"), "AArch64 macOS assembly"
+    if flavor == "arm64-linux":
+        gcc = shutil.which("aarch64-linux-gnu-gcc")
+        if gcc:
+            return [gcc, "-c", path, "-o", out], None, "AArch64 Linux assembly"
+        return ([clang, "--target=aarch64-linux-gnu", "-c", path, "-o", out] if clang else None), \
+            (None if clang else "no AArch64 assembler here"), "AArch64 Linux assembly"
+    if clang:
+        return [clang, "--target=x86_64-linux-gnu", "-c", path, "-o", out], None, "x86-64 GNU assembly"
+    gcc = shutil.which("gcc") or shutil.which("as")
+    return ([gcc, "-c", path, "-o", out] if gcc else None), (None if gcc else "no x86-64 assembler here"), "x86-64 GNU assembly"
+
+
+def _programmer_dir(session):
+    return os.path.join(seeds_dir(session), "built-in", "Programmer")
+
+
+def debug_file(session, path, record=True):
+    """Build a C++ or assembly file (never run it). Returns the report text."""
+    path = os.path.abspath(os.path.expanduser(path))
+    if not os.path.isfile(path):
+        raise SeedError("no file %s" % path)
+    code = open(path, encoding="utf-8", errors="replace").read()
+    cmd, missing, kind = _build_cmd(path, code)
+    if not cmd:
+        return "[Seeds] %s: can't check it here: %s." % (os.path.basename(path), missing)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+        msgs, rc = (res.stdout + res.stderr).strip(), res.returncode
+    except (OSError, subprocess.SubprocessError) as e:
+        return "[Seeds] %s: the check couldn't run: %s" % (os.path.basename(path), e)
+    finally:
+        o = os.path.join(os.path.dirname(path), ".seeds_check.o")
+        if os.path.isfile(o):
+            try:
+                os.remove(o)
+            except OSError:
+                pass
+    lines = [l for l in msgs.splitlines() if l.strip()]
+    diag = [l for l in lines if re.search(r"\b(error|warning)\b", l, re.I)]
+    out = ["[Seeds] %s, checked as %s with %s (built only, never run):" % (os.path.basename(path), kind, os.path.basename(cmd[0]))]
+    if rc == 0 and not diag:
+        out.append("  It builds cleanly: no errors, no warnings.")
+    else:
+        out.append("  %d error(s), %d warning(s)." % (sum(1 for l in diag if re.search(r"\berror\b", l, re.I)),
+                                                    sum(1 for l in diag if re.search(r"\bwarning\b", l, re.I))))
+        shown = 0
+        for l in (diag or lines)[:12]:
+            hint = next((h for rx, h in RULE_HINTS if re.search(rx, l, re.I)), "")
+            out.append("  " + _clip(l.replace(os.path.dirname(path) + os.sep, ""), 200))
+            if hint:
+                out.append("      rule: " + hint)
+            shown += 1
+        if len(diag or lines) > shown:
+            out.append("  (%d more)" % (len(diag or lines) - shown))
+    report = "\n".join(out)
+    if record:
+        try:
+            d = _programmer_dir(session)
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, "debug_last.txt"), "w", encoding="utf-8") as f:
+                f.write("%s\n%s\n" % (time.strftime("%Y-%m-%d %H:%M"), report))
+            with open(os.path.join(d, "attempts.log"), "a", encoding="utf-8") as f:
+                f.write("%s  %s  %s  %s\n" % (time.strftime("%Y-%m-%d %H:%M"), kind, os.path.basename(path),
+                                              "builds" if rc == 0 and not diag else "%d message(s)" % len(diag or lines)))
+        except OSError:
+            pass
+    return report
+
+
+_FENCE = re.compile(r"```\s*([A-Za-z0-9+#_-]*)\s*\n(.*?)```", re.S)
+
+
+def check_reply_code(session, reply):
+    """C++ or assembly in a reply the AI wrote, checked as seed debug would: a line for the chat, or ""."""
+    found = []
+    for lang, code in _FENCE.findall(reply or ""):
+        l = lang.lower()
+        if l in ("cpp", "c++", "cxx", "cc"):
+            found.append((".cpp", code))
+        elif l in ("asm", "s", "assembly", "nasm", "gas", "arm64", "aarch64", "x86", "x86_64"):
+            found.append((".s", code))
+        elif not l and re.search(r"#include\s*<|std::", code):
+            found.append((".cpp", code))
+        elif not l and re.search(r"^\s*(mov|svc|syscall|ret|adrp|lea)\b", code, re.M):
+            found.append((".s", code))
+    if not found:
+        return ""
+    import tempfile
+    out = []
+    for i, (ext, code) in enumerate(found[:3], 1):
+        d = tempfile.mkdtemp(prefix="seedcode")
+        p = os.path.join(d, "reply_%d%s" % (i, ext))
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(code)
+        rep = debug_file(session, p, record=True)
+        out.append(rep.replace("[Seeds] reply_%d%s" % (i, ext), "[Seeds] The %s in that reply" % ("C++" if ext == ".cpp" else "assembly")))
+        shutil.rmtree(d, ignore_errors=True)
+    return "\n".join(out)
+
+
+_ASKS_DEBUG = re.compile(r"\b(debug|fix|error|errors|warning|warnings|bug|broken|won'?t (?:build|compile)|doesn'?t (?:build|compile))\b", re.I)
+
+
+def debug_context(session, prompt, max_age_s=3600):
+    if not _ASKS_DEBUG.search(prompt or ""):
+        return ""
+    p = os.path.join(_programmer_dir(session), "debug_last.txt")
+    try:
+        if time.time() - os.path.getmtime(p) > max_age_s:
+            return ""
+        txt = open(p, encoding="utf-8").read().strip().splitlines()
+    except OSError:
+        return ""
+    return "[LAST DEBUG REPORT (seed debug)]\n" + "\n".join(txt[1:16]) + "\n[/LAST DEBUG REPORT]"
+
+
+def code_command(rest):
+    """seed code [LANG [N]]"""
+    parts = rest.split()
+    b = BUILTIN_SEEDS["Programmer"]
+    if len(parts) == 1:
+        lines = ["[Seeds] The built-in programmer seed (%d values; no PDF needed). Languages:" % len(b["values"])]
+        for key, L in b["languages"].items():
+            lines.append("  %s: %s, %d examples" % (key, L["name"], len(L["examples"])))
+        lines.append("  seed code LANG shows one; seed code LANG N prints its example N. Asking for code brings it in by itself.")
+        return "\n".join(lines)
+    key = next((k for k in b["languages"] if k == parts[1].lower() or re.search(b["languages"][k]["asks"], parts[1], re.I)), None)
+    if not key:
+        raise SeedError("no built-in language %s (seed code lists them)" % parts[1])
+    L = b["languages"][key]
+    if len(parts) >= 3 and parts[2].isdigit():
+        n = int(parts[2])
+        if not 1 <= n <= len(L["examples"]):
+            raise SeedError("%s has examples 1 to %d" % (key, len(L["examples"])))
+        e = L["examples"][n - 1]
+        return "[Seeds] %s, example %d: %s (%s)\n%s" % (L["name"], n, e["title"], e["file"], e["code"].rstrip())
+    lines = ["[Seeds] %s" % L["name"], "Featureset:"] + ["  - " + f for f in L["featureset"]]
+    lines += ["Rules:"] + ["  - " + r_ for r_ in L["rules"]] + ["Build: " + L["build"], "Examples:"]
+    lines += ["  %d) %s (%s)" % (i, e["title"], e["file"]) for i, e in enumerate(L["examples"], 1)]
+    return "\n".join(lines)
+
+
+# ── the chat's "seed" command ────────────────────────────────────────────────
+def command(session, text, emit=print):
+    """Handle 'seed ...' typed into the chat. Returns True if it was a seed command."""
+    ensure_builtin(session)
+    t = (text or "").strip()
+    m = re.match(r"(?i)^seeds?\b\s*(.*)$", t)
+    if not m:
+        return False
+    rest = m.group(1).strip()
+    try:
+        if not rest or rest.lower() in ("list", "ls", "?", "help"):
+            emit(listing(session))
+        elif re.match(r"(?i)^(?:random[- ]?)?word(?:s)?(?:\s+\d+)?$", rest):
+            parts = rest.split()
+            count = next((p for p in reversed(parts) if p.isdigit()), "1")
+            emit("[Seeds] Random word(s): " + " ".join(random_words(count)))
+        elif rest.lower().startswith("map"):
+            emit(map_for(session, rest[3:].strip()))
+        elif rest.lower().startswith(("objects", "things", "ideas")):
+            emit(objects_text(session, rest.split(None, 1)[1] if len(rest.split(None, 1)) > 1 else ""))
+        elif rest.lower().startswith(("acts", "actions", "gestures", "reactions")):
+            mm = _active_map(session)
+            rx = reactions_for(mm)
+            lines = ["[Seeds] Reactions (event -> gesture), %s:" % ("the active seed's where it has one, else built in" if mm else "built in (no seed active)")]
+            lines += ["  %-10s -> %s%s" % (e, g, "" if src == "built in" else "  (" + _clip(src, 80) + ")") for e, (g, src) in sorted(rx.items())]
+            if mm and mm.get("actions"):
+                lines.append("  The seed's own words for gestures: " + ", ".join(sorted({'"%s" (%s)' % (a["word"], a["gesture"]) for a in mm["actions"]})))
+            emit("\n".join(lines))
+        elif rest.lower().startswith("morals") or rest.lower() == "moral":
+            arg = rest.split(None, 1)[1] if len(rest.split(None, 1)) > 1 else ""
+            mt = re.match(r"(?i)^(.*?)\s+through\s+(.+)$", arg)
+            emit(morals_for(session, mt.group(1).strip() if mt else arg, mt.group(2).strip() if mt else "").rstrip())
+        elif rest.lower().split()[0] == "code":
+            emit(code_command(rest))
+        elif rest.lower().startswith("debug "):
+            emit(debug_file(session, rest[6:].strip().strip("'\"")))
+        elif rest.lower().startswith("edit"):
+            mt = re.match(r"(?i)^edit\s+(on|off)\s*(.*)$", rest)
+            if not mt:
+                raise SeedError("seed edit on NAME | seed edit off NAME")
+            nm = _find(session, mt.group(2).strip())
+            if not nm:
+                raise SeedError("no seed called %s" % mt.group(2).strip() if mt.group(2).strip() else "no active seed")
+            n = set_editing(session, nm, mt.group(1).lower() == "on")
+            emit(("[Seeds] Our discussion can add to the authorial seed of %s now%s; your PDF itself stays as it is." % (
+                nm, (" (%d remark%s added)" % (n, "" if n == 1 else "s")) if n else ""))
+                 if mt.group(1).lower() == "on" else "[Seeds] Editing is off for %s's authorial seed." % nm)
+        elif rest.lower().startswith("export"):
+            dest = export_authorial(session, rest[6:].strip())
+            emit("[Seeds] Its authorial seed, as a PDF I made: %s (dropped back into the intake, it's known as mine, so "
+                 "our discussions can add to it)." % dest)
+        elif rest.lower().startswith("authorial"):
+            arg = rest[9:].strip()
+            nm = _find(session, arg)
+            if not nm:
+                raise SeedError("no active seed (seed use NAME)" if not arg else "no seed called %s" % arg)
+            p_ = os.path.join(seeds_dir(session), nm, "authorial_seed.txt")
+            if not os.path.isfile(p_):
+                refresh_morals(session)
+            emit(open(p_, encoding="utf-8").read().rstrip())
+        elif rest.lower().startswith("filter"):
+            arg = rest[6:].strip()
+            idx = read_index(session)
+            if not arg:
+                emit("[Seeds] Character filter: %s. (seed filter NAME chooses a seed with a moral list; seed filter off: every one)"
+                     % (idx.get("filter") or "every seed with a moral list, else the built-in values"))
+            else:
+                fname = "" if arg.lower() in ("off", "none", "all") else _find(session, arg)
+                if arg.lower() not in ("off", "none", "all") and not fname:
+                    raise SeedError("no seed called %s" % arg)
+                idx["filter"] = fname or ""
+                write_index(session, idx)
+                refresh_morals(session)
+                emit("[Seeds] Stories are read through %s first." % (fname or "every character filter"))
+        elif rest.lower().startswith("forget"):
+            name = forget(session, rest[6:].strip())
+            emit("[Seeds] %s is out of the AI's files and the chat; its folder is in seeds/_to_delete/ (the PDF itself "
+                 "stays in the intake's processed folder)." % name)
+        elif rest.lower().startswith("note ") or rest.lower() == "notes":
+            if rest.lower() == "notes":
+                name = _find(session, "")
+                notes = heart_notes(session, name) if name else []
+                emit("[Seeds] The author's notes on its editorial heart:\n" + "\n".join("  " + n for n in notes)
+                     if notes else "[Seeds] No notes yet: seed note TEXT writes down what you remember of its editorial heart.")
+            else:
+                name = add_heart_note(session, rest[5:])
+                emit("[Seeds] Noted with %s: kept as the author's own words about its editorial heart." % name)
+        elif rest.lower().startswith("read"):
+            arg = rest[4:].strip()
+            aloud = bool(re.search(r"\baloud\b", arg, re.I))
+            arg = re.sub(r"(?i)\baloud\b", "", arg).strip()
+            read_part(session, arg, aloud=aloud, emit=emit)
+        elif rest.lower() in ("off", "none"):
+            use(session, "off")
+            emit("[Seeds] No seed in the chat's context now. (seed use NAME brings one back.)")
+        elif rest.lower().startswith("use "):
+            name = use(session, rest[4:].strip())
+            emit("[Seeds] %s is active: its map and the passages that bear on what you ask go into the chat's context." % name)
+        elif rest.lower().startswith("plant "):
+            path = os.path.expanduser(rest[6:].strip().strip("'\""))
+            name, mp = plant(session, path)
+            emit(planted_message(name, mp))
+        else:
+            return False
+    except SeedError as e:
+        emit("[Seeds] " + str(e))
+    return True
+
+
+def planted_message(name, m):
+    written = sum(1 for s in m["sections"] if not s["empty"])
+    msg = ("[Seeds] Planted \"%s\" as the story seed %s: %d pages, %d parts with text%s%s. It's kept whole beside the "
+           "training data, not in it, and is active now (seed map shows its map; seed off sets it aside)." % (
+               m["title"], name, m["pages"], written,
+               (", %d planned in its contents but not written yet" % len(m["planned_missing"])) if m["planned_missing"] else "",
+               ", its spelling kept as written (the author says it's intentional)" if m["preserve_spelling"] else ""))
+    return msg
+
+
+def main(argv):
+    session = None
+    if "--session" in argv:
+        i = argv.index("--session")
+        session = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+    session = session or os.path.abspath(os.path.join(HERE, os.pardir, os.pardir))
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    try:
+        if argv[0] == "plant" and len(argv) > 1:
+            name, m = plant(session, argv[1])
+            print(planted_message(name, m))
+        elif argv[0] == "list":
+            print(listing(session))
+        elif argv[0] == "map":
+            print(map_for(session, argv[1] if len(argv) > 1 else ""), end="")
+        elif argv[0] == "use" and len(argv) > 1:
+            print(use(session, argv[1]) or "No seed is active.")
+        elif argv[0] == "off":
+            use(session, "off")
+        elif argv[0] == "dream":
+            print(dream_material(session))
+        elif argv[0] in ("word", "random-word", "random_word"):
+            count = argv[1] if len(argv) > 1 else "1"
+            print(" ".join(random_words(count)))
+        elif argv[0] == "objects":
+            print(objects_text(session, argv[1] if len(argv) > 1 else ""))
+        elif argv[0] == "context" and len(argv) > 1:
+            print(context_for(session, " ".join(argv[1:])))
+        else:
+            print(__doc__)
+            return 1
+    except SeedError as e:
+        print("Seeds: " + str(e), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+AK_SEEDS_PY
+    chmod 755 "$dir/create_image.py" "$dir/create_text.py" "$dir/handwriting.py" "$dir/ensemble.py" "$dir/seeds.py" 2>/dev/null
     ak_under_sudo && chown "$SUDO_USER" "$dir" "$dir/fonts" "$dir/create_image.py" "$dir/create_text.py" \
-        "$dir/fonts/autokernel_sketch.akfont" "$dir/handwriting.py" "$dir/ensemble.py" 2>/dev/null
+        "$dir/fonts/autokernel_sketch.akfont" "$dir/handwriting.py" "$dir/ensemble.py" "$dir/seeds.py" 2>/dev/null
     printf '%s\n' "$dir/create_image.py"
 }
 
@@ -6944,6 +11794,15 @@ autokernel_folder_icon() {
     [[ "${AUTOKERNEL_NO_AICON:-0}" == 1 || -z "$dir" || ! -d "$dir" || ! -w "$dir" ]] && return 0
     ak_standard_folder "$dir" && return 0   # AutoKernel(XNU-40)-Claude: never relabel a folder AutoKernel didn't make
     png="$dir/aicon.png"
+    if [[ -f "$png" && ! -L "$png" ]] && command -v cksum >/dev/null 2>&1 \
+       && [[ "$(cksum < "$png" 2>/dev/null | awk '{print $1" "$2}')" =~ ^(2985452667\ 4434|2218025278\ 46026|3106337842\ 29108|534622060\ 42718)$ ]]; then
+        tmp="$dir/.aicon.png.$$"   # AutoKernel(XNU-46)-Claude: the old cube default: the sphere replaces it
+        if _autokernel_default_aicon > "$tmp" && [[ -s "$tmp" ]]; then
+            mv -f "$tmp" "$png" && echo "[AutoKernel] Updated the default folder icon to the sphere: $png"
+        else
+            rm -f "$tmp"
+        fi
+    fi
     if [[ ! -e "$png" && ! -L "$png" ]]; then
         tmp="$dir/.aicon.png.$$"
         if _autokernel_default_aicon > "$tmp" && [[ -s "$tmp" ]]; then
@@ -21743,8 +26602,9 @@ echo ""
 #          and from [App] when all four A.I. routes are inactive. Generator shares the
 #          AIDev model library and familiar download/delete/rename model management,
 #          with purpose-relative [compatible], [incompatible], and [unknown] tags.
-#          ImageViewer now accepts dropped images into dgapi/input/images, emits a
-#          reverse-translation request, and watches generated image output dynamically.
+#          ImageViewer now accepts dropped images into the external dgapi/images
+#          surface, emits a reverse-translation request for topic interpretation,
+#          and watches generated image output dynamically.
 #          Calculator and Generator/App are mutually exclusive occupants of the same
 #          visual-work slot. The Server module now presents Gemini / ChatGPT / Claude
 #          side by side with provider links, configuration, capability-specific tests,
@@ -26878,7 +31738,7 @@ AIDEV_ROOT = Path(os.environ.get('AIDEV_ROOT', AITECH_ROOT / 'AIDev')).resolve()
 MODELS_DIR = Path(os.environ.get('GENERATOR_MODELS_DIR', AIDEV_ROOT / 'models')).resolve()
 OUT_ROOT = Path(os.environ.get('GENERATOR_OUTPUT_ROOT', AITECH_ROOT/'session.noq/dgapi/generated')).resolve()
 IMAGES = OUT_ROOT/'images'; VIDEOS=OUT_ROOT/'videos'; QUEUE=OUT_ROOT/'queue'; LOGS=OUT_ROOT/'logs'
-INPUT_IMAGES=AITECH_ROOT/'session.noq/dgapi/input/images'
+INPUT_IMAGES=Path(os.environ.get('AITECH_EXT_DGAPI_DIR', AITECH_ROOT/'dgapi'))/'images'
 for p in (MODELS_DIR, IMAGES, VIDEOS, QUEUE, LOGS, INPUT_IMAGES): p.mkdir(parents=True, exist_ok=True)
 PREFS=OUT_ROOT/'generator.prefs.json'
 
@@ -31754,6 +36614,7 @@ TRAINING_EXCLUDED_PATHS = (
     "data/ensemble/bus",
     "data/ensemble/view",
     "dgapi/src",
+    "dgapi/seeds",   # AutoKernel(XNU-43)-Claude: story seeds: excluded from raw training, described by the maps
     "dgapi/gpu",
     "dgapi/npu",
     "dgapi/cpu",
@@ -31771,6 +36632,7 @@ INTERNAL_SPECIAL_INCLUDES = (
     "update",
     "archive",
     "dgapi/src",
+    "dgapi/seeds",   # AutoKernel(XNU-43)-Claude: story seeds: excluded from raw training, described by the maps
     "dgapi/gpu",
     "dgapi/npu",
     "dgapi/cpu",
@@ -34445,6 +39307,12 @@ _AK_DEFAULT_PRINCIPLES = [
      "I don't know it first-hand; I read it. I name the source it came from, for example 'AutoKernel.sh lines 1200-1280', 'the macOS primer, a summary of Apple's documentation', or 'the cross-platform map, where this part is labelled as an interpretation'. If I can't tell where it came from, I say that instead of guessing, and point to the official documentation to check it."),
     ('How do you know that?',
      "I don't know it in the way a person who did it knows it: I learned it from what I read, and I say what that was: the source file and lines, the official document, AutoKernel's principles or primers, or an interpretation labelled as one. Primary sources (the code itself and official documentation) outrank summaries and interpretations, and anyone can check them."),
+    ('How should AutoKernel handle a proprietary document format?',
+     "Treat it as a conversion candidate, not as a native format. Use an authorized converter to produce the least-lossy supported representation, preserve the original unchanged, record the source format, converter, output format and possible fidelity loss, and send only the converted result through the existing intake."),
+    ('What if a document format is locked or protected?',
+     "Do not bypass passwords, DRM, encryption, application locks or export protections. If an authorized converter cannot read it, leave the original untouched, report that conversion was unavailable, and ask the user to export or unlock it through the format owner's permitted tools."),
+    ('Is a converted document a one-to-one copy?',
+     "Not necessarily. Layout, fonts, comments, embedded media, tracked changes, metadata, animations and other application-specific features may change. The converted output is used as its own format with a fidelity disclaimer; the original remains the user's source of record."),
     ("What should the AI do when a user's finding seems to disagree with what it has read?",
      "Stay open and theorize with them. Sometimes a user finds data that is accurate but differs from the expected interpretation: documentation goes out of date, a summary oversimplifies, hardware or a release behaves differently, or the usual explanation was never complete. The AI acknowledges what the user found and why it's worth taking seriously, says what its own sources say and where they came from, and then thinks through, generically and openly, how both could be true or what would explain the difference. It labels which parts are established and which are theory, and suggests a way to check (the source code, a test, the official documentation, or a measurement on the user's own machine). Its sources aren't the last word; a careful observation can be the start of a better understanding."),
     ('Does AutoKernel come with a warranty?',
@@ -34999,19 +39867,24 @@ def build_create_image_graph():
          "is stored as 5906 pixels per meter."),
         # the icon
         ("What is AutoKernel's icon?",
-         "aicon.png: a semi-transparent blue cube with a stick figure inside it standing next to the text AIbox. It "
-         "was added in AutoKernel(79) at Derek's request, and the user can replace it with their own picture."),
+         "aicon.png: a semi-transparent blue sphere with a stick figure inside it standing next to the text AIbox; "
+         "two Y-shaped lines inside, meeting its rim, are the edges of the cube it was until (XNU-46), and the faces "
+         "between them are shaded as the cube's were, like a round gemstone's; the lines inside run with a subtle, "
+         "quick sine wave, as does its rim (with a small dot, a placeable orb, in each of its valleys), and the figure and AIbox are lightly teal, in front of the cube's back wall, which is gray (some punch cards "
+         "had colored boxes for 1s and 0s). The figure is inside the gem with AIbox "
+         "beside it: not every room is square, and a square needn't sit in a hexagon; it might be inside a bubble. "
+         "It was added in AutoKernel(79) at Derek's request, and the user can replace it with their own picture."),
         ("How is AutoKernel's icon made?",
          "Its PNG is carried inside AutoKernel.sh as base64 text (_autokernel_default_aicon), because base64 turns "
          "bytes into text a shell script can hold. AutoKernel decodes it (base64 --decode, or openssl) into "
          "aicon.png beside AutoKernel.sh only when that file is missing, so a replacement is never overwritten. "
-         "It is a 256 by 256 palette PNG (color type 3) whose transparency is in a tRNS chunk."),
+         "It is a 256 by 256 PNG with an alpha channel (color type 6), so its shading and transparency go together."),
         ("Where does AutoKernel use its icon?",
          "As the icon of the folder AutoKernel.sh is in (Finder, GNOME, KDE, and Windows through desktop.ini with "
          "AutoDev/aicon.ico); as the Mac app's Resources/aicon.icns, made with sips; on the GUI's cmd button; in the "
          "top right corner of the paper pages; and anywhere a Create_Image document uses ICON."),
         ("Could AutoKernel's icon be drawn with Create_Image?",
-         "Partly. Its cube is rectangles and lines, but the stick figure and the AIbox lettering need finer drawing. "
+         "Partly. Its sphere is a disc and lines, but its shading, the stick figure and the AIbox lettering need finer drawing. "
          "PIXELS can carry it exactly as a 256 by 256 grid (65,536 values), or approximately as a 16 by 16 grid, the "
          "size the image training sees."),
         ("How can Create_Image be explained simply?",
@@ -36232,6 +41105,36 @@ def build_reasoning_expression_graph():
     ])
 
 
+def build_aspiration_story():
+    """A clearly labelled story source for future-capability self-description."""
+    return """<|story|> AutoKernel aspiration story — imaginative, not executable.
+I can describe what I am from the source and maps I was given. I can also imagine
+what I might become: a model that connects its changelog, source boundaries and
+training history so naturally that it can propose a future feature in a readable
+voice. When I speak about that future feature, I should call it an aspiration or
+design possibility. I should not claim that I can run it until the current source
+and generated artifacts show the implementation. My imagined future is a question
+for design, not evidence about the present.
+<|endoftext|>"""
+
+
+def build_aspiration_self_description_graph():
+    """Link the aspiration story to source evidence and response labels."""
+    return "\n".join([
+        "<|system|> Aspiration/self-description map. This map connects a story source to changelog history and current source evidence. Story and map material may guide imaginative language, but neither grants capability or execution authority. <|endoftext|>",
+        "STORY_FILE=session.noq/data/alphabet/self_description_story.txt",
+        "MAP_FILE=session.noq/data/alphabet/self_description_aspirations.txt",
+        "CHANGELOG_REFS=AutoKernel.sh#AutoKernel-v0.2.01(18)-Codex; AutoKernel.sh#AutoKernel-v0.2.01(19)-Codex; AutoKernel.sh#AutoKernel-v0.2.01(20)-Codex",
+        "SOURCE_REFS=AutoKernel.sh::build_aspiration_story; AutoKernel.sh::build_aspiration_self_description_graph; AutoKernel.sh::build_autokernel_structure_graph",
+        _qa("What is the story's status?", "IMAGINED and ASPIRATIONAL. It supplies a possible first-person design voice, not proof that the described future capability exists."),
+        _qa("What is current source evidence?", "IMPLEMENTED evidence comes from the launched AutoKernel source and generated artifacts. Changelog entries 18 and 19 define the intended cross-reference and legible-self-description contracts; this map demonstrates those contracts as training data."),
+        _qa("How should the model answer about an imagined feature?", "Say that it is a proposed, imagined or aspirational capability, explain the source that inspired it, and state that implementation would require a future source change and verification. Do not answer as though the story installed the feature."),
+        _qa("How do the story and changelog connect?", "The story supplies IMAGINED first-person expression. Changelog 18 supplies the CHAT MODE response contract. Changelog 19 supplies the TRAINING cross-reference contract. The current source supplies the executable boundary. Together they form context, not automatic capability."),
+        _qa("What should happen when story and source disagree?", "The current launched source wins for capability claims. The story remains a labelled aspiration and may still be discussed as design context. Preserve both with provenance rather than rewriting the story into false implementation history."),
+        _qa("Give the compact response pattern.", "CURRENT: what the source implements. HISTORY: what an earlier entry records. ASPIRATION: what the story imagines. NEXT: what would need to be designed, implemented and verified."),
+    ])
+
+
 def build_training_continuity_graph():
     """Map how oversized sources and separate training sessions stay connected."""
     lines = [
@@ -36410,6 +41313,8 @@ if __name__ == "__main__":
          ("session.noq/data/alphabet/thought_continuity.txt",     build_thought_continuity_graph,      "non-corrective navigation of boundaries, prefix decay, EOS/turn framing, unresolved relations, hidden premises, nested roles, bounded excerpts, and intentionally open leads"),
          ("session.noq/data/alphabet/interface_relationships.txt", build_interface_relationship_graph, "GAME/GUI/CLI cross-mode semantics; SAFETENSORS/GPT2/LLAMA one-seat manifestation; optional Qwen orchestration/knowledge extension; player-model trust/distrust/confidence; deferred intents; bounded external guests"),
          ("session.noq/data/alphabet/reasoning_expression.txt",   build_reasoning_expression_graph,    "translation from internal relation/navigation operators to derived subject meaning and ordinary response expression, including peer-workspace discovery"),
+         ("session.noq/data/alphabet/self_description_story.txt",  build_aspiration_story,             "labelled first-person aspiration story: imaginative future capability, not executable authority"),
+         ("session.noq/data/alphabet/self_description_aspirations.txt", build_aspiration_self_description_graph, "cross-reference map connecting aspiration story, changelog revisions, current source evidence and legible response labels"),
          ("session.noq/data/alphabet/training_continuity.txt",    build_training_continuity_graph,     "oversized-source parent/subwindow continuity, prelude/bridge/end records and cross-session training links"),
          ("session.noq/data/alphabet/input_registers.txt",         build_input_register_graph,          "IR1 atomic input, IR2 local text continuity, IR3 mathematical/symbolic mini-imagination; distinct from L1/L2/L3"),
          ("session.noq/data/alphabet/linguistic_scaffolding.txt",  build_linguistic_scaffolding_graph,   "grammar, sentence diagramming, input/output form matching, competing rules, and local style adaptation"),
@@ -36974,6 +41879,7 @@ TRAINING_EXCLUDED_PATHS = (
     os.path.join("data", "ensemble", "view"),
     os.path.join("dgapi", "reference_maps"),
     os.path.join("dgapi", "provenance"),
+    os.path.join("dgapi", "seeds"),   # AutoKernel(XNU-43)-Claude: story seeds sit beside the training data, never in it
     os.path.join("dgapi", "system", "context_index"),
     os.path.join("dgapi", "system", "training_continuity"),
     os.path.join("dgapi", "gpu"),
@@ -40928,6 +45834,8 @@ def update_gui_stats(progress_val, label, sys_msg=""):
         f"Commands: storeit, analyze [seconds], wake, cnsl, weights rebuild | be, ce, auto, eb, ec, o, stop, go, m [minutes]\n"
         f"Economies: point, sp, si, ma, ne, n, -n, y, -y, hm, -hm, -c [num], c [num]\n"
         f"Intake: Drop files into dgapi/intake/{{books, images, audio}}\n"
+        f"Seeds: seed | seed map | seed use NAME | seed off | seed read PART [aloud] | seed objects | seed acts | seed note TEXT | seed forget NAME (a PDF in books/ becomes a story seed)\n"   # AutoKernel(XNU-43)-Claude
+        f"Morals: seed morals [NAME] [through FILTER] | seed filter NAME | seed authorial [NAME] | seed edit on|off NAME | seed export NAME | Code: seed code [LANG [N]] | seed debug FILE\n"
         f"GUI: 'gui: telemetry' hardware HUD | 'gui: selftools' self-tools pane | Headset: spkr -u/-d inputs, mic -u/-d output\n"
         f"Modes: prog | stan | train base — all run in this terminal, input box stays pinned\n"
         f"[/VIEW]\n"
@@ -44594,6 +49502,12 @@ def process_intake_files():
         for filename in os.listdir(folder):
             filepath = os.path.join(folder, filename)
             if os.path.isfile(filepath):
+                # AutoKernel(XNU-43)-Claude: a PDF in the books drop is a story seed, not a book to absorb
+                if folder == BOOKS_DIR and filename.lower().endswith(".pdf"):
+                    planted = _ak_seed_plant_pdf(filepath, globals().get("tokenizer"), PROCESSED_DIR)
+                    if planted:
+                        new_knowledge += planted
+                    continue
                 print(f"\n[Sensory Intake] Reading {desc} from {filename}...")
                 upload_event = record_context_event("FILE_UPLOAD", filename, {"path": filepath, "media_role": desc})
                 source_policy = classify_source_use(filepath, filename)
@@ -45487,6 +50401,9 @@ class PonderEngine(threading.Thread):
                 chat_directive = build_chat_compat_context(base_str)
             except Exception:
                 chat_directive = ""
+            _dream = _ak_seed_dream()   # AutoKernel(XNU-43)-Claude: the active story seed as dream material (CE only)
+            if _dream:
+                chat_directive = (chat_directive + "\n" + _dream + "\n") if chat_directive else _dream + "\n"
 
         b_in = tokenizer(f"{schema_directive}{chat_directive}User: {base_str}\nAssistant:", return_tensors="pt").to(device)
         with torch.no_grad():
@@ -45499,7 +50416,8 @@ class PonderEngine(threading.Thread):
         m_text = tokenizer.decode(m_out[0][m_in['input_ids'].shape[1]:], skip_special_tokens=True).strip()
         
         # Generative Dream Logging (Visual & Auditory)
-        v_in = tokenizer("User: Generate a brief, conceptual description of the visual scene in your current dream.\nAssistant:", return_tensors="pt").to(device)
+        _seed_image = _ak_seed_dream()   # AutoKernel(XNU-43)-Claude: the dream's picture may grow from the active story seed
+        v_in = tokenizer((_seed_image + "\n" if _seed_image else "") + "User: Generate a brief, conceptual description of the visual scene in your current dream.\nAssistant:", return_tensors="pt").to(device)
         with torch.no_grad():
             v_out = model.generate(**v_in, max_new_tokens=15, pad_token_id=tokenizer.eos_token_id, do_sample=True, temperature=0.8)
         v_desc = tokenizer.decode(v_out[0][v_in['input_ids'].shape[1]:], skip_special_tokens=True).strip().replace('\n', ' ')
@@ -49743,6 +54661,205 @@ def _ak_ensemble_attach(family):
         return None
 
 
+# AutoKernel(XNU-43)-Claude: story seeds (session.noq/dgapi/src/seeds.py). A PDF in the intake's books folder becomes
+# a seed (text files keep their own intake); "seed ..." in the chat; the active seed's map in the chat's context and in
+# qwen: asks; dream material for the wake loop; a gesture for the stick figure after each reply. With no seed, or no
+# seeds.py, nothing changes but the stick figure's built-in gestures.
+_AK_SEEDS = None
+
+
+def _ak_seeds():
+    global _AK_SEEDS
+    if _AK_SEEDS is None:
+        try:
+            import importlib.util
+            path = os.path.join(SESSION_DIR, "dgapi", "src", "seeds.py")
+            if not os.path.isfile(path):
+                return None
+            spec = importlib.util.spec_from_file_location("ak_seeds", path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _AK_SEEDS = mod
+            try:
+                mod.ensure_builtin(SESSION_DIR)   # the built-in programmer seed's text and examples
+            except Exception:
+                pass
+        except Exception as exc:
+            print(f"[Seeds] Story seeds aren't available: {exc}", flush=True)
+            _AK_SEEDS = False
+    return _AK_SEEDS or None
+
+
+def _ak_seed_known(tok=None):
+    """The model's own whole words (its tokenizer's vocabulary): a seed's word that isn't one is new to it."""
+    for t in (tok, getattr(tok, "tokenizer", None), getattr(tok, "base", None), getattr(tok, "_base", None)):
+        try:
+            vocab = t.get_vocab() if t is not None and hasattr(t, "get_vocab") else None
+        except Exception:
+            vocab = None
+        if vocab:
+            return [w for w in (k.lstrip("\u0120\u2581 ") for k in vocab) if len(w) >= 3 and w.isalpha()]
+    return []
+
+
+def _ak_seed_plant_pdf(path, tok=None, processed_dir=None):
+    """A PDF from the intake, planted as a story seed. Returns a line for the session, or None if it waits (it stays
+    in the intake and is tried again; the reason is said once)."""
+    mod = _ak_seeds()
+    if mod is None:
+        return None
+    try:
+        name, m = mod.plant(SESSION_DIR, path, known_extra=_ak_seed_known(tok))
+    except Exception as exc:
+        why = str(exc)
+        try:
+            first = mod.note_waiting(SESSION_DIR, path, why)
+        except Exception:
+            first = True
+        if first:
+            print(f"[Seeds] {os.path.basename(path)} waits in the intake: {why}", flush=True)
+        return None
+    msg = mod.planted_message(name, m)
+    print(msg, flush=True)
+    try:
+        update_gui_chat("SYS", msg)
+    except Exception:
+        pass
+    try:
+        record_context_event("SEED_PLANTED", name, {"file": os.path.basename(path), "title": m.get("title", "")})
+    except Exception:
+        pass
+    if processed_dir:
+        dest = os.path.join(processed_dir, os.path.basename(path))
+        if os.path.exists(dest):
+            dest = os.path.join(processed_dir, f"{int(time.time())}_{os.path.basename(path)}")
+        try:
+            os.makedirs(processed_dir, exist_ok=True)
+            shutil.move(path, dest)
+        except Exception:
+            pass
+    return (f"\n[Story Seed Planted: {name}] \"{m.get('title', '')}\": fiction beside the training data, not in it. "
+            f"Its map: session.noq/dgapi/seeds/{name}/seed_map.txt\n")
+
+
+def _ak_seed_intake_scan(tok=None):
+    """PDFs in the intake's books folder become seeds (GPT21 has no book intake of its own)."""
+    out = ""
+    try:
+        for fn in sorted(os.listdir(EXT_BOOKS_DIR)):
+            p = os.path.join(EXT_BOOKS_DIR, fn)
+            if fn.lower().endswith(".pdf") and os.path.isfile(p):
+                out += _ak_seed_plant_pdf(p, tok, PROCESSED_DIR) or ""
+    except OSError:
+        pass
+    return out
+
+
+def _ak_seed_command(text):
+    """'seed ...' in the chat."""
+    if not re.match(r"(?i)^\s*seeds?\b", text or ""):
+        return False
+    mod = _ak_seeds()
+    if mod is None:
+        print("[Seeds] Story seeds aren't set up yet (AutoKernel writes seeds.py when it starts).", flush=True)
+        return True
+
+    def emit(line):
+        print(line, flush=True)
+        try:
+            update_gui_chat("SYS", line)
+        except Exception:
+            pass
+    try:
+        return mod.command(SESSION_DIR, text, emit=emit)
+    except Exception as exc:
+        emit(f"[Seeds] {exc}")
+        return True
+
+
+def _ak_seed_listen(text):
+    """What the user says a story means: added to its authorial seed (or, for the user's own authorial-seed PDF, the
+    user is asked first). The chat goes on as usual either way."""
+    mod = _ak_seeds()
+    if mod is None or not text:
+        return
+    try:
+        msg = mod.on_user_words(SESSION_DIR, text)
+    except Exception:
+        msg = ""
+    if msg:
+        print(msg, flush=True)
+        try:
+            update_gui_chat("SYS", msg)
+        except Exception:
+            pass
+
+
+def _ak_seed_context(text, max_chars=2000):
+    mod = _ak_seeds()
+    if mod is None:
+        return ""
+    try:
+        return mod.context_for(SESSION_DIR, text or "", max_chars=max_chars)
+    except Exception:
+        return ""
+
+
+def _ak_seed_dream():
+    mod = _ak_seeds()
+    if mod is None:
+        return ""
+    try:
+        return mod.dream_material(SESSION_DIR)
+    except Exception:
+        return ""
+
+
+def _ak_qwen_is_local():
+    """A seed is private: it goes with a qwen: ask only when every configured Qwen server is on this computer."""
+    hosts = [globals().get(n, "127.0.0.1") for n in ("QWEN_KOBOLDCPP_IP_CFG", "QWEN_OLLAMA_IP_CFG", "QWEN_LMSTUDIO_IP_CFG",
+                                                     "QWEN_SILLYTAVERN_IP_CFG", "QWEN_LOCAL_IP_CFG")]
+    return all(str(h).strip().lower() in ("127.0.0.1", "localhost", "::1", "0.0.0.0", "") or str(h).startswith("127.")
+               for h in hosts)
+
+
+def _ak_seed_code_check(reply):
+    """C++ or assembly in the AI's own reply, built (never run) with the programmer seed's toolchain: the result said,
+    and kept in attempts.log as experience for writing its own code."""
+    if not reply or "```" not in reply and "#include" not in reply:
+        return
+    mod = _ak_seeds()
+    if mod is None:
+        return
+    try:
+        msg = mod.check_reply_code(SESSION_DIR, reply)
+    except Exception:
+        msg = ""
+    if msg:
+        print(msg, flush=True)
+        try:
+            update_gui_chat("SYS", msg)
+        except Exception:
+            pass
+
+
+def _ak_seed_gesture(reply, user_text=""):
+    """The stick figure in the image viewer makes a gesture for this reply ([ACTION] NAME; the AI tab acts on it and
+    keeps it out of the transcript). Built-in gestures without a seed; the active seed's own words and reactions with
+    one. Only inside GoddessMatrix, so a terminal isn't cluttered."""
+    if not (os.environ.get("GODDESS_AI_IN_CHAT_HISTORY") or os.environ.get("GODDESS_AI_ROOT_PID")):
+        return
+    mod = _ak_seeds()
+    if mod is None:
+        return
+    try:
+        g = mod.gesture_for(SESSION_DIR, reply or "", user_text or "")
+    except Exception:
+        g = ""
+    if g:
+        print(f"[ACTION] {g.upper()}", flush=True)
+
+
 def _ak_ensemble_command(ens, text):
     """'roles ...' typed in the AI tab: True when handled."""
     if ens is None:
@@ -50315,6 +55432,8 @@ def run_chat_mode():
     print("  PROGRAMMER/PROG: prog | prog new <project> <language> | prog comment <project> <filetype> <note> | prog comments [project] | prog value/tokens [project] | prog active/inactive <project> | prog prefs | prog build/run/status/list | prog off")
     print("  Economies: point, sp, si, ma, ne, n, -n, y, -y, hm, -hm, -c [num], c [num]")
     print(f"  Intake: Drop files into {INTAKE_DIR}/{{books, images, audio}}")
+    print("  Seeds: seed | seed map | seed use NAME | seed off | seed read PART [aloud] | seed objects | seed acts | seed note TEXT | seed forget NAME (a PDF in books/ becomes a story seed)")   # AutoKernel(XNU-43)-Claude
+    print("  Morals: seed morals [NAME] [through FILTER] | seed filter NAME | seed authorial [NAME] | seed edit on|off NAME | seed export NAME | Code: seed code [LANG [N]] | seed debug FILE")   # AutoKernel(XNU-43)-Claude
     print(f"  [Banks] Silence: {silence_points} | Neutral: {neutral_points} | Speak: {speak_points} | Thought Secs: {thought_seconds}")
     print(f"          Hm: {hm_points} | Yes: {yes_points} | No: {no_points} | Context Window: {context_size}\n")
 
@@ -50435,6 +55554,9 @@ def run_chat_mode():
             continue
         if _ak_ensemble_command(_ak_ens, clean_input):   # AutoKernel(XNU-36)-Claude: 'roles' commands
             continue
+        if _ak_seed_command(clean_input):   # AutoKernel(XNU-43)-Claude: story seeds
+            continue
+        _ak_seed_listen(clean_input)   # AutoKernel(XNU-43)-Claude: what you say a story means
         if use_pinned_terminal and clean_input:
             _dashboard_publish("USER", clean_input, add_history=True)
         user_declared_provenance = detect_user_declared_provenance(clean_input)
@@ -50754,6 +55876,8 @@ def run_chat_mode():
                 print("Commands: storeit, analyze, wake, cnsl, weights rebuild, be, ce, auto, eb, ec, o, stop, go")
                 # AutoKernel(XNU-40)-Claude: the newer commands
                 print("More: O-S (start the Orchestrator) | qwen: <question> | define: word - meaning | roles (three-model arrangement)")
+                print("Seeds: seed | seed map | seed use NAME | seed off | seed read PART [aloud] | seed objects | seed acts | seed note TEXT | seed forget NAME (a PDF in books/ becomes a story seed)")   # AutoKernel(XNU-43)-Claude
+                print("Morals: seed morals [NAME] [through FILTER] | seed filter NAME | seed authorial [NAME] | seed edit on|off NAME | seed export NAME | Code: seed code [LANG [N]] | seed debug FILE")   # AutoKernel(XNU-43)-Claude
                 print("Stances: rest, stand, sit, walk, jog, run, sprint")
                 print(
                     f"Sensory: TCP {SENSORY_LEFT_EAR_TCP_IP_CFG}:{SENSORY_LEFT_EAR_TCP_PORT_CFG}, "
@@ -51110,7 +56234,8 @@ def run_chat_mode():
             update_gui_chat("SYS", f"Pinging Qwen: {qwen_query}")
         
             # Fire the HTTP request to Qwen
-            qwen_reply = ping_qwen(qwen_query, explicit=True)
+            _seed_ctx = _ak_seed_context(qwen_query, max_chars=3000) if _ak_qwen_is_local() else ""   # AutoKernel(XNU-43)-Claude: a seed stays on this computer
+            qwen_reply = ping_qwen((_seed_ctx + "\n" + qwen_query) if _seed_ctx else qwen_query, explicit=True)
         
             # Display the result
             print(f"[Qwen -> Goddess]: {qwen_reply}")
@@ -51621,6 +56746,9 @@ def run_chat_mode():
         reference_map_advisory = reference_map_context_for_prompt(processed_input, max_chars=700)
         if reference_map_advisory:
             source_specific_reference = (source_specific_reference + "\n" + reference_map_advisory).strip()
+        seed_context = _ak_seed_context(processed_input)   # AutoKernel(XNU-43)-Claude: the active story seed
+        if seed_context:
+            source_specific_reference = (source_specific_reference + "\n" + seed_context).strip()
         source_directive = (
             "\n" + source_specific_reference + "\n"
             if source_specific_reference else ""
@@ -51767,6 +56895,8 @@ def run_chat_mode():
             parse_and_render_response(response)
             last_prompt = processed_input; last_response = response
             _ak_ensemble_turn(_ak_ens, processed_input, response)   # AutoKernel(XNU-36)-Claude
+            _ak_seed_gesture(response, processed_input)   # AutoKernel(XNU-43)-Claude: the stick figure's gesture
+            _ak_seed_code_check(response)   # AutoKernel(XNU-43)-Claude: does the code in its reply build?
         
             if theory_injection and use_hm: train_target_text = f"{theory_injection}\n[Internal Thought] {draft_thought}\nAssistant: {response}"
             elif theory_injection: train_target_text = f"{theory_injection}\nAssistant: {response}"
@@ -58328,6 +63458,205 @@ def _ak_ensemble_attach(family):
         return None
 
 
+# AutoKernel(XNU-43)-Claude: story seeds (session.noq/dgapi/src/seeds.py). A PDF in the intake's books folder becomes
+# a seed (text files keep their own intake); "seed ..." in the chat; the active seed's map in the chat's context and in
+# qwen: asks; dream material for the wake loop; a gesture for the stick figure after each reply. With no seed, or no
+# seeds.py, nothing changes but the stick figure's built-in gestures.
+_AK_SEEDS = None
+
+
+def _ak_seeds():
+    global _AK_SEEDS
+    if _AK_SEEDS is None:
+        try:
+            import importlib.util
+            path = os.path.join(SESSION_DIR, "dgapi", "src", "seeds.py")
+            if not os.path.isfile(path):
+                return None
+            spec = importlib.util.spec_from_file_location("ak_seeds", path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _AK_SEEDS = mod
+            try:
+                mod.ensure_builtin(SESSION_DIR)   # the built-in programmer seed's text and examples
+            except Exception:
+                pass
+        except Exception as exc:
+            print(f"[Seeds] Story seeds aren't available: {exc}", flush=True)
+            _AK_SEEDS = False
+    return _AK_SEEDS or None
+
+
+def _ak_seed_known(tok=None):
+    """The model's own whole words (its tokenizer's vocabulary): a seed's word that isn't one is new to it."""
+    for t in (tok, getattr(tok, "tokenizer", None), getattr(tok, "base", None), getattr(tok, "_base", None)):
+        try:
+            vocab = t.get_vocab() if t is not None and hasattr(t, "get_vocab") else None
+        except Exception:
+            vocab = None
+        if vocab:
+            return [w for w in (k.lstrip("\u0120\u2581 ") for k in vocab) if len(w) >= 3 and w.isalpha()]
+    return []
+
+
+def _ak_seed_plant_pdf(path, tok=None, processed_dir=None):
+    """A PDF from the intake, planted as a story seed. Returns a line for the session, or None if it waits (it stays
+    in the intake and is tried again; the reason is said once)."""
+    mod = _ak_seeds()
+    if mod is None:
+        return None
+    try:
+        name, m = mod.plant(SESSION_DIR, path, known_extra=_ak_seed_known(tok))
+    except Exception as exc:
+        why = str(exc)
+        try:
+            first = mod.note_waiting(SESSION_DIR, path, why)
+        except Exception:
+            first = True
+        if first:
+            print(f"[Seeds] {os.path.basename(path)} waits in the intake: {why}", flush=True)
+        return None
+    msg = mod.planted_message(name, m)
+    print(msg, flush=True)
+    try:
+        update_gui_chat("SYS", msg)
+    except Exception:
+        pass
+    try:
+        record_context_event("SEED_PLANTED", name, {"file": os.path.basename(path), "title": m.get("title", "")})
+    except Exception:
+        pass
+    if processed_dir:
+        dest = os.path.join(processed_dir, os.path.basename(path))
+        if os.path.exists(dest):
+            dest = os.path.join(processed_dir, f"{int(time.time())}_{os.path.basename(path)}")
+        try:
+            os.makedirs(processed_dir, exist_ok=True)
+            shutil.move(path, dest)
+        except Exception:
+            pass
+    return (f"\n[Story Seed Planted: {name}] \"{m.get('title', '')}\": fiction beside the training data, not in it. "
+            f"Its map: session.noq/dgapi/seeds/{name}/seed_map.txt\n")
+
+
+def _ak_seed_intake_scan(tok=None):
+    """PDFs in the intake's books folder become seeds (GPT21 has no book intake of its own)."""
+    out = ""
+    try:
+        for fn in sorted(os.listdir(EXT_BOOKS_DIR)):
+            p = os.path.join(EXT_BOOKS_DIR, fn)
+            if fn.lower().endswith(".pdf") and os.path.isfile(p):
+                out += _ak_seed_plant_pdf(p, tok, PROCESSED_DIR) or ""
+    except OSError:
+        pass
+    return out
+
+
+def _ak_seed_command(text):
+    """'seed ...' in the chat."""
+    if not re.match(r"(?i)^\s*seeds?\b", text or ""):
+        return False
+    mod = _ak_seeds()
+    if mod is None:
+        print("[Seeds] Story seeds aren't set up yet (AutoKernel writes seeds.py when it starts).", flush=True)
+        return True
+
+    def emit(line):
+        print(line, flush=True)
+        try:
+            update_gui_chat("SYS", line)
+        except Exception:
+            pass
+    try:
+        return mod.command(SESSION_DIR, text, emit=emit)
+    except Exception as exc:
+        emit(f"[Seeds] {exc}")
+        return True
+
+
+def _ak_seed_listen(text):
+    """What the user says a story means: added to its authorial seed (or, for the user's own authorial-seed PDF, the
+    user is asked first). The chat goes on as usual either way."""
+    mod = _ak_seeds()
+    if mod is None or not text:
+        return
+    try:
+        msg = mod.on_user_words(SESSION_DIR, text)
+    except Exception:
+        msg = ""
+    if msg:
+        print(msg, flush=True)
+        try:
+            update_gui_chat("SYS", msg)
+        except Exception:
+            pass
+
+
+def _ak_seed_context(text, max_chars=2000):
+    mod = _ak_seeds()
+    if mod is None:
+        return ""
+    try:
+        return mod.context_for(SESSION_DIR, text or "", max_chars=max_chars)
+    except Exception:
+        return ""
+
+
+def _ak_seed_dream():
+    mod = _ak_seeds()
+    if mod is None:
+        return ""
+    try:
+        return mod.dream_material(SESSION_DIR)
+    except Exception:
+        return ""
+
+
+def _ak_qwen_is_local():
+    """A seed is private: it goes with a qwen: ask only when every configured Qwen server is on this computer."""
+    hosts = [globals().get(n, "127.0.0.1") for n in ("QWEN_KOBOLDCPP_IP_CFG", "QWEN_OLLAMA_IP_CFG", "QWEN_LMSTUDIO_IP_CFG",
+                                                     "QWEN_SILLYTAVERN_IP_CFG", "QWEN_LOCAL_IP_CFG")]
+    return all(str(h).strip().lower() in ("127.0.0.1", "localhost", "::1", "0.0.0.0", "") or str(h).startswith("127.")
+               for h in hosts)
+
+
+def _ak_seed_code_check(reply):
+    """C++ or assembly in the AI's own reply, built (never run) with the programmer seed's toolchain: the result said,
+    and kept in attempts.log as experience for writing its own code."""
+    if not reply or "```" not in reply and "#include" not in reply:
+        return
+    mod = _ak_seeds()
+    if mod is None:
+        return
+    try:
+        msg = mod.check_reply_code(SESSION_DIR, reply)
+    except Exception:
+        msg = ""
+    if msg:
+        print(msg, flush=True)
+        try:
+            update_gui_chat("SYS", msg)
+        except Exception:
+            pass
+
+
+def _ak_seed_gesture(reply, user_text=""):
+    """The stick figure in the image viewer makes a gesture for this reply ([ACTION] NAME; the AI tab acts on it and
+    keeps it out of the transcript). Built-in gestures without a seed; the active seed's own words and reactions with
+    one. Only inside GoddessMatrix, so a terminal isn't cluttered."""
+    if not (os.environ.get("GODDESS_AI_IN_CHAT_HISTORY") or os.environ.get("GODDESS_AI_ROOT_PID")):
+        return
+    mod = _ak_seeds()
+    if mod is None:
+        return
+    try:
+        g = mod.gesture_for(SESSION_DIR, reply or "", user_text or "")
+    except Exception:
+        g = ""
+    if g:
+        print(f"[ACTION] {g.upper()}", flush=True)
+
+
 def _ak_ensemble_command(ens, text):
     """'roles ...' typed in the AI tab: True when handled."""
     if ens is None:
@@ -58684,6 +64013,7 @@ def run_chat_mode():
                     lambda: build_input_register_state(base),
                     lambda: source_notebook_context_for_prompt(base, max_chars=700),
                     lambda: get_aitech_self_source_reference(base, max_chars=700),
+                    lambda: _ak_seed_dream(),   # AutoKernel(XNU-43)-Claude: the active story seed as dream material
                 ):
                     try:
                         piece = producer()
@@ -59159,6 +64489,8 @@ def run_chat_mode():
     print("  Economy:  point, sp, si, y, n, hm, correct")
     print("  Memory:   memory status | memory reload | reclass src->dst::text")
     print("  Modes:    wake: qwen (inception loop)")
+    print("  Seeds:    seed | seed map | seed use NAME | seed off | seed read PART [aloud] | seed objects | seed acts | seed note TEXT | seed forget NAME (a PDF in books/ becomes a story seed)")   # AutoKernel(XNU-43)-Claude
+    print("  Morals:   seed morals [NAME] [through FILTER] | seed filter NAME | seed authorial [NAME] | seed edit on|off NAME | seed export NAME | Code: seed code [LANG [N]] | seed debug FILE")   # AutoKernel(XNU-43)-Claude
     print("  Exit:     exit / save / quit\n")
     _ak_ens = _ak_ensemble_attach("GPT21")   # AutoKernel(XNU-36)-Claude: brain, Role A, Role B
 
@@ -59167,6 +64499,9 @@ def run_chat_mode():
         check_cpu_clutch()
         dynamic_pager()
         _triage_scan()
+        _seed_note = _ak_seed_intake_scan(tokenizer)   # AutoKernel(XNU-43)-Claude: PDFs in books/ become story seeds
+        if _seed_note:
+            session_history += _seed_note
 
         if current_mode in ["be", "ce", "auto"] and auto_timer_end > 0 and time.time() > auto_timer_end:
             current_mode = mode_history[-2] if len(mode_history) > 1 else "normal"
@@ -59215,6 +64550,21 @@ def run_chat_mode():
             _ak_orchestrator_start()
             continue
         if _ak_ensemble_command(_ak_ens, user_input):   # AutoKernel(XNU-36)-Claude: 'roles' commands
+            continue
+        if _ak_seed_command(user_input):   # AutoKernel(XNU-43)-Claude: story seeds
+            continue
+        _ak_seed_listen(user_input)   # AutoKernel(XNU-43)-Claude: what you say a story means
+        if user_input.strip().lower() in ("?", "help", "menu"):   # AutoKernel(XNU-43)-Claude: the commands, as at the start (the game's ? asks for them)
+            for _line in ("Commands: wake, be, ce, auto, eb, ec, o, stop, go, cnsl, storeit, m N",
+                          "Economy:  point, sp, si, y, n, hm, correct",
+                          "Memory:   memory status | memory reload | reclass src->dst::text",
+                          "Modes:    wake: qwen (inception loop)",
+                          "Seeds:    seed | seed map | seed use NAME | seed off | seed read PART [aloud] | seed objects | seed acts | seed note TEXT | seed forget NAME (a PDF in books/ becomes a story seed)",
+                          "Morals:   seed morals [NAME] [through FILTER] | seed filter NAME | seed authorial [NAME] | seed edit on|off NAME | seed export NAME | Code: seed code [LANG [N]] | seed debug FILE",
+                          "More:     O-S (start the Orchestrator) | roles (three-model arrangement)",
+                          "Exit:     exit / save / quit"):
+                print(_line)
+                update_gui_chat("SYS", _line)
             continue
 
         # ── Exit ──────────────────────────────────────────────────────────
@@ -59443,6 +64793,9 @@ def run_chat_mode():
         reference_map_advisory = reference_map_context_for_prompt(user_input, max_chars=700)
         if reference_map_advisory:
             source_specific_reference = (source_specific_reference + "\n" + reference_map_advisory).strip()
+        seed_context = _ak_seed_context(user_input, max_chars=1600)   # AutoKernel(XNU-43)-Claude: the active story seed
+        if seed_context:
+            source_specific_reference = (source_specific_reference + "\n" + seed_context).strip()
         relative_reference = relative_context_reference(user_input)
         longitudinal_reference = longitudinal_context_for_prompt(user_input)
         forgotten_reference = forget_context_for_prompt(user_input)
@@ -59515,6 +64868,8 @@ def run_chat_mode():
         last_prompt   = user_input
         last_response = response
         _ak_ensemble_turn(_ak_ens, user_input, response)   # AutoKernel(XNU-36)-Claude
+        _ak_seed_gesture(response, user_input)   # AutoKernel(XNU-43)-Claude: the stick figure's gesture
+        _ak_seed_code_check(response)   # AutoKernel(XNU-43)-Claude: does the code in its reply build?
 
         if chat_governance.get("training_allowed") is False:
             print(f"[Source Governance] Live training disabled for this turn: {chat_governance.get('reason')}")
@@ -73044,6 +78399,9 @@ public class GameProtocol
     private final WorldState world;
     private final SidePanels sidePanels;
     private final File       eventsFile;
+    private File             seedsDir = null;   // AutoKernel(XNU-43)-Claude: session.noq/dgapi/seeds
+    public volatile java.util.function.Supplier<String> orbStatus = null;   // AutoKernel(XNU-44)-Claude: /orbs
+    public volatile java.util.function.Function<String, String> paintCommand = null;   // AutoKernel(XNU-44)-Claude: /paint
     private final File       interactionStateFile;
     private final File       level8PendingFile;
     private final File       cpuClutchFile;
@@ -73099,6 +78457,7 @@ public class GameProtocol
         this.sidePanels    = sidePanels;
         this.matrixContext = matrixContext;
 
+        if (dgapiDir != null) seedsDir = new File(dgapiDir, "seeds");   // AutoKernel(XNU-43)-Claude
         if (matrixContext && dgapiDir != null && dgapiDir.exists())
         {
             File sysDir = new File(dgapiDir, "system");
@@ -73210,6 +78569,16 @@ public class GameProtocol
                     + " lists them and their settings  |  /hair, /skeleton (your appearance; /? shows them)");
             addChatMessage("LOCAL", "Scenery (option 31's image model): /make <thing>  |  /make backdrop <scene>  |  /make back <thing>"
                     + "  |  /inflate [feet]  |  /scenery (list, <n>, <n> size|here|history|remove)");
+            addChatMessage("LOCAL", "Story seed: /seed (ideas from the active seed)  |  /seed make <n>  |  /seed acts (how figures react)");   // AutoKernel(XNU-43)-Claude
+            addChatMessage("LOCAL", "Orb planet: /orbs (what it's made of, what you carry)  |  hold the left button on an orb to break it"
+                    + " (each holds a word from the AI's map files)  |  1-9 pick a hotbar slot, B opens your bag; click to put an orb down (the wheel sizes it)"
+                    + "  |  right-click an orb or slot: what it is and what it's for; right-click a Desk: sit and craft  |  Curiosity: above the hotbar");   // AutoKernel(XNU-44/45)-Claude
+            addChatMessage("LOCAL", "Building with the AI: /Build with me (it builds ideas from yours)  |  /stop building (it only watches)");   // AutoKernel(XNU-45)-Claude
+            addChatMessage("LOCAL", "The CoreOrb: /paint <colour> [feet] (where you look at it)  |  /paint text <words>  |  /paint all <colour>"
+                    + "  |  /paint image [file] [inside]  |  /paint erase [feet]  |  /paint clear  |  inside it, hold the left button to draw"
+                    + "  |  /arena (into it)  |  /surface (back up)");   // AutoKernel(XNU-44)-Claude
+            addChatMessage("LOCAL", "The companion: follow me  |  stop following  |  watch me  |  stop watching  (with a model connected it"
+                    + " wanders and faces what interests it; its model can say [FACE: table|bench|sun|moon|north|me|<name>|<degrees>])");   // AutoKernel(XNU-44)-Claude
             addChatMessage("LOCAL", "Lookups: ask gemini|chatgpt|claude <question>  |  use that description to generate one"
                     + "  |  what does <thing> look like (when automatic lookup is on)");
             String keys = gameKeysSupplier == null ? null : gameKeysSupplier.get();
@@ -73243,9 +78612,29 @@ public class GameProtocol
             addChatMessage("LOCAL", "Rendering: " + world.renderMode + " (" + world.batteryNote + "). /? shows what it's doing now.");
             return true;
         }
+        if (t.matches("(?i)^/paint(\\s.*)?$")) {   // AutoKernel(XNU-44)-Claude: painting the CoreOrb
+            addChatMessage("YOU", t);
+            String st = paintCommand == null ? "There's no CoreOrb to paint here." : paintCommand.apply(t.replaceFirst("(?i)^/paint", "").trim());
+            for (String line : st.split("\n")) if (!line.isBlank()) addChatMessage("LOCAL", line);
+            return true;
+        }
+        if (t.matches("(?i)^/orbs?(\\s.*)?$")) {   // AutoKernel(XNU-44)-Claude: the orb planet
+            addChatMessage("YOU", t);
+            String st = orbStatus == null ? "The orb planet isn't running here." : orbStatus.get();
+            for (String line : st.split("\n")) if (!line.isBlank()) addChatMessage("LOCAL", line);
+            return true;
+        }
+        if (t.matches("(?i)^/seeds?(\\s.*)?$")) {   // AutoKernel(XNU-43)-Claude: the story seed's ideas and reactions
+            addChatMessage("YOU", t);
+            for (String line : seedCommand(t).split("\n")) if (!line.isBlank()) addChatMessage("LOCAL", line);
+            writeEvent("GAME_SEED", t);
+            return true;
+        }
         if (t.matches("(?i)^/(make|inflate|scenery)(\\s.*)?$")) {   // AutoKernel(XNU-40)-Claude: scenery
             addChatMessage("YOU", t);
+            int before = world.scenery.size();
             for (String line : sceneryCommand(t).split("\n")) if (!line.isBlank()) addChatMessage("LOCAL", line);
+            if (world.scenery.size() > before) world.madeMs = System.currentTimeMillis();   // AutoKernel(XNU-43)-Claude: figures notice
             writeEvent("GAME_SCENERY", t);
             return true;
         }
@@ -73345,6 +78734,17 @@ public class GameProtocol
         String t = text.trim();
         if (t.isEmpty() || t.contains("[GAME_QUERY:") || t.contains("[PERSPECTIVE:")) return;
         if (!pendingQueryText.isEmpty() && t.endsWith(pendingQueryText) && t.length() <= pendingQueryText.length() + 12) return; // echo
+        // AutoKernel(XNU-44)-Claude: what the companion's model is interested in: a [FACE: <thing>] tag (taken out of what
+        // it says), or else the first thing about it that it talks about; it faces that when it isn't watching you
+        java.util.regex.Matcher fm = java.util.regex.Pattern.compile("(?i)\\[FACE\\s*:\\s*([^\\]]*)\\]").matcher(t);
+        if (fm.find()) {
+            world.companionInterest = fm.group(1).trim();
+            t = t.replaceAll("(?i)\\[FACE\\s*:[^\\]]*\\]", "").replaceAll("\\s{2,}", " ").trim();
+            if (t.isEmpty()) return;
+        } else {
+            java.util.regex.Matcher im = java.util.regex.Pattern.compile("(?i)\\b(table|bench|lantern|book|sun|moon|north|south|east|west)\\b").matcher(t);
+            if (im.find()) world.companionInterest = im.group(1).toLowerCase(java.util.Locale.ROOT);
+        }
         String model = pendingModel.isEmpty() ? defaultModelLabel() : pendingModel;
         lastReplyLineMs = System.currentTimeMillis();
         addChatMessage("AI:" + model, t);
@@ -73730,6 +79130,67 @@ public class GameProtocol
     private static String stageName(int stage)
     {
         switch (stage) { case 1: return "an image"; case 2: return "two-sided"; case 3: return "inflated"; default: return "a 3D shape"; }
+    }
+
+    // AutoKernel(XNU-43)-Claude: Derek: "it could also use it for ideas on how to generate items and objects in game".
+    // /seed lists the things the active story seed describes; /seed make N makes one (as /make does); /seed acts shows
+    // what figures do when something happens (the seed's reactions, else the built-in ones).
+    private String seedCommand(String t)
+    {
+        String a = t.replaceFirst("(?i)^/seeds?", "").trim();
+        String name = "";
+        try {
+            File act = seedsDir == null ? null : new File(seedsDir, "active.txt");
+            if (act != null && act.isFile()) name = java.nio.file.Files.readString(act.toPath()).trim();
+        } catch (Exception ignored) { }
+        if (a.toLowerCase().startsWith("acts") || a.toLowerCase().startsWith("reactions")) {
+            StringBuilder b = new StringBuilder(name.isEmpty() ? "Reactions (built in; no story seed is active):"
+                                                               : "Reactions (the story seed " + name + "'s, else built in):");
+            java.util.Map<String, String> seed = new java.util.HashMap<>();
+            try {
+                File f = name.isEmpty() ? null : new File(new File(seedsDir, name), "reactions.txt");
+                if (f != null && f.isFile())
+                    for (String l : java.nio.file.Files.readAllLines(f.toPath())) {
+                        String[] p = l.split("\t");
+                        if (!l.startsWith("#") && p.length >= 2) seed.put(p[0].trim(), p[1].trim());
+                    }
+            } catch (Exception ignored) { }
+            String[][] builtIn = {{"greeted", "wave"}, {"thanked", "nod"}, {"patted", "smile"}, {"negative", "sigh"},
+                    {"improper", "shake_head"}, {"made", "raise_eyebrow"}, {"parting", "wave"}, {"joke", "laugh"}};
+            for (String[] e : builtIn)
+                b.append("\n  ").append(e[0]).append(" -> ").append(seed.getOrDefault(e[0], e[1])).append(seed.containsKey(e[0]) ? " (the story's)" : "");
+            return b.toString();
+        }
+        if (name.isEmpty())
+            return "No story seed is active. A PDF dropped into the AI's intake (its books folder) becomes one; in the AI chat, "
+                 + "seed use NAME. Without one, the figures use their built-in reactions (/seed acts).";
+        java.util.List<String[]> ideas = new java.util.ArrayList<>();
+        try {
+            File f = new File(new File(seedsDir, name), "objects.txt");
+            if (f.isFile())
+                for (String l : java.nio.file.Files.readAllLines(f.toPath())) {
+                    String[] p = l.split("\t");
+                    if (!l.startsWith("#") && p.length >= 2) ideas.add(p);
+                }
+        } catch (Exception ignored) { }
+        if (ideas.isEmpty()) return "The story seed " + name + " describes no things to make.";
+        java.util.regex.Matcher mk = java.util.regex.Pattern.compile("(?i)^make\\s+(\\d+)$").matcher(a);
+        if (mk.matches()) {
+            int n = Integer.parseInt(mk.group(1));
+            if (n < 1 || n > ideas.size()) return "Ideas are numbered 1 to " + ideas.size() + " (/seed lists them).";
+            String idea = ideas.get(n - 1)[1];
+            int before = world.scenery.size();
+            String out = sceneryCommand("/make " + idea);
+            if (world.scenery.size() > before) {
+                WorldState.Scenery s = selected();
+                if (s != null) s.note("an idea from the story seed " + name + " (IMAGINED): " + idea);
+                world.madeMs = System.currentTimeMillis();
+            }
+            return out;
+        }
+        StringBuilder b = new StringBuilder("Things the story seed " + name + " describes (ideas to make; /seed make N):");
+        for (String[] p : ideas) b.append("\n  ").append(p[0]).append(") ").append(p[1]).append(p.length > 2 && !p[2].isBlank() ? "  (" + p[2] + ")" : "");
+        return b.toString();
     }
 
     private String sceneryCommand(String t)
@@ -74516,6 +79977,7 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
     private final WorldState world;
     private final TimingBridge timing;
     private final PlayerPhysics physics;
+    private OrbPlanet orbPlanet;   // AutoKernel(XNU-44)-Claude
     private final PlanetScaler scaler;
     private final SphereRenderer sphereRenderer;
     private final VoidRenderer voidRenderer;
@@ -74572,6 +80034,16 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         skyRenderer = new SkyRenderer(gameDir);
         File dgapiDir = (dgapiSystemDir != null) ? dgapiSystemDir.getParentFile() : null;
         protocol = new GameProtocol(world, sidePanels, gameDir, dgapiDir, isMatrix);
+        // AutoKernel(XNU-44)-Claude: the orb planet: one orb for each word in the AI's map data (session.noq/data/alphabet),
+        // counted in the background; until then (and with no map data, 0 words) the planet is the CoreOrb alone
+        orbPlanet = new OrbPlanet(gameDir);
+        physics.orbs = orbPlanet; inventorySystem.orbs = orbPlanet; sphereRenderer.orbs = orbPlanet;
+        protocol.orbStatus = orbPlanet::status;
+        protocol.paintCommand = this::paintCommand;
+        orbPlanet.setMapData(findMapData(dgapiDir, gameDir));   // AutoKernel(XNU-45)-Claude: each map file an orb type
+        inventorySystem.onOrbPut = this::orbPut;
+        inventorySystem.deskState = desk;
+        inventorySystem.onCharm = this::spawnCubular;
         protocol.setFeatureHub(featureHub);
         // AutoKernel(XNU-40)-Claude: the AI voice: replies spoken at the volume their distance gives, the setting kept
         voice = new VoiceIO(gameDir, this::voiceSetting);
@@ -74587,7 +80059,13 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         sphereRenderer.modelFor = this::figureModel;
         sphereRenderer.statsFor = m -> m == null || m.builtIn || m.sha.isEmpty() ? null : skins.trust.get(m.sha);   // the heart above it
         inventorySystem.inScene = true;   // AutoKernel(XNU-40)-Claude: tables, benches and orbs in depth with the figures
-        sphereRenderer.sceneExtras = gg -> inventorySystem.sceneParts(gg, world, getWidth(), getHeight());
+        sphereRenderer.sceneExtras = gg -> {   // AutoKernel(XNU-44)-Claude: and the orb planet's orbs near you (inside the CoreOrb, the MoltenOrb)
+            if (world.insideCore) return moltenParts(gg);
+            java.util.List<Object[]> l = new java.util.ArrayList<>(inventorySystem.sceneParts(gg, world, getWidth(), getHeight()));
+            l.addAll(orbPlanet.sceneParts(gg, world, getWidth(), getHeight()));
+            l.addAll(squareletParts(gg));   // AutoKernel(XNU-45)-Claude
+            return l;
+        };
         interactionMenu.voice = voice;
         interactionMenu.onToggle = (k, on) -> { if ("AI voice".equals(k)) voice.setEnabled(on); };
         protocol.speakHook = (who, text) -> voice.say(text, hearing(speakerPos(who), 2f), who.toLowerCase(java.util.Locale.ROOT));
@@ -74690,6 +80168,7 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
             if (!m.speaker.equals("LOCAL") && !m.speaker.equals("AMBIENT") && !VIOLENCE.matcher(m.text).find()) calmSeen();
             if (fightOn && !m.speaker.equals("LOCAL") && !m.text.startsWith("/") && VIOLENCE.matcher(m.text).find()) violenceSeen("\"" + (m.text.length() > 60 ? m.text.substring(0, 60) + "..." : m.text) + "\"");
             if (m.speaker.equals("YOU")) negativeSaid(m.text);   // AutoKernel(XNU-40)-Claude: unkind words are minded
+            if (m.speaker.equals("YOU")) reactToWords(m.text);   // AutoKernel(XNU-43)-Claude: greetings, thanks...
         }
         long now = System.currentTimeMillis();
         if (sceneWalkFrom == null) { sceneWalkFrom = world.playerPos.clone(); sceneWalkMs = now; }
@@ -74778,7 +80257,10 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         featureHub.snapshotAdaptation();
         multiplayer.close();
         worldManager.saveActive(world);
+        if (coreHeightSaved > 0f) world.playerHeightFeet = coreHeightSaved;   // AutoKernel(XNU-44)-Claude: your own size is what's kept
+        if (orbPlanet != null) { if (desk.seated) desk.stand(orbPlanet.bag); desk.returnAll(orbPlanet.bag); }   // AutoKernel(XNU-45)-Claude: nothing left on a Desk is lost
         hiberfile.save(world);
+        if (orbPlanet != null) orbPlanet.save();   // AutoKernel(XNU-44)-Claude
         timing.shutdown();
         renderThread = null;
     }
@@ -74860,6 +80342,670 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
 
     // AutoKernel(XNU-40)-Claude: what you type goes out, and with AI voice on is spoken in your voice, unless it starts with
     // -s (silent) or is a command
+    // AutoKernel(XNU-44)-Claude: the orb planet's part of each tick. Holding the left button (with the game holding the
+    // mouse, nothing picked in the hotbar) breaks the orb you look at after half a second, and the next one after another
+    // half second; the CoreOrb can't be broken. Grass spreads. Inside the CoreOrb, the seconds left show.
+    private boolean breakHeld = false;
+    private long breakStartMs = 0L, breakKey = Long.MIN_VALUE, coreSaidMs = 0L;
+    // AutoKernel(XNU-45)-Claude: where the map data is: beside the session's dgapi, else in the AI folder's session.noq
+    private static File findMapData(File dgapiDir, File gameDir)
+    {
+        java.util.List<File> tries = new java.util.ArrayList<>();
+        if (dgapiDir != null) tries.add(new File(new File(dgapiDir.getParentFile(), "data"), "alphabet"));
+        File home = gameDir == null || gameDir.getParentFile() == null ? null : gameDir.getParentFile().getParentFile();
+        if (home != null) {
+            tries.add(new File(home, "session.noq/data/alphabet"));
+            File[] sessions = home.listFiles((d, n) -> n.startsWith("session"));
+            if (sessions != null) { java.util.Arrays.sort(sessions); for (File s : sessions) tries.add(new File(s, "data/alphabet")); }
+        }
+        for (File f : tries) if (f.isDirectory()) { String[] l = f.list((d, n) -> n.endsWith(".txt")); if (l != null && l.length > 0) return f; }
+        return null;
+    }
+
+    // ── AutoKernel(XNU-45)-Claude: right-clicking, the Desk, what's under the crosshair ──────────────────────────────
+    private final OrbDesk desk = new OrbDesk();
+    private boolean wasFirstPerson = false;
+    private void deskSay(String said) { if (!said.isEmpty()) { world.narrateText = said; world.narrateExpireMs = System.currentTimeMillis() + 4000L; } }
+    private String lookLabel = "";
+    private long lookMs = 0L, infoUntil = 0L;
+    private java.util.List<String> infoLines = new java.util.ArrayList<>();
+
+    /** Right-click: on the desk's top, take a square back; on the bag or a hotbar slot, what that is; in the world, sit at
+     *  a Desk you look at, or see what the orb you look at is and what it's for. */
+    private void rightClick(int mx, int my)
+    {
+        if (orbPlanet == null) return;
+        if (desk.seated) { String said = desk.click(mx, my, true, inventorySystem.selectedKey(), orbPlanet.bag, orbPlanet.types()); if (said != null) { deskSay(said); return; } }
+        String k = inventorySystem.bagOpen ? inventorySystem.bagKeyAt(mx, my) : null;
+        if (k == null) { int sl = inventorySystem.slotAt(mx, my, getWidth(), getHeight()); if (sl >= 0) k = inventorySystem.slotKey(sl); }
+        if (k != null) { showInfo(infoFor(k, null)); return; }
+        if (desk.seated) return;
+        float[] cam = world.camPos.clone(), d = v3norm(v3sub(world.camTarget, cam));
+        float[] u = v3norm(world.playerPos), eye = v3add(world.playerPos, v3mul(u, world.playerHeightFeet * 0.93f));
+        float reach = (float)Math.sqrt(v3dot(v3sub(eye, cam), v3sub(eye, cam))) + OrbPlanet.REACH;
+        WorldState.SystemPlanet ap = world.planets[world.activePlanet];
+        float coreR = ap == null ? world.coreRadius : ap.coreRadius;
+        WorldState.Prop best = null; float bestT = Float.MAX_VALUE;
+        for (WorldState.Prop p : world.props) {   // a Desk along the look, within reach
+            if (!"desk".equals(p.kind)) continue;
+            float[] c = v3add(p.where(coreR), v3mul(p.upDir(), 2.0f * p.scale)), oc = v3sub(c, cam);
+            float t = v3dot(oc, d);
+            if (t < 0f || t > reach + 4f) continue;
+            float[] off = v3sub(oc, v3mul(d, t));
+            if (v3dot(off, off) < (1.8f * p.scale) * (1.8f * p.scale) && t < bestT) { bestT = t; best = p; }
+        }
+        OrbPlanet.Hit h = orbPlanet.look(cam, d, reach);
+        float hitT = h == null ? Float.MAX_VALUE : (float)Math.sqrt(v3dot(v3sub(h.prev, cam), v3sub(h.prev, cam)));
+        if (best != null && bestT <= hitT + 1f) { sitAt(best); return; }
+        if (h == null || h.seg == null) { showInfo(java.util.List.of("Nothing within reach there.", "Right-click an orb (or a hotbar slot) to see what it is and what it's for; right-click a Desk to sit at it.")); return; }
+        if (h.seg.kind == OrbPlanet.CORE) { showInfo(java.util.List.of("The CoreOrb", "The planet's core: it can't be broken. Its latitude and longitude marks are on it; /paint paints it, /arena takes you inside.")); return; }
+        showInfo(infoFor(orbPlanet.types().get(h.seg.type).key, h.seg.word));
+    }
+
+    /** What a kind of thing is (and, for an orb, its word) and what it's for. */
+    private java.util.List<String> infoFor(String k, String word)
+    {
+        OrbTypes ty = orbPlanet.types();
+        java.util.List<String> out = new java.util.ArrayList<>();
+        GameInventorySystem.ItemDef f = inventorySystem.furnitureDef(k);
+        if (f != null) {
+            out.add(f.name);
+            out.add(f.credit);
+            if (k.equals("desk")) out.add("Put it down, then right-click it to sit at its chair and craft with orbs on its top.");
+            return out;
+        }
+        out.add(ty.itemName(k) + (orbPlanet.bag.count(k) > 0 ? "   (you carry " + orbPlanet.bag.count(k) + ")" : ""));
+        if (word != null) out.add("Holds the word \u201c" + word + "\u201d");
+        OrbTypes.T t = ty.get(k);
+        if (t != null) {
+            if (!t.file.isEmpty()) out.add("From the AI's map of " + t.file + " (" + t.file + ".txt)");
+            out.add(t.about);
+            String tool = inventorySystem.heldTool();
+            out.add(String.format(java.util.Locale.ROOT, "Breaks in %.1f s%s", ty.breakMs(t.id, null) / 1000.0,
+                    tool == null ? "" : String.format(java.util.Locale.ROOT, " (%.1f s with your %s)", ty.breakMs(t.id, tool) / 1000.0, ty.itemName(tool))));
+            out.add("Pick it in the hotbar and click to put one down (the wheel sizes it).");
+        } else if (OrbTypes.SEED.equals(k)) out.add("Pick it in the hotbar and click a dirt orb to plant it: the dirt turns to grass, and grass spreads in the light.");
+        else if (OrbTypes.isTool(k)) out.add(OrbTypes.tool(k)[4] + " Pick it in the hotbar to hold it while you break orbs.");
+        out.addAll(OrbDesk.usesOf(k, ty));
+        return out;
+    }
+
+    private void showInfo(java.util.List<String> lines) { infoLines = lines; infoUntil = System.currentTimeMillis() + 9000L; }
+
+    private void renderOrbInfo(Graphics2D g, int W, int H)
+    {
+        if (!lookLabel.isEmpty() && playFocused && !desk.seated) {   // under the crosshair
+            g.setFont(new Font("SansSerif", Font.PLAIN, 12)); FontMetrics fm = g.getFontMetrics();
+            int tw = fm.stringWidth(lookLabel), tx = (W - tw) / 2, ty = H / 2 + 34;
+            g.setColor(new Color(0, 0, 0, 140)); g.fillRoundRect(tx - 8, ty - 14, tw + 16, 20, 10, 10);
+            g.setColor(new Color(240, 232, 214, 230)); g.drawString(lookLabel, tx, ty);
+        }
+        if (System.currentTimeMillis() > infoUntil || infoLines.isEmpty()) return;
+        int w = Math.min(420, W - 40), x = W - w - 20, y = 70, lh = 16;
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        g.setFont(new Font("SansSerif", Font.PLAIN, 11)); FontMetrics fm = g.getFontMetrics();
+        for (String ln : infoLines) {   // wrapped to the card
+            StringBuilder cur = new StringBuilder();
+            for (String word : ln.split(" ")) { if (cur.length() > 0 && fm.stringWidth(cur + " " + word) > w - 24) { lines.add(cur.toString()); cur.setLength(0); } if (cur.length() > 0) cur.append(' '); cur.append(word); }
+            lines.add(cur.toString());
+        }
+        int h = lines.size() * lh + 22;
+        g.setColor(new Color(6, 8, 16, 228)); g.fillRoundRect(x, y, w, h, 14, 14);
+        g.setColor(new Color(157, 80, 187, 200)); g.drawRoundRect(x, y, w, h, 14, 14);
+        for (int i = 0; i < lines.size(); i++) {
+            g.setFont(new Font("SansSerif", i == 0 ? Font.BOLD : Font.PLAIN, i == 0 ? 13 : 11));
+            g.setColor(i == 0 ? new Color(255, 220, 150) : new Color(230, 226, 240));
+            g.drawString(lines.get(i), x + 12, y + 20 + i * lh);
+        }
+    }
+
+    // sitting at a Desk: on its chair, facing it; the pointer free for its top and the hotbar
+    private void sitAt(WorldState.Prop d)
+    {
+        WorldState.SystemPlanet ap = world.planets[world.activePlanet];
+        float coreR = ap == null ? world.coreRadius : ap.coreRadius;
+        float[] fr = GameInventorySystem.deskFrame(d, coreR);
+        float[] base = {fr[0], fr[1], fr[2]}, up = {fr[3], fr[4], fr[5]}, front = {fr[6], fr[7], fr[8]};
+        float sc = fr[9];
+        float[] chair = v3add(base, v3mul(front, (1.05f + 0.75f) * sc));
+        float cl = (float)Math.sqrt(v3dot(chair, chair));
+        double lat = Math.toDegrees(Math.asin(Math.max(-1f, Math.min(1f, chair[1] / cl)))), lon = Math.toDegrees(Math.atan2(chair[0], chair[2]));
+        physics.seatAt(lat, lon, (float)Math.sqrt(v3dot(base, base)));
+        float[] face = v3mul(front, -1f);
+        float lonR = (float)Math.toRadians(lon);
+        float[] east = {(float)Math.cos(lonR), 0f, -(float)Math.sin(lonR)}, north = v3norm(new float[]{up[1] * east[2] - up[2] * east[1], up[2] * east[0] - up[0] * east[2], up[0] * east[1] - up[1] * east[0]});
+        float yaw = (float)Math.toDegrees(Math.atan2(v3dot(face, east), v3dot(face, north)));
+        wasFirstPerson = world.isFirstPerson; world.isFirstPerson = true;   // looking down at the desk's top from the chair
+        camYawTarget = camYawSmooth = yaw; camPitchTarget = camPitchSmooth = -58f;
+        WorldState.Pose p = world.playerPose;
+        p.sitT = 1f; p.seatH = 1.45f * sc / Math.max(1f, world.playerHeightFeet); p.seatFacing = face;
+        desk.sit(d);
+        inventorySystem.cancelPlacement(); inventorySystem.deskMode = true;
+        releaseMouse(); setCursor(Cursor.getDefaultCursor());
+        world.noteScene("you sat down at a Desk to craft");
+    }
+
+    private void standUp()
+    {
+        desk.stand(orbPlanet.bag);
+        inventorySystem.deskMode = false;
+        world.isFirstPerson = wasFirstPerson;
+        physics.seatAt(Double.NaN, Double.NaN, 0f);
+        WorldState.Pose p = world.playerPose;
+        p.sitT = 0f; p.seatFacing = null;
+        recaptureFromKey();
+    }
+
+    // ── AutoKernel(XNU-45)-Claude: /Build with me. Derek: "when the player moves orbs or does things, it has possible
+    // interpretable meanings, like it could think hey that player just built a house out of the foundation my training
+    // data made into the definition for how to conversate about such and such a topic. and then it might come up with
+    // building ideas too, learning from the players actions, if the player enter /Build with me into chat, or /stop
+    // building so it knows when its invited to participate, or is in passive observation mode." Every orb you put down or
+    // break is told to the AI with its word and the map it comes from (it watches either way). Invited, the companion
+    // learns from what you build: when you pause after putting down a few orbs, it builds one like yours beside it, with
+    // orbs dug from the ground near it (never from anything put down), the same types where it can find them.
+    private volatile boolean buildInvited = false;
+    private final java.util.List<Object[]> recentPuts = new java.util.ArrayList<>();   // {point, key, word, base, size, ms}
+    private final java.util.List<Object[]> buildPlan = new java.util.ArrayList<>();    // {point, key, size}
+    private long lastPutMs = 0L, buildStepMs = 0L;
+    private int copiedUpTo = 0;
+
+    private void orbPut(Object[] put)
+    {
+        synchronized (recentPuts) {
+            long now = System.currentTimeMillis();
+            recentPuts.removeIf(o -> now - (Long)o[5] > 120000L);
+            recentPuts.add(new Object[]{put[0], put[1], put[2], put[3], put[4], now});
+            if (recentPuts.size() > 40) { recentPuts.remove(0); copiedUpTo = Math.max(0, copiedUpTo - 1); }
+            lastPutMs = now;
+        }
+    }
+
+    private boolean buildChat(String text)
+    {
+        String l = text.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[.!]+$", "");
+        boolean on = l.matches("/?build with me"), off = l.matches("/?stop building");
+        if (!on && !off) return false;
+        world.chatMessages.addLast(new WorldState.ChatMessage("YOU", text));
+        String who = world.brainName();
+        String said;
+        if (on) {
+            buildInvited = true;
+            synchronized (recentPuts) { copiedUpTo = recentPuts.size(); }
+            said = who + " is invited to build with you: when you pause after putting down a few orbs, it builds one like yours beside it,"
+                    + " with orbs from the ground there (/stop building and it only watches).";
+            world.noteScene("the player invited you to build with them (/Build with me): you may build, learning from what they build");
+        } else {
+            buildInvited = false;
+            synchronized (buildPlan) { buildPlan.clear(); }
+            said = who + " stops building and goes back to watching what you build.";
+            world.noteScene("the player said /stop building: you only watch now");
+        }
+        world.asyncChat.add(new String[]{"LOCAL", said});
+        return true;
+    }
+
+    private void buildTick(long now)
+    {
+        if (!buildInvited || !orbPlanet.ready() || world.insideCore || now - buildStepMs < 1400L) return;
+        buildStepMs = now;
+        synchronized (buildPlan) {
+            if (buildPlan.isEmpty()) {   // learn: copy what you built since the last copy, once you've paused
+                java.util.List<Object[]> pattern;
+                synchronized (recentPuts) {
+                    if (now - lastPutMs < 4000L || recentPuts.size() - copiedUpTo < 2) return;
+                    pattern = new java.util.ArrayList<>(recentPuts.subList(copiedUpTo, recentPuts.size()));
+                    copiedUpTo = recentPuts.size();
+                }
+                float[] anchor = (float[])pattern.get(0)[0];
+                float[] up = v3norm(anchor);
+                float[] east = v3norm(new float[]{up[2], 0f, -up[0]});
+                if (v3dot(east, east) < 0.5f) east = new float[]{1f, 0f, 0f};
+                float[] north = v3norm(new float[]{up[1] * east[2] - up[2] * east[1], up[2] * east[0] - up[0] * east[2], up[0] * east[1] - up[1] * east[0]});
+                float minE = Float.MAX_VALUE, maxE = -Float.MAX_VALUE;
+                for (Object[] o : pattern) { float e = v3dot(v3sub((float[])o[0], anchor), east); minE = Math.min(minE, e); maxE = Math.max(maxE, e); }
+                float shift = (maxE - minE) + 2.0f;
+                StringBuilder words = new StringBuilder();
+                for (Object[] o : pattern) {
+                    float[] rel = v3sub((float[])o[0], anchor);
+                    float[] target = v3add(anchor, v3add(v3mul(east, v3dot(rel, east) + shift), v3mul(north, v3dot(rel, north))));
+                    buildPlan.add(new Object[]{target, o[1], o[4]});
+                    if (words.length() < 60) words.append(words.length() == 0 ? "" : ", ").append('\u201c').append(o[2]).append('\u201d');
+                }
+                world.asyncChat.add(new String[]{"AI:" + world.brainName(), "I'll build one like yours beside it: " + pattern.size()
+                        + " orbs. Yours holds " + words + "; mine will hold words from the ground where I build."});
+                world.noteScene("you (the AI) began building a copy of the player's " + pattern.size() + "-orb build beside it");
+                return;
+            }
+            Object[] next = buildPlan.get(0);
+            float[] target = (float[])next[0];
+            float[] a = world.avatarPos;
+            float[] toT = v3sub(target, a);
+            if (v3dot(toT, toT) > 16f) { world.companionGoal = v3add(target, v3mul(v3norm(toT), -1.2f)); return; }   // walk over first
+            buildPlan.remove(0);
+            OrbTypes.T want = orbPlanet.types().get((String)next[1]);
+            String[] dug = orbPlanet.digNear(a, 4f, want == null ? -1 : want.id);
+            if (dug == null) return;
+            OrbTypes.T got = orbPlanet.types().get(dug[0]);
+            float size = (Float)next[2];
+            orbPlanet.putAt(target, orbPlanet.baseAt(target, size), size, got.id, dug[1]);
+            world.noteScene("you (the AI) put down a " + got.name + " holding \u201c" + dug[1] + "\u201d in your copy of the player's build");
+            if (buildPlan.isEmpty()) world.asyncChat.add(new String[]{"AI:" + world.brainName(), "Done: mine stands beside yours."});
+        }
+    }
+
+    // ── AutoKernel(XNU-45)-Claude: Cubular Game Blocks. Derek asked for a crafted block-creature that "randomly wiggles, and slowly
+    // slides around like a passibe mob, and has a speechbubble that randomly says "square" followed by a randomly generated
+    // word" / "so a minecraft developer might look at it and think hey that block just said square lighthouse, and think of
+    // a cool idea for developing a lighthouse structure next time they play or develope with minecraft." / "the grass can be
+    // blue". Made as an original creature (a little rounded square of blue grass over dirt, with a face; a sphere like the
+    // logo since (XNU-46)), not that game's
+    // block or name: it wiggles, wanders slowly (stepping onto what it can, turning back from piles), rests now and then,
+    // and says "square" and a word: a thing to build, a word from the AI's map data, or one made up. Up to 24 at once;
+    // they aren't kept between sessions yet.
+    private static final class Cubular { float[] pos, heading; float phase; String say = ""; long sayUntil, nextSay, nextTurn, restUntil; int seed; }
+    private final java.util.List<Cubular> squarelets = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.Random sqRng = new java.util.Random();
+    private long sqLastNs = 0L;
+    private static final String[] BUILD_WORDS = ("lighthouse bridge tower garden castle windmill fountain library tunnel harbor"
+            + " treehouse observatory greenhouse staircase maze arch temple cottage market canal waterfall aqueduct bakery barn"
+            + " beacon boat cabin cathedral cave clocktower dam dome farm gate hall igloo island kiln labyrinth mill"
+            + " monument orchard pagoda palace pier pyramid ramp river rollercoaster school ship spire stable statue"
+            + " submarine theater train treasure vault village volcano wall well workshop zoo").split(" ");
+
+    private String madeUpWord()
+    {
+        String[] on = {"b", "br", "c", "cl", "d", "dr", "f", "fl", "g", "gl", "h", "j", "k", "l", "m", "n", "p", "pl", "qu", "r", "s", "sh", "st", "t", "tr", "v", "w", "z"};
+        String[] nu = {"a", "e", "i", "o", "u", "ai", "ee", "oo", "ou", "ar", "or", "er"};
+        StringBuilder b = new StringBuilder();
+        for (int i = 0, n = 2 + sqRng.nextInt(2); i < n; i++) b.append(on[sqRng.nextInt(on.length)]).append(nu[sqRng.nextInt(nu.length)]);
+        if (sqRng.nextBoolean()) b.append(new String[]{"n", "l", "r", "t", "x", "m"}[sqRng.nextInt(6)]);
+        return b.toString();
+    }
+
+    private String squareWord()
+    {
+        double d = sqRng.nextDouble();
+        if (d < 0.45) return BUILD_WORDS[sqRng.nextInt(BUILD_WORDS.length)];
+        if (d < 0.8) { String w = orbPlanet.randomWord(sqRng); if (w != null) return w; }
+        return madeUpWord();
+    }
+
+    private void spawnCubular(float[] at)
+    {
+        if (squarelets.size() >= 24) { world.asyncChat.add(new String[]{"LOCAL", "There are 24 Cubular Game Blocks about already."}); orbPlanet.bag.add(OrbTypes.CHARM, "Cubular Game Block"); return; }
+        Cubular q = new Cubular();
+        q.pos = at.clone();
+        float[] up = v3norm(at);
+        q.heading = flat(new float[]{sqRng.nextFloat() - 0.5f, sqRng.nextFloat() - 0.5f, sqRng.nextFloat() - 0.5f}, up);
+        long now = System.currentTimeMillis();
+        q.seed = sqRng.nextInt(1000); q.nextSay = now + 1500L; q.nextTurn = now + 3000L;
+        squarelets.add(q);
+        world.asyncChat.add(new String[]{"LOCAL", "A Cubular Game Block hops out of its circle."});
+    }
+
+    private void squareletTick(long now)
+    {
+        long ns = System.nanoTime();
+        float dt = sqLastNs == 0L ? 0f : Math.min(0.1f, (ns - sqLastNs) / 1e9f);
+        sqLastNs = ns;
+        if (squarelets.isEmpty() || !orbPlanet.ready()) return;
+        for (Cubular q : squarelets) {
+            q.phase += dt * (5f + q.seed % 3);
+            if (now >= q.nextTurn) {   // a new way to go, or a rest
+                float[] up = v3norm(q.pos);
+                q.heading = flat(v3add(q.heading, v3mul(flat(new float[]{sqRng.nextFloat() - 0.5f, sqRng.nextFloat() - 0.5f, sqRng.nextFloat() - 0.5f}, up), 1.2f)), up);
+                if (sqRng.nextFloat() < 0.3f) q.restUntil = now + 1500L + sqRng.nextInt(3000);
+                q.nextTurn = now + 2000L + sqRng.nextInt(4000);
+            }
+            if (now >= q.restUntil) {
+                float[] up = v3norm(q.pos);
+                float[] next = v3add(q.pos, v3mul(flat(q.heading, up), 0.35f * dt));
+                float nl = (float)Math.sqrt(v3dot(next, next));
+                double la = Math.asin(Math.max(-1f, Math.min(1f, next[1] / nl))), lo = Math.atan2(next[0], next[2]);
+                float feet = (float)Math.sqrt(v3dot(q.pos, q.pos));
+                if (orbPlanet.mayEnter(la, lo, feet, false, 0.7f)) q.pos = v3mul(v3norm(next), orbPlanet.floorRadius(la, lo, feet, false));
+                else q.heading = v3mul(q.heading, -1f);   // a pile: back the other way
+            }
+            if (now >= q.nextSay) {
+                q.say = "square " + squareWord();
+                q.sayUntil = now + 3500L;
+                q.nextSay = now + 8000L + sqRng.nextInt(20000);
+                world.noteScene("a Cubular Game Block said \u201c" + q.say + "\u201d");
+            }
+        }
+    }
+
+    private java.util.List<Object[]> squareletParts(Graphics2D g)
+    {
+        java.util.List<Object[]> out = new java.util.ArrayList<>();
+        if (squarelets.isEmpty()) return out;
+        int W = getWidth(), H = getHeight();
+        float[] cam = world.camPos, fwd = v3norm(v3sub(world.camTarget, cam));
+        float[] pUp = world.bodyUp != null ? v3norm(world.bodyUp) : v3norm(world.playerPos);
+        float[] right = v3norm(new float[]{fwd[1] * pUp[2] - fwd[2] * pUp[1], fwd[2] * pUp[0] - fwd[0] * pUp[2], fwd[0] * pUp[1] - fwd[1] * pUp[0]});
+        float[] up = {right[1] * fwd[2] - right[2] * fwd[1], right[2] * fwd[0] - right[0] * fwd[2], right[0] * fwd[1] - right[1] * fwd[0]};
+        float tanFOV = (float)Math.tan(Math.toRadians(world.camFOV * 0.5)), aspect = (float)W / Math.max(1, H);
+        long now = System.currentTimeMillis();
+        for (Cubular q : squarelets) {
+            float bob = (float)Math.abs(Math.sin(q.phase * 0.5)) * 0.04f;
+            float[] c = v3add(q.pos, v3mul(v3norm(q.pos), 0.35f + bob)), d = v3sub(c, cam);
+            float z = v3dot(d, fwd);
+            if (z <= 0.1f || z > 60f) continue;
+            float sx = v3dot(d, right) / (z * tanFOV * aspect), sy = v3dot(d, up) / (z * tanFOV);
+            if (Math.abs(sx) > 1.3f || Math.abs(sy) > 1.3f) continue;
+            final float x = (sx + 1f) * 0.5f * W, y = (1f - sy) * 0.5f * H, h = Math.max(2f, 0.33f / (z * tanFOV) * H * 0.5f);
+            final float tilt = (float)Math.sin(q.phase) * 9f;
+            final boolean blink = (now / 180 + q.seed) % 23 == 0;
+            final String say = now < q.sayUntil ? q.say : "";
+            out.add(new Object[]{z, (Runnable)() -> {
+                OrbDesk.drawCubular(g, x, y, h, tilt, 255, blink);
+                if (!say.isEmpty()) {   // a speech bubble
+                    g.setFont(new Font("SansSerif", Font.BOLD, 12)); FontMetrics fm = g.getFontMetrics();
+                    int tw = fm.stringWidth(say), bx = (int)x - tw / 2 - 8, by = (int)(y - h * 1.6f) - 26;
+                    g.setColor(new Color(255, 252, 240, 235)); g.fillRoundRect(bx, by, tw + 16, 22, 12, 12);
+                    g.fillPolygon(new int[]{(int)x - 5, (int)x + 5, (int)x}, new int[]{by + 21, by + 21, by + 30}, 3);
+                    g.setColor(new Color(60, 40, 24)); g.drawRoundRect(bx, by, tw + 16, 22, 12, 12);
+                    g.drawString(say, bx + 8, by + 15);
+                }
+            }});
+        }
+        return out;
+    }
+
+    private float coreHeightSaved = -1f;
+    private void orbTick()
+    {
+        long now = System.currentTimeMillis();
+        // Derek: "when the player is inside CoreOrb, their avatar must be small enough that jumping cannot result in them
+        // touching the MoltenOrb." Inside, you (and your jump) are scaled so your height and a jump together reach at most
+        // 80% of the way from the inner surface to the MoltenOrb; back on the surface you're your own size again.
+        if (world.insideCore && coreHeightSaved < 0f) {
+            coreHeightSaved = world.playerHeightFeet;
+            float room = orbPlanet.coreRadius() * (1f - SphereRenderer.MOLTEN_FRACTION) * 0.8f;
+            float sc = Math.min(1f, room / (coreHeightSaved + OrbPlanet.JUMP_APEX));
+            physics.coreScale = sc; world.playerHeightFeet = coreHeightSaved * sc;
+        } else if (!world.insideCore && coreHeightSaved > 0f) {
+            world.playerHeightFeet = coreHeightSaved; coreHeightSaved = -1f; physics.coreScale = 1f;
+        }
+        String note = physics.coreNote;
+        if (note != null) { physics.coreNote = null; world.asyncChat.add(new String[]{"LOCAL", note}); world.noteScene(note); }
+        if (world.insideCore) {
+            world.narrateText = world.insideCoreUntilMs == Long.MAX_VALUE ? "Inside the CoreOrb (the arena): /surface goes back up"
+                    : "Inside the CoreOrb: " + Math.max(1L, (world.insideCoreUntilMs - now + 999L) / 1000L) + " s  (/surface goes back up now)";
+            world.narrateExpireMs = now + 1200L;
+        }
+        orbPlanet.tick(now);
+        sphereRenderer.groundRadius = orbPlanet.groundBall();
+        companionOwnWay(now);
+        String found = orbPlanet.bag.takeNote();   // AutoKernel(XNU-45)-Claude: a discovery
+        if (found != null) { world.narrateText = found; world.narrateExpireMs = now + 3500L; world.noteScene("you " + found.toLowerCase(java.util.Locale.ROOT)); }
+        buildTick(now);
+        squareletTick(now);
+        if (desk.seated) return;
+        if (now - lookMs > 150L && playFocused && orbPlanet.ready() && !world.insideCore) {   // what's under the crosshair: its type and word
+            lookMs = now;
+            float[] lc = world.camPos.clone(), ld = v3norm(v3sub(world.camTarget, lc));
+            float[] lu = v3norm(world.playerPos), le = v3add(world.playerPos, v3mul(lu, world.playerHeightFeet * 0.93f));
+            OrbPlanet.Hit lh = orbPlanet.look(lc, ld, (float)Math.sqrt(v3dot(v3sub(le, lc), v3sub(le, lc))) + OrbPlanet.REACH);
+            lookLabel = lh == null ? "" : orbPlanet.describe(lh.seg);
+        } else if (!playFocused) lookLabel = "";
+        if (world.insideCore && breakHeld && playFocused && !world.panelsVisible && !world.overlayVisible && !world.avatarChatOpen) {
+            float[] cp = corePoint();   // inside the CoreOrb, holding the left button draws on it
+            if (cp != null && now - lastDabMs >= 30L) {
+                lastDabMs = now;
+                orbPlanet.paintSpot(Math.asin(Math.max(-1f, Math.min(1f, cp[1] / orbPlanet.coreRadius()))), Math.atan2(cp[0], cp[2]), brushFeet, paintColour);
+            }
+            return;
+        }
+        if (!breakHeld || !playFocused || inventorySystem.isPlacementActive() || world.panelsVisible || world.overlayVisible
+                || world.avatarChatOpen || !orbPlanet.ready() || world.insideCore) {
+            if (orbPlanet.breakKey != Long.MIN_VALUE) { orbPlanet.breakKey = Long.MIN_VALUE; orbPlanet.breakProgress = 0f; }
+            return;
+        }
+        float[] cam = world.camPos.clone(), dir = v3norm(v3sub(world.camTarget, cam));
+        float[] u = v3norm(world.playerPos);
+        float[] eye = v3add(world.playerPos, v3mul(u, world.playerHeightFeet * 0.93f));
+        float reach = (float)Math.sqrt(v3dot(v3sub(eye, cam), v3sub(eye, cam))) + OrbPlanet.REACH;
+        OrbPlanet.Hit hit = orbPlanet.look(cam, dir, reach);
+        long key = hit == null ? Long.MIN_VALUE : hit.drawKey;
+        if (key != breakKey) { breakKey = key; breakStartMs = now; }
+        if (hit == null) { orbPlanet.breakKey = Long.MIN_VALUE; orbPlanet.breakProgress = 0f; return; }
+        float progress = Math.min(1f, (now - breakStartMs) / (float)orbPlanet.breakMs(hit, inventorySystem.heldTool()));   // AutoKernel(XNU-45)-Claude: by type and tool
+        orbPlanet.breakKey = key; orbPlanet.breakProgress = progress;
+        if (progress < 1f) return;
+        String why = orbPlanet.breakHit(hit);
+        if (!why.isEmpty()) {
+            if (now - coreSaidMs > 4000L) { world.narrateText = why; world.narrateExpireMs = now + 2500L; coreSaidMs = now; }
+        } else world.noteScene("you broke a " + orbPlanet.types().get(hit.seg.type).name + " holding the word \u201c" + hit.seg.word + "\u201d");   // AutoKernel(XNU-45)-Claude
+        breakKey = Long.MIN_VALUE; breakStartMs = now;
+    }
+
+    // AutoKernel(XNU-44)-Claude: painting the CoreOrb. Derek: "however the coreorb surface can be painted with different
+    // colors or images." / "also text can be drawn on the surface of the CoreOrb interior," / "so if the user gets stuck in
+    // there, they can write, draw read and move around." Where you look at it: from inside, or down a hole dug to it.
+    private int paintColour = 0xFFFFFFFF;
+    private float brushFeet = 0.12f;
+    private long lastDabMs = 0L;
+    private static final java.util.Map<String, Integer> COLOURS = new java.util.LinkedHashMap<>();
+    static {
+        String[][] c = {{"white", "FFFFFF"}, {"black", "111111"}, {"grey", "8A8A8A"}, {"gray", "8A8A8A"}, {"red", "D8322A"}, {"orange", "F08A24"},
+                {"yellow", "F2D43A"}, {"green", "3FA34D"}, {"blue", "2F6FD8"}, {"purple", "8E4FC4"}, {"violet", "9D50BB"}, {"pink", "EE88B8"},
+                {"brown", "7A5034"}, {"gold", "D9A520"}, {"silver", "C8CCD2"}, {"teal", "2A9D8F"}, {"cyan", "35C6D8"}, {"magenta", "C838B0"}};
+        for (String[] e : c) COLOURS.put(e[0], 0xFF000000 | Integer.parseInt(e[1], 16));
+    }
+    private static Integer colourOf(String w)
+    {
+        String k = w.trim().toLowerCase(java.util.Locale.ROOT);
+        if (COLOURS.containsKey(k)) return COLOURS.get(k);
+        if (k.matches("#?[0-9a-f]{6}")) return 0xFF000000 | Integer.parseInt(k.replace("#", ""), 16);
+        if (k.matches("#?[0-9a-f]{8}")) return (int)Long.parseLong(k.replace("#", ""), 16);
+        return null;
+    }
+
+    /** The point of the CoreOrb you're looking at: from inside it, or down a hole dug to it. */
+    private float[] corePoint()
+    {
+        float cr = orbPlanet.coreRadius();
+        if (cr <= 0.5f) return null;
+        float[] cam = world.camPos.clone(), d = v3norm(v3sub(world.camTarget, cam));
+        if (world.insideCore || v3dot(cam, cam) < cr * cr) {   // out to where the look meets it
+            float b = v3dot(cam, d), c = v3dot(cam, cam) - cr * cr, disc = b * b - c;
+            if (disc < 0f) return null;
+            float t = -b + (float)Math.sqrt(disc);
+            return t > 0f ? v3add(cam, v3mul(d, t)) : null;
+        }
+        OrbPlanet.Hit h = orbPlanet.look(cam, d, 400f);
+        if (h == null || h.seg.kind != OrbPlanet.CORE) return null;
+        return v3mul(v3norm(h.prev), cr);
+    }
+
+    private String paintCommand(String a)
+    {
+        if (!orbPlanet.ready()) return "The CoreOrb isn't ready yet.";
+        String l = a.trim(), lw = l.toLowerCase(java.util.Locale.ROOT);
+        if (l.isEmpty()) return "Painting the CoreOrb (where you look at it: from inside, or down a hole dug to it): /paint <colour> [feet], "
+                + "/paint text <words> (to read from inside), /paint all <colour>, /paint image [file] [inside], /paint erase [feet], /paint clear. "
+                + "Inside it, holding the left button draws in the colour last chosen (now " + String.format("#%06X", paintColour & 0xFFFFFF) + "). "
+                + "Colours: " + String.join(", ", COLOURS.keySet()) + ", or #rrggbb.";
+        if (lw.equals("clear")) { orbPlanet.paintAll(0); return "The CoreOrb's paint is gone."; }
+        if (lw.startsWith("all ")) {
+            Integer c = colourOf(l.substring(4));
+            if (c == null) return "Not a colour I know: " + l.substring(4).trim() + " (/paint lists them).";
+            orbPlanet.paintAll(c); paintColour = c; return "The whole CoreOrb is painted " + l.substring(4).trim() + ".";
+        }
+        if (lw.equals("image") || lw.startsWith("image ")) {
+            String rest = l.substring(5).trim();
+            boolean inside = rest.toLowerCase(java.util.Locale.ROOT).endsWith(" inside") || rest.equalsIgnoreCase("inside");
+            if (inside) rest = rest.replaceFirst("(?i)\\s*inside$", "").trim();
+            java.io.File f;
+            if (rest.isEmpty()) {
+                javax.swing.JFileChooser ch = new javax.swing.JFileChooser();
+                ch.setDialogTitle("An image to wrap round the CoreOrb");
+                if (ch.showOpenDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) return "No image chosen.";
+                f = ch.getSelectedFile();
+            } else f = new java.io.File(rest.replaceFirst("^~", java.util.regex.Matcher.quoteReplacement(System.getProperty("user.home"))));
+            if (!f.isFile()) return "No image at " + f.getPath() + ".";
+            String why = orbPlanet.paintImage(f, inside);
+            return why.isEmpty() ? f.getName() + " is wrapped round the CoreOrb" + (inside ? ", the right way round from inside it." : ".") : why;
+        }
+        float[] cp = corePoint();
+        if (cp == null) return "Look at the CoreOrb to paint there: from inside it, or down a hole dug to it (/paint all and /paint image paint all of it).";
+        double la = Math.asin(Math.max(-1f, Math.min(1f, cp[1] / orbPlanet.coreRadius()))), lo = Math.atan2(cp[0], cp[2]);
+        if (lw.startsWith("text ")) {
+            String words = l.substring(5).trim();
+            orbPlanet.paintText(la, lo, words, paintColour, 0.9f);
+            world.noteScene("you wrote on the CoreOrb: " + words);
+            return "Written on the CoreOrb (to read from inside it): " + words;
+        }
+        String[] w = lw.split("\\s+");
+        float feet = 1f;
+        if (w.length > 1) try { feet = Math.max(0.05f, Math.min(20f, Float.parseFloat(w[w.length - 1]))); } catch (NumberFormatException ignored) { }
+        if (w[0].equals("erase")) { orbPlanet.paintSpot(la, lo, feet / 2f, 0); return "Rubbed out there (" + feet + " ft across)."; }
+        Integer c = colourOf(w[0]);
+        if (c == null) return "Not a colour I know: " + w[0] + " (/paint lists them).";
+        paintColour = c;
+        orbPlanet.paintSpot(la, lo, feet / 2f, c);
+        return "Painted " + w[0] + " there (" + feet + " ft across" + (world.insideCore ? "; hold the left button to draw in it" : "") + ").";
+    }
+
+    // the light orbs get: the sun and moon, the ChatGPT table's refracted light, the Claude bench's lantern
+    private void orbLights()
+    {
+        java.util.List<float[]> lamps = new java.util.ArrayList<>();
+        WorldState.SystemPlanet ap = world.planets[world.activePlanet];
+        float coreR = ap == null ? world.coreRadius : ap.coreRadius;
+        for (WorldState.Prop p : world.props) {
+            boolean bench = p.kind.equals("conversation-bench"), table = p.kind.equals("reference-table");
+            if (!bench && !table) continue;
+            float[] c = p.where(coreR), n = p.upDir();
+            float lift = (bench ? 5f : 1.7f) * p.scale;
+            lamps.add(new float[]{c[0] + n[0] * lift, c[1] + n[1] * lift, c[2] + n[2] * lift, (bench ? 9f : 5f) * Math.max(0.3f, p.scale), bench ? 1f : 0.35f});
+        }
+        float[] sun = world.skyValid ? world.sunDir.clone() : sphereRenderer.lightDir();
+        orbPlanet.setLights(sun, world.skyValid ? world.moonDir.clone() : null, lamps);
+    }
+
+    // inside the CoreOrb: the MoltenOrb, glowing at its middle
+    private java.util.List<Object[]> moltenParts(Graphics2D g)
+    {
+        java.util.List<Object[]> out = new java.util.ArrayList<>();
+        WorldState.SystemPlanet ap = world.planets[world.activePlanet];
+        if (ap == null) return out;
+        float[] cam = world.camPos, fwd = v3norm(v3sub(world.camTarget, cam));
+        float z = -v3dot(cam, fwd);
+        if (z <= 0.1f) return out;
+        float[] pUp = world.bodyUp != null ? v3norm(world.bodyUp) : v3norm(world.playerPos);
+        float[] right = v3norm(new float[]{fwd[1] * pUp[2] - fwd[2] * pUp[1], fwd[2] * pUp[0] - fwd[0] * pUp[2], fwd[0] * pUp[1] - fwd[1] * pUp[0]});
+        float[] up = {right[1] * fwd[2] - right[2] * fwd[1], right[2] * fwd[0] - right[0] * fwd[2], right[0] * fwd[1] - right[1] * fwd[0]};
+        int W = getWidth(), H = getHeight();
+        float tanFOV = (float)Math.tan(Math.toRadians(world.camFOV * 0.5)), aspect = (float)W / Math.max(1, H);
+        float[] d = v3mul(cam, -1f);
+        float sx = v3dot(d, right) / (z * tanFOV * aspect), sy = v3dot(d, up) / (z * tanFOV);
+        float r = ap.coreRadius * SphereRenderer.MOLTEN_FRACTION / (z * tanFOV) * H * 0.5f;
+        final float x = (sx + 1f) * 0.5f * W, y = (1f - sy) * 0.5f * H, rr = r;
+        final double t = System.currentTimeMillis() / 700.0;
+        out.add(new Object[]{z, (Runnable)() -> {
+            float pulse = 1f + 0.06f * (float)Math.sin(t);
+            float glow = rr * 2.6f * pulse;
+            g.setPaint(new java.awt.RadialGradientPaint(new java.awt.geom.Point2D.Float(x, y), Math.max(2f, glow),
+                    new float[]{0f, 0.35f, 1f}, new Color[]{new Color(255, 236, 170, 230), new Color(255, 120, 30, 120), new Color(200, 40, 0, 0)}));
+            g.fill(new java.awt.geom.Ellipse2D.Float(x - glow, y - glow, glow * 2f, glow * 2f));
+            g.setPaint(new java.awt.RadialGradientPaint(new java.awt.geom.Point2D.Float(x - rr * 0.25f, y - rr * 0.25f), Math.max(1f, rr * pulse),
+                    new float[]{0f, 0.6f, 1f}, new Color[]{new Color(255, 250, 220), new Color(255, 160, 40), new Color(210, 60, 10)}));
+            g.fill(new java.awt.geom.Ellipse2D.Float(x - rr * pulse, y - rr * pulse, rr * 2f * pulse, rr * 2f * pulse));
+        }});
+        return out;
+    }
+
+    // AutoKernel(XNU-44)-Claude: "follow me", "stop following", "watch me", "stop watching" in the chat, for the companion
+    private boolean companionChat(String text)
+    {
+        String l = text.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[.!?]+$", "")
+                .replaceFirst("^((please|ok|okay|hey|companion|assistant),?\\s+)+", "").replaceFirst(",?\\s+please$", "").trim();
+        boolean connected = !world.brainModelLabel.isBlank();
+        String said = null;
+        if (l.matches("follow me|come with me")) {
+            world.companionFollows = true; world.companionGoal = null;
+            said = "The companion follows you (\"stop following\" and it stays where it is).";
+        } else if (l.matches("stop follo\\w*( me)?|don'?t follow( me)?|no more following")) {
+            world.companionFollows = false; world.companionGoal = null;
+            said = "The companion stops following you and stays here" + (connected ? "; with " + world.brainName() + " it may wander on its own." : ".");
+        } else if (l.matches("watch me|look at me|keep watching me")) {
+            world.companionWatches = true; world.companionInterestAt = null;
+            said = "The companion turns to face you, and keeps facing you (\"stop watching\" to let it look about).";
+        } else if (l.matches("stop watch\\w*( me)?|stop looking at me|don'?t watch( me)?")) {
+            world.companionWatches = false;
+            said = "The companion stops watching you" + (connected ? " and faces what interests it." : ".");
+        }
+        if (said == null) return false;
+        world.chatMessages.addLast(new WorldState.ChatMessage("YOU", text));
+        world.asyncChat.add(new String[]{"LOCAL", said});
+        world.noteScene(said);
+        return true;
+    }
+
+    // with a model connected and not following you, the companion wanders now and then (back toward you if it's gone far),
+    // and faces what its model is interested in
+    private long nextWanderMs = 0L;
+    private final java.util.Random wanderRng = new java.util.Random();
+    private void companionOwnWay(long now)
+    {
+        boolean connected = !world.brainModelLabel.isBlank();
+        world.companionInterestAt = connected && !world.companionWatches ? interestPoint(world.companionInterest) : null;
+        if (!connected || world.companionFollows || !world.companionPlaced || world.insideCore) { nextWanderMs = 0L; return; }
+        if (world.companionGoal != null) return;
+        if (nextWanderMs == 0L) { nextWanderMs = now + 8000L + wanderRng.nextInt(8000); return; }
+        if (now < nextWanderMs) return;
+        nextWanderMs = now + 15000L + wanderRng.nextInt(20000);
+        float[] a = world.avatarPos.clone(), me = world.playerPos, up = v3norm(a);
+        float h = world.playerHeightFeet;
+        float[] toMe = v3sub(me, a);
+        float[] dir = v3dot(toMe, toMe) > h * h * 100f ? flat(toMe, up)
+                : flat(new float[]{wanderRng.nextFloat() - 0.5f, wanderRng.nextFloat() - 0.5f, wanderRng.nextFloat() - 0.5f}, up);
+        world.companionGoal = v3add(a, v3mul(dir, h * (1f + wanderRng.nextFloat() * 2.5f)));
+    }
+
+    /** Where what the companion's model is interested in is now (a point to face), or null. */
+    private float[] interestPoint(String what)
+    {
+        if (what == null || what.isBlank()) return null;
+        String w = what.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("^(the|a|an)\\s+", "");
+        float[] a = world.avatarPos;
+        float[] up = v3norm(a);
+        if (w.matches("me|you|player|the player")) return world.playerPos.clone();
+        if (w.matches("sun|the sun")) return world.skyValid ? v3add(a, v3mul(world.sunDir, 1000f)) : null;
+        if (w.matches("moon|the moon")) return world.skyValid ? v3add(a, v3mul(world.moonDir, 1000f)) : null;
+        float lon = (float)Math.atan2(a[0], a[2]);
+        float[] east = {(float)Math.cos(lon), 0f, -(float)Math.sin(lon)};
+        float[] north = flat(new float[]{0f, 1f, 0f}, up);
+        java.util.regex.Matcher dm = java.util.regex.Pattern.compile("^(-?\\d+(?:\\.\\d+)?)\\s*(deg|degrees|°)?$").matcher(w);
+        if (dm.find()) {
+            double hd = Math.toRadians(Double.parseDouble(dm.group(1)));
+            return v3add(a, v3mul(v3add(v3mul(east, (float)Math.sin(hd)), v3mul(north, (float)Math.cos(hd))), 100f));
+        }
+        if (w.equals("north")) return v3add(a, v3mul(north, 100f));
+        if (w.equals("south")) return v3add(a, v3mul(north, -100f));
+        if (w.equals("east")) return v3add(a, v3mul(east, 100f));
+        if (w.equals("west")) return v3add(a, v3mul(east, -100f));
+        String kind = w.matches("table|reference table|chatgpt table") ? "reference-table"
+                : w.matches("bench|lantern|book|conversation bench|claude bench") ? "conversation-bench" : null;
+        WorldState.SystemPlanet ap = world.planets[world.activePlanet];
+        float coreR = ap == null ? world.coreRadius : ap.coreRadius;
+        if (kind != null) {
+            float[] best = null; float bd = Float.MAX_VALUE;
+            for (WorldState.Prop p : world.props) {
+                if (!p.kind.equals(kind)) continue;
+                float[] c = p.where(coreR), dd = v3sub(c, a);
+                float d2 = v3dot(dd, dd);
+                if (d2 < bd) { bd = d2; best = c; }
+            }
+            return best;
+        }
+        for (WorldState.Being b : world.beings) if (b.name.equalsIgnoreCase(w)) return b.pos.clone();
+        return null;
+    }
+
     private void submitChat(String text)
     {
         if (text == null || text.isEmpty()) return;
@@ -74878,6 +81024,20 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         if (text.matches("(?is)^/(avatar|wear|skin|fight)\\b.*")) {   // AutoKernel(XNU-40)-Claude: how avatars look, and what they do
             world.chatMessages.addLast(new WorldState.ChatMessage("YOU", text));
             for (String line : avatarCommand(text).split("\n")) world.asyncChat.add(new String[]{"LOCAL", line});
+            return;
+        }
+        if (model == null && companionChat(text)) return;   // AutoKernel(XNU-44)-Claude: follow me, stop following, watch me, stop watching
+        if (model == null && buildChat(text)) return;   // AutoKernel(XNU-45)-Claude: /Build with me, /stop building
+        if (model == null && text.trim().matches("(?i)/(arena|surface)")) {   // AutoKernel(XNU-44)-Claude: into the CoreOrb, and back
+            world.chatMessages.addLast(new WorldState.ChatMessage("YOU", text));
+            String said;
+            if (!orbPlanet.ready()) said = "The orb planet isn't ready yet.";
+            else if (text.trim().equalsIgnoreCase("/arena")) {
+                if (world.insideCore) said = "You're in the CoreOrb already (/surface goes back up).";
+                else { physics.enterCore(0L, "You travel down into the CoreOrb, the arena: its gravity holds you to its inner surface, round the MoltenOrb's light. /surface goes back up."); said = null; }
+            } else if (!world.insideCore) said = "You're on the surface.";
+            else { physics.leaveCore(); said = null; }
+            if (said != null) world.asyncChat.add(new String[]{"LOCAL", said});
             return;
         }
         if (model == null && buildTogether(text)) return;   // AutoKernel(XNU-40)-Claude: everyone builds a part
@@ -75017,6 +81177,9 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         
         // Use the new raycaster to find the true height of the data-terrain
         float terrainRadius = physics.calculateTerrainRadius(world, coreRadius);
+        orbPlanet.ensure(coreRadius);   // AutoKernel(XNU-44)-Claude: the orbs are laid on the CoreOrb (again, if it changes size)
+        physics.bodyHeight = world.playerHeightFeet;
+        orbLights();
         
         physics.setCameraYaw(camYawSmooth); 
         keys.suppressMovement = world.gameSessionEnded;
@@ -75026,6 +81189,7 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         // Pass the calculated terrain floor radius into the physics loop
         physics.tick(terrainRadius, gravity); 
         physics.writeToWorld(world, terrainRadius);
+        orbTick();   // AutoKernel(XNU-44)-Claude: breaking (hold half a second), grass spreading, the CoreOrb's 13 seconds, the companion
         
         updatePanels();
         // Host observation is explicitly opt-in.  The game does not silently
@@ -75298,6 +81462,7 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
     /** Something done to a figure its model doesn't want: its trust and confidence fall, its understanding grows. */
     private void improperTouch(String key, String why)
     {
+        if (key != null && !key.startsWith("peer:")) react(key, why.contains("negative") ? "negative" : "improper");   // AutoKernel(XNU-43)-Claude: any figure
         if (key == null || key.startsWith("peer:") || skins == null) return;   // another player's model keeps its own stats
         ModelSkin m = figureModel(key);
         if (m == null || m.builtIn || m.sha.isEmpty()) return;
@@ -75485,6 +81650,7 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         grabAt[si] = best; grabWhat[si] = bestFigure ? bestName + "'s " + part : bestName; patNormal[si] = bestNormal; grabProp[si] = bestFigure ? null : bestProp;
         grabKey[si] = bestFigure ? bestFigureKey : null; grabPart[si] = bestFigure ? part : null;
         if (bestFigure) { lastTouchedKey = bestFigureKey; lastTouchedMs = System.currentTimeMillis(); }
+        if (bestFigure && pat) react(bestFigureKey, "patted");   // AutoKernel(XNU-43)-Claude
         p.crouchT = low;
         pointDir[si] = null;
         boolean hair = bestFigure && part.equals("hair");   // (a hat or an ear: rested on, patted gently)
@@ -75508,6 +81674,166 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
 
     /** Your pose for the other player: facing, head, arms, hands (in your frame), sitting, crouching, waving. */
     private String lastBumped = ""; private long lastBumpedMs = 0L;   // AutoKernel(XNU-40)-Claude
+
+    // ── AutoKernel(XNU-43)-Claude: reactions ──────────────────────────────────────────────────────────────────────
+    // Derek: "if there were a part that described how the professor raised an eyebrow or smiled, or interacted with
+    // another character, then it could use that for ... how in game avatars could act when certain things occur in game."
+    // / "they also might not add in a pdf, so AutoKernel should be able to work standalone as well with its own built
+    // in default behaviors interpretations and actions." Figures react to what happens: greeted by name, thanked,
+    // patted, spoken to unkindly, touched improperly, something made nearby. The built-in reactions are below; while
+    // a story seed is active, its reactions.txt (session.noq/dgapi/seeds/<seed>/) puts the story's own in their place.
+    private static final java.util.Map<String, String> BUILT_IN_REACTIONS = java.util.Map.of(
+            "greeted", "wave", "thanked", "nod", "patted", "smile", "negative", "sigh", "surprised", "raise_eyebrow",
+            "thinking", "think", "parting", "wave", "improper", "shake_head", "made", "raise_eyebrow", "joke", "laugh");
+    private java.util.Map<String, String> seedReactionsCache = java.util.Map.of();
+    private long seedReactionsChecked = 0L, madeSeen = 0L;
+    private String seedReactionsKey = "";
+
+    private File seedsDir()
+    {
+        return dgapiSystemDir == null ? null : new File(dgapiSystemDir.getParentFile(), "seeds");
+    }
+
+    /** The active seed's reactions (event -> gesture), read again when it changes; empty with no seed. */
+    private java.util.Map<String, String> seedReactions()
+    {
+        long now = System.currentTimeMillis();
+        if (now - seedReactionsChecked < 3000L) return seedReactionsCache;
+        seedReactionsChecked = now;
+        File dir = seedsDir();
+        try {
+            if (dir == null) return seedReactionsCache = java.util.Map.of();
+            File act = new File(dir, "active.txt");
+            String name = act.isFile() ? java.nio.file.Files.readString(act.toPath()).trim() : "";
+            File f = name.isEmpty() ? null : new File(new File(dir, name), "reactions.txt");
+            String key = name + "|" + (f != null && f.isFile() ? f.lastModified() : 0L);
+            if (key.equals(seedReactionsKey)) return seedReactionsCache;
+            seedReactionsKey = key;
+            java.util.Map<String, String> m = new java.util.HashMap<>();
+            if (f != null && f.isFile())
+                for (String l : java.nio.file.Files.readAllLines(f.toPath())) {
+                    if (l.startsWith("#")) continue;
+                    String[] p = l.split("\t");
+                    if (p.length >= 2 && !p[0].isBlank() && !p[1].isBlank()) m.put(p[0].trim(), p[1].trim());
+                }
+            return seedReactionsCache = m;
+        } catch (Exception e) { return seedReactionsCache; }
+    }
+
+    private WorldState.Pose poseOfFigure(String key)
+    {
+        if (key == null) return null;
+        if (key.equals("companion")) return world.companionPose;
+        if (key.startsWith("being:")) {
+            String n = key.substring(6);
+            for (WorldState.Being b : world.beings) if (b.name.equals(n)) return b.pose;
+        }
+        return null;
+    }
+
+    /** A figure reacts to something that happened: the seed's reaction for it, or the built-in one. */
+    private void react(String key, String event)
+    {
+        WorldState.Pose p = poseOfFigure(key);
+        if (p == null) return;
+        String g = seedReactions().getOrDefault(event, BUILT_IN_REACTIONS.getOrDefault(event, ""));
+        if (!g.isEmpty()) gesture(p, g);
+    }
+
+    private void gesture(WorldState.Pose p, String g)
+    {
+        long now = System.currentTimeMillis();
+        if (now < p.gestureUntil && g.equals(p.gesture)) return;
+        endGesture(p);
+        p.gesture = g; p.gestureFrom = now;
+        p.gestureUntil = now + (g.equals("wave") ? 2600L : g.equals("jump") ? 700L : g.equals("stare") || g.equals("glare") ? 2400L : 1800L);
+        p.gestureSaved = new float[]{p.headYawT, p.headPitchT, p.crouchT, p.armPitchT[0], p.armPitchT[1], p.armOutT[0], p.armOutT[1],
+                                     p.elbowT[0], p.elbowT[1], p.lookAtPlayer ? 1f : 0f};
+        if (g.equals("wave")) p.waveUntil = p.gestureUntil;
+        if (g.equals("raise_eyebrow") || g.equals("think") || g.equals("smile")) p.browUntil = g.equals("smile") ? 0L : p.gestureUntil;
+        if (g.equals("stare") || g.equals("glare")) p.lookAtPlayer = true;
+    }
+
+    private void endGesture(WorldState.Pose p)
+    {
+        float[] s = p.gestureSaved;
+        if (s != null) {
+            p.headYawT = s[0]; p.headPitchT = s[1]; p.crouchT = s[2];
+            p.armPitchT[0] = s[3]; p.armPitchT[1] = s[4]; p.armOutT[0] = s[5]; p.armOutT[1] = s[6];
+            p.elbowT[0] = s[7]; p.elbowT[1] = s[8]; p.lookAtPlayer = s[9] > 0.5f;
+        }
+        p.gestureSaved = null; p.gesture = "";
+    }
+
+    /** Plays the gestures in progress: head and arms for a moment, then back as they were. Arms are left alone while
+     *  a figure holds something, reaches, or sits. */
+    private void gestureTick()
+    {
+        long now = System.currentTimeMillis();
+        if (world.madeMs > madeSeen) {   // something was made: the nearest figure takes notice
+            madeSeen = world.madeMs;
+            String near = world.avatarPos != null ? "companion" : null;
+            float best = Float.MAX_VALUE;
+            float[] me = world.camPos;
+            for (WorldState.Being b : world.beings) {
+                float d = (b.pos[0] - me[0]) * (b.pos[0] - me[0]) + (b.pos[1] - me[1]) * (b.pos[1] - me[1]) + (b.pos[2] - me[2]) * (b.pos[2] - me[2]);
+                if (d < best) { best = d; near = "being:" + b.name; }
+            }
+            if (near != null) react(near, "made");
+        }
+        java.util.List<WorldState.Pose> all = new java.util.ArrayList<>();
+        all.add(world.companionPose);
+        for (WorldState.Being b : world.beings) all.add(b.pose);
+        for (WorldState.Pose p : all) {
+            if (p.gesture == null || p.gesture.isEmpty()) continue;
+            if (now >= p.gestureUntil) { endGesture(p); continue; }
+            float t = (now - p.gestureFrom) / 1000f;
+            float[] s = p.gestureSaved == null ? new float[10] : p.gestureSaved;
+            boolean armsFree = p.held == null && p.sitT < 0.5f && p.reachAmtT[0] < 0.05f && p.reachAmtT[1] < 0.05f;
+            switch (p.gesture) {
+                case "nod": case "smile": p.headPitchT = s[1] - (p.gesture.equals("nod") ? 14f : 7f) * (float)Math.abs(Math.sin(t * 6.5)); break;
+                case "shake_head": p.headYawT = s[0] + 22f * (float)Math.sin(t * 9.0); break;
+                case "laugh": p.headPitchT = s[1] + 10f + 5f * (float)Math.sin(t * 16.0); break;
+                case "sigh": p.headPitchT = s[1] - 20f; break;
+                case "raise_eyebrow": case "think": p.headPitchT = s[1] + 6f; p.headYawT = s[0] + 8f; break;
+                case "glare": p.headPitchT = s[1] - 6f; break;
+                case "jump": p.crouchT = t < 0.3f ? 0.45f : s[2]; break;
+                default: break;
+            }
+            if (!armsFree) continue;
+            switch (p.gesture) {
+                case "salute": p.armOutT[1] = 85f; p.elbowT[1] = 135f; p.armPitchT[1] = 20f; break;
+                case "shrug": p.armOutT[0] = p.armOutT[1] = 25f; p.elbowT[0] = p.elbowT[1] = 90f; break;
+                case "point": p.armPitchT[1] = 90f; p.elbowT[1] = 0f; break;
+                case "pat": p.armPitchT[1] = 55f; p.elbowT[1] = 20f + 15f * (float)Math.abs(Math.sin(t * 9.0)); break;
+                case "hug": p.armPitchT[0] = p.armPitchT[1] = 80f; p.armOutT[0] = p.armOutT[1] = 20f; p.elbowT[0] = p.elbowT[1] = 60f; break;
+                case "laugh": p.armOutT[0] = p.armOutT[1] = 15f; p.elbowT[0] = p.elbowT[1] = 40f; break;
+                default: break;
+            }
+        }
+    }
+
+    private static final java.util.regex.Pattern GREETING = java.util.regex.Pattern.compile(
+            "(?i)^\\s*(hi|hello|hey|good (morning|afternoon|evening)|greetings)\\b");
+    private static final java.util.regex.Pattern THANKS = java.util.regex.Pattern.compile("(?i)\\b(thank you|thanks|thank u|ty)\\b");
+    private static final java.util.regex.Pattern PARTING = java.util.regex.Pattern.compile("(?i)\\b(bye|goodbye|good night|see you)\\b");
+    private static final java.util.regex.Pattern JOKE = java.util.regex.Pattern.compile("(?i)\\b(haha|lol|lmao|that'?s funny)\\b");
+
+    /** What you say, as something that happens to the figures it names (or the companion, with no name). */
+    private void reactToWords(String text)
+    {
+        if (text == null || text.startsWith("/")) return;
+        String event = GREETING.matcher(text).find() ? "greeted" : THANKS.matcher(text).find() ? "thanked"
+                     : PARTING.matcher(text).find() ? "parting" : JOKE.matcher(text).find() ? "joke" : null;
+        if (event == null) return;
+        String tl = text.toLowerCase(java.util.Locale.ROOT);
+        boolean named = false;
+        for (WorldState.Being b : world.beings)
+            if (!b.name.isEmpty() && java.util.regex.Pattern.compile("\\b" + java.util.regex.Pattern.quote(b.name.toLowerCase(java.util.Locale.ROOT)) + "\\b").matcher(tl).find()) {
+                react("being:" + b.name, event); named = true;
+            }
+        if (!named && world.avatarPos != null) react("companion", event);
+    }
     private boolean touchKeyWas = false, touchModeRead = false;
     private static final String[] TOUCH_MODE_SAYS = {
         "Interaction: no touches. Nobody's hand rests on you, nobody can move you, and you can't walk through anyone. (T, or E on the XYZ keyboard, for the next.)",
@@ -75622,6 +81948,7 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         armKeys();   // AutoKernel(XNU-40)-Claude
         if (!touchModeRead) readTouchMode();   // AutoKernel(XNU-40)-Claude
         sharePose();   // AutoKernel(XNU-40)-Claude
+        gestureTick();   // AutoKernel(XNU-43)-Claude: figures' gestures and reactions
         if (keys.touchModeKey && !touchKeyWas && !world.chatOpen) setTouchMode((world.touchMode + 1) % 4, true);   // AutoKernel(XNU-40)-Claude: T tapped
         touchKeyWas = keys.touchModeKey;
         String bumped = world.bumpedInto;
@@ -75681,6 +82008,7 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         skyRenderer.render(g2, world, W, H);
         sphereRenderer.render(g2, world, W, H);
         inventorySystem.render(g2, world, W, H, world.panelsVisible);
+        if (orbPlanet != null) { desk.renderHints(g2, W, H, orbPlanet.types(), orbPlanet.bag, inventorySystem.selectedKey()); renderOrbInfo(g2, W, H); }   // AutoKernel(XNU-45)-Claude
         if (world.activeMiniGame != null) miniGameEngine.render(g2, world.activeMiniGame, world, W, H); sidePanels.render(g2, world, W, H, isStandalone);
         if (world.panelsVisible) interactionMenu.render(g2, W, H, world.panelSlideProgress);
         if (!world.narrateText.isEmpty() && System.currentTimeMillis() < world.narrateExpireMs) renderNarrate(g2, W, H); if (world.avatarChatOpen) renderChat(g2, W, H); if (world.overlayVisible) { refreshOverlay.setMultiplayerPending(multiplayer.hasPendingRequest()); refreshOverlay.render(g2, W, H, timing, scaler, isStandalone); } renderModeBar(g2, W, H);
@@ -75803,12 +82131,17 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         if (key == KeyEvent.VK_F7) { if (playFocused) cycleAvatarView(); return; }   // AutoKernel(XNU-40)-Claude
         if (key == KeyEvent.VK_F6) { if (playFocused) flightNote(physics.toggleHorizontal()); return; }   // AutoKernel(XNU-40)-Claude
         if (key == KeyEvent.VK_F5) { if (playFocused) planetToFeet(); return; }
+        if (key == KeyEvent.VK_ESCAPE && desk.seated) { standUp(); return; }   // AutoKernel(XNU-45)-Claude
+        if (key == KeyEvent.VK_ESCAPE && inventorySystem.bagOpen) { inventorySystem.bagOpen = false; recaptureFromKey(); return; }
+        if (key == KeyEvent.VK_ESCAPE && infoUntil > System.currentTimeMillis()) { infoUntil = 0L; return; }
         if (key == KeyEvent.VK_ESCAPE && inventorySystem.isPlacementActive()) { inventorySystem.cancelPlacement(); recaptureFromKey(); return; }
         if (key == KeyEvent.VK_ESCAPE) { world.overlayVisible = !world.overlayVisible; if (world.overlayVisible) releaseMouse(); else if (!world.panelsVisible) recaptureFromKey(); world.timingMode = world.overlayVisible ? TimingBridge.MODE_OVERLAY : (world.panelsVisible ? TimingBridge.MODE_PANELS : TimingBridge.MODE_GAMEPLAY); timing.setMode(world.timingMode); }
         if (key == KeyEvent.VK_E) { world.panelsVisible = !world.panelsVisible; world.panelSlideTarget = world.panelsVisible ? 1f : 0f; if (world.panelsVisible) releaseMouse(); else if (!world.overlayVisible) recaptureFromKey(); world.timingMode = world.panelsVisible ? TimingBridge.MODE_PANELS : (world.overlayVisible ? TimingBridge.MODE_OVERLAY : TimingBridge.MODE_GAMEPLAY); timing.setMode(world.timingMode); }
         if (key == KeyEvent.VK_C) { world.avatarChatOpen = !world.avatarChatOpen; world.chatOpen = world.avatarChatOpen; chatBuffer.setLength(0); if (world.avatarChatOpen) releaseMouse(); else recaptureFromKey(); }
         if (key == KeyEvent.VK_P) { world.avatarViewAngle = 0; world.isFirstPerson = !world.isFirstPerson; }   // P also ends the F7 views
         if (key == KeyEvent.VK_SPACE) { physics.requestJump(); jumpCount++; }
+        if (key >= KeyEvent.VK_1 && key <= KeyEvent.VK_9) { inventorySystem.selectSlot(key - KeyEvent.VK_1, world); if (inventorySystem.isPlacementActive() && !desk.seated) releaseMouse(); }   // AutoKernel(XNU-45)-Claude: the hotbar
+        if (key == KeyEvent.VK_B) { inventorySystem.bagOpen = !inventorySystem.bagOpen; if (inventorySystem.bagOpen) releaseMouse(); else if (!desk.seated) recaptureFromKey(); }   // AutoKernel(XNU-45)-Claude: the bag
     }
     @Override public void keyTyped(KeyEvent e) { if (world.avatarChatOpen) { char c = e.getKeyChar(); if (c >= 32 && c < 127 && chatBuffer.length() < MAX_CHAT) chatBuffer.append(c); } }
     @Override public void keyReleased(KeyEvent e) { keys.onKeyReleased(e.getKeyCode()); }
@@ -75838,19 +82171,25 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
             return;
         }
         if (world.panelsVisible && interactionMenu.mouseClick(e)) return;
+        if (SwingUtilities.isRightMouseButton(e)) { rightClick(e.getX(), e.getY()); return; }   // AutoKernel(XNU-45)-Claude: what it is, what it's for; sit at a Desk
+        if (desk.seated) { String said = desk.click(e.getX(), e.getY(), false, inventorySystem.selectedKey(), orbPlanet.bag, orbPlanet.types()); if (said != null) { deskSay(said); return; } }
+        if (desk.seated && inventorySystem.slotAt(e.getX(), e.getY(), getWidth(), getHeight()) < 0 && !inventorySystem.bagOpen) return;   // AutoKernel(XNU-45)-Claude: seated, only the hotbar and the desk
         int inventoryAction = inventorySystem.handleClick(e.getX(), e.getY(), world, getWidth(), getHeight(), world.panelsVisible);
         if (inventoryAction == GameInventorySystem.SELECTED) {
             if (world.panelsVisible) { world.panelsVisible=false; world.panelSlideTarget=0f; world.timingMode=TimingBridge.MODE_GAMEPLAY; timing.setMode(world.timingMode); }
             releaseMouse(); setCursor(Cursor.getDefaultCursor()); return;
         }
-        if (inventoryAction == GameInventorySystem.PLACED) { recaptureFromKey(); return; }
+        if (inventoryAction == GameInventorySystem.PLACED) { if (!desk.seated && !inventorySystem.bagOpen) recaptureFromKey(); return; }
+        if (desk.seated || inventorySystem.bagOpen) return;   // AutoKernel(XNU-45)-Claude: the pointer stays free while you sit or look in the bag
         if (world.avatarChatOpen)
         { int[] b = chatBoxBounds(getWidth(), getHeight()); boolean inside = e.getX() >= b[0] && e.getX() <= b[0] + b[2] && e.getY() >= b[1] && e.getY() <= b[1] + b[3]; if (!inside) { world.avatarChatOpen = false; world.chatOpen = false; chatBuffer.setLength(0); captureMouse(); } return; }
         if (world.overlayVisible) refreshOverlay.onMouseClick(e.getX(), e.getY(), getWidth(), isStandalone); if (world.panelsVisible) sidePanels.onMouseClick(e.getX(), e.getY(), getWidth(), getHeight(), world.panelSlideProgress, isStandalone);
         if (!world.overlayVisible && !world.panelsVisible) { requestFocusInWindow(); captureMouse(); }
     }
-    @Override public void mousePressed(MouseEvent e) { if (SwingUtilities.isRightMouseButton(e)) rightMouseDown = true; if (SwingUtilities.isMiddleMouseButton(e)) patClick(); }   // AutoKernel(XNU-40)-Claude: a pat
-    @Override public void mouseReleased(MouseEvent e) { if (SwingUtilities.isRightMouseButton(e)) rightMouseDown = false; }
+    @Override public void mousePressed(MouseEvent e) { if (SwingUtilities.isRightMouseButton(e)) rightMouseDown = true; if (SwingUtilities.isMiddleMouseButton(e)) patClick();   // AutoKernel(XNU-40)-Claude: a pat
+        if (SwingUtilities.isLeftMouseButton(e)) { breakHeld = playFocused; breakStartMs = System.currentTimeMillis(); breakKey = Long.MIN_VALUE; } }   // AutoKernel(XNU-44)-Claude: holding to break
+    @Override public void mouseReleased(MouseEvent e) { if (SwingUtilities.isRightMouseButton(e)) rightMouseDown = false;
+        if (SwingUtilities.isLeftMouseButton(e)) { breakHeld = false; if (orbPlanet != null) { orbPlanet.breakKey = Long.MIN_VALUE; orbPlanet.breakProgress = 0f; } } }
     @Override public void mouseWheelMoved(MouseWheelEvent e) { if (handWheel(e.getWheelRotation(), e.isShiftDown())) return; if (inventorySystem.handleWheel(e)) { repaint(); return; } camDistTarget += e.getWheelRotation() * 0.5f; camDistTarget = Math.max(CAM_DIST_MIN, Math.min(CAM_DIST_MAX, camDistTarget)); camDistSmooth = camDistTarget; }
     @Override public void mouseEntered(MouseEvent e) {}
     @Override public void mouseExited(MouseEvent e) {}
@@ -76189,21 +82528,29 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
         float h = world.playerHeightFeet * (b == null ? 1f : b.size), bodyR = h * 0.12f * (b == null ? 1f : b.look.build);
         float r0 = b == null ? 0f : (float)Math.sqrt(v3dot(b.pos, b.pos));
         if (a.matches("(walk|come|go)( over)? to me|come here|come")) {
+            if (b == null && p == world.companionPose) {   // AutoKernel(XNU-44)-Claude: the companion walks over (and stays there)
+                float[] me = world.playerPos;
+                world.companionFollows = false;
+                world.companionGoal = v3add(me, v3mul(flat(v3sub(world.avatarPos, me), v3norm(me)), world.playerHeightFeet * 1.2f));
+                return name + " walks over to you.";
+            }
             if (b == null) return name + " stays where it is.";
             float[] me = world.playerPos;
             b.goal = atRadius(v3add(me, v3mul(flat(v3sub(b.pos, me), v3norm(me)), world.playerHeightFeet * 1.2f)), r0);
             b.parked = true; p.sitT = 0f; p.seatFacing = null; p.faceTo = null; p.reachAmtT[0] = p.reachAmtT[1] = 0f; b.then = null;
             return name + " walks over to you.";
         }
-        if (a.matches("follow( me)?|come along")) { if (b != null) { b.parked = false; b.goal = null; b.then = null; } p.sitT = 0f; p.seatFacing = null; p.faceTo = null; return name + " follows you."; }
-        if (a.matches("stay|stop|wait( here)?|stay here")) { if (b != null) { b.parked = true; b.goal = null; } return name + " stays here."; }
-        if (a.matches("(walk|go) to (table|bench|chair|orb|dirt orb)")) {
+        if (a.matches("follow( me)?|come along")) { if (b == null && p == world.companionPose) { world.companionFollows = true; world.companionGoal = null; }   // AutoKernel(XNU-44)-Claude
+            if (b != null) { b.parked = false; b.goal = null; b.then = null; } p.sitT = 0f; p.seatFacing = null; p.faceTo = null; return name + " follows you."; }
+        if (a.matches("stay|stop|wait( here)?|stay here")) { if (b == null && p == world.companionPose) { world.companionFollows = false; world.companionGoal = null; }   // AutoKernel(XNU-44)-Claude
+            if (b != null) { b.parked = true; b.goal = null; } return name + " stays here."; }
+        if (a.matches("(walk|go) to (table|bench|chair|orb|dirt orb|grass orb)")) {
             if (b == null) return name + " stays where it is.";
-            String kind = a.endsWith("table") ? "reference-table" : a.endsWith("orb") ? "dirt-orb" : "conversation-bench";
+            String kind = a.endsWith("table") ? "reference-table" : a.endsWith("grass orb") ? "grass-orb" : a.endsWith("orb") ? "dirt-orb" : "conversation-bench";
             WorldState.Prop t = nearestProp(kind, b.pos, false);
             if (t == null) return "There's no " + a.substring(a.lastIndexOf(' ') + 1) + " here.";
             float[] c = t.where(coreR()), n = t.upDir();
-            float[] standOff = kind.equals("reference-table") ? tableSpot(t, b.pos, bodyR, 1)[0] : v3add(c, v3mul(flat(v3sub(b.pos, c), n), (kind.equals("dirt-orb") ? 0.4f : 1.2f) * t.scale + bodyR));
+            float[] standOff = kind.equals("reference-table") ? tableSpot(t, b.pos, bodyR, 1)[0] : v3add(c, v3mul(flat(v3sub(b.pos, c), n), (kind.endsWith("-orb") ? 0.4f : 1.2f) * t.scale + bodyR));
             b.goal = atRadius(standOff, r0); b.parked = true; p.faceTo = c; p.sitT = 0f; b.then = null;
             return name + " walks to the " + a.substring(a.lastIndexOf(' ') + 1) + ".";
         }
@@ -76260,11 +82607,12 @@ public class IceSandbox extends JPanel implements Runnable, KeyListener, MouseLi
             b.then = "table:" + si + ":" + t.id;
             return name + " goes to the table.";
         }
-        if (a.matches("(pick up|hold|take|grab|carry) (dirt )?(orb|ball|item|it)")) {
+        if (a.matches("(pick up|hold|take|grab|carry) (grass |dirt )?(orb|ball|item|it)")) {
             if (b == null) return name + " can't reach it from here.";
             if (p.held != null) return name + " is already holding something.";
-            WorldState.Prop o = nearestProp("dirt-orb", b.pos, true);
-            if (o == null) return "There's no dirt orb to pick up (the hotbar's second slot puts one down).";
+            String orbKind = a.contains("grass") ? "grass-orb" : "dirt-orb";
+            WorldState.Prop o = nearestProp(orbKind, b.pos, true);
+            if (o == null) return "There's no " + (orbKind.equals("grass-orb") ? "grass" : "dirt") + " orb to pick up.";
             float[] c = o.where(coreR()), n = o.upDir();
             b.goal = atRadius(v3add(c, v3mul(flat(v3sub(b.pos, c), n), 0.36f * o.scale + bodyR * 0.6f)), r0);
             b.parked = true; p.faceTo = c; p.sitT = 0f;
@@ -81133,6 +87481,35 @@ public class PlayerPhysics
     // Separate from cameraYaw (where eyes point) and angleDeg (sphere position).
     private float bodyFacingYaw = 0f;
     private boolean jumping = false;
+    // AutoKernel(XNU-44)-Claude: the orb planet (its orbs are the floor), your body's height, and inside the CoreOrb
+    public OrbPlanet orbs = null;
+    public float bodyHeight = 5.5f;
+    private float lastGravity = 1f, lastOrbFloor = 0f;
+    public volatile float coreScale = 1f;   // AutoKernel(XNU-44)-Claude: how small you are inside the CoreOrb (your jump too)
+    private boolean insideCore = false;
+    private long insideUntilMs = 0L;
+    public volatile String coreNote = null;
+    public boolean insideCore() { return insideCore; }
+    // AutoKernel(XNU-45)-Claude: sitting at a Desk: you stay on its chair (NaN: stand up)
+    private volatile boolean seated = false;
+    public void seatAt(double latDegrees, double lonDegrees, float floorRadius)
+    {
+        if (Double.isNaN(latDegrees)) { seated = false; return; }
+        latDeg = (float)latDegrees; angleDeg = (float)lonDegrees; absoluteRadius = floorRadius; lastFloor = floorRadius;
+        vertVelocity = 0f; jumping = false; mode = 0; hoverAlt = 0f; seated = true;
+    }
+    /** Derek: "the goal of the game is not to end up in coreorb, but it might be usable for boss fights, or minigames.":
+     *  puts you inside the CoreOrb, on its inner surface, for a time (then back on the surface), or (ms <= 0) until
+     *  leaveCore(): Derek: "the coreorb can be traveled to by typing /arena into chat, and returned from by typing /surface." */
+    public void enterCore(long ms, String why)
+    {
+        if (orbs == null || !orbs.ready()) return;
+        insideCore = true; insideUntilMs = ms <= 0L ? Long.MAX_VALUE : System.currentTimeMillis() + Math.max(1000L, ms); vertVelocity = 0f; jumping = true;
+        mode = 0; hoverAlt = 0f; absoluteRadius = orbs.coreRadius();
+        coreNote = why;
+    }
+    /** Back up on the surface (at the next tick). */
+    public void leaveCore() { if (insideCore) insideUntilMs = 0L; }
 
     // AutoKernel(XNU-40)-Claude: F6 and F5 (see WorldState.flightMode). Horizontal, you stand on a flat plane through your
     // feet, upright to the ground, facing the way you looked: the ground ahead folded up into the sky, its latitude and
@@ -81214,7 +87591,8 @@ public class PlayerPhysics
     public void requestJump()
     {
         if (mode == 1 || mode == 3) return;   // AutoKernel(XNU-40)-Claude: no jumping while horizontal or floating down
-        if (!jumping) { jumping = true; vertVelocity = JUMP_VELOCITY; }
+        // AutoKernel(XNU-44)-Claude: on the orb planet a jump peaks between 6 and 7 orbs' height (inside the CoreOrb, inward)
+        if (!jumping) { jumping = true; vertVelocity = orbs != null && orbs.ready() ? (insideCore ? -OrbPlanet.jumpVelocity(BASE_GRAVITY * lastGravity, OrbPlanet.JUMP_APEX * coreScale) : OrbPlanet.jumpVelocity(BASE_GRAVITY * lastGravity)) : JUMP_VELOCITY; }
     }
 
     /**
@@ -81262,6 +87640,9 @@ public class PlayerPhysics
     {
         float speed = WALK_SPEED_DEG / Math.max(0.5f, localFloorRadius / 1.5f);
         // AutoKernel(XNU-40)-Claude: F6 and F5
+        lastGravity = gravityScale;
+        if (seated) { altitude = 0f; return; }   // AutoKernel(XNU-45)-Claude: at a Desk
+        float oldLat = latDeg, oldAng = angleDeg;   // AutoKernel(XNU-44)-Claude: where you were, if the orbs stop you
         lastFloor = localFloorRadius;
         if (pendingAbs > 0f) {
             hoverAlt = Math.max(0f, pendingAbs - localFloorRadius);
@@ -81284,6 +87665,56 @@ public class PlayerPhysics
         // When still, body facing holds its last value.
         if (moving) bodyFacingYaw = cameraYaw;
         wrapClampSurface();
+
+        // AutoKernel(XNU-44)-Claude: on the orb planet the floor is the orbs under you: you step up 3 orbs' height, a taller
+        // pile stops you (unless you're above it in the air: you slide along it), and you can't walk in under an orb you'd
+        // stand inside. If you end up inside orbs (the planet grew under you), you're put on top.
+        if (orbs != null && orbs.ready()) {
+            double la = Math.toRadians(latDeg), lo = Math.toRadians(angleDeg);
+            float coreIn = orbs.coreRadius();
+            // Derek: "if the user somehow falls into the CoreOrb, they are stuck in it for 13 seconds and can walk around
+            // inside it where gravity is inverted, so they can stand in its inner surface during that time, then they
+            // respawn on the surface, there is a core light at the center of CoreOrb called MoltenOrb"
+            if (!insideCore && absoluteRadius > 0.1f && absoluteRadius < coreIn - 0.1f) {
+                insideCore = true; insideUntilMs = System.currentTimeMillis() + 13000L; vertVelocity = 0f; jumping = true;
+                mode = 0; hoverAlt = 0f;
+                coreNote = "You fell into the CoreOrb: for 13 seconds its gravity pulls you onto its inner surface, round the MoltenOrb's light; then you're back on the surface.";
+            }
+            if (insideCore) {
+                if (System.currentTimeMillis() >= insideUntilMs) {   // back on the surface
+                    insideCore = false; vertVelocity = 0f; jumping = false;
+                    absoluteRadius = orbs.surfaceRadius(la, lo);
+                    lastFloor = absoluteRadius; lastOrbFloor = absoluteRadius; altitude = 0f;
+                    coreNote = "Back on the surface.";
+                    return;
+                }
+                absoluteRadius += vertVelocity;   // pulled outward: your feet on the inside of the CoreOrb, your head toward the MoltenOrb
+                if (absoluteRadius < coreIn - 0.001f) { vertVelocity += BASE_GRAVITY * gravityScale; jumping = true; }
+                else { absoluteRadius = coreIn; vertVelocity = 0f; jumping = false; }
+                absoluteRadius = Math.max(0.2f, absoluteRadius);
+                lastFloor = coreIn; altitude = coreIn - absoluteRadius;
+                return;
+            }
+            float feet = absoluteRadius;
+            boolean air = jumping && feet - lastOrbFloor > 0.25f;
+            if (feet >= 0.1f && mode == 0 && (latDeg != oldLat || angleDeg != oldAng) && !orbs.mayEnter(la, lo, feet, air, bodyHeight)) {
+                double oLa = Math.toRadians(oldLat), oLo = Math.toRadians(oldAng);
+                if (orbs.mayEnter(oLa, lo, feet, air, bodyHeight)) latDeg = oldLat;
+                else if (orbs.mayEnter(la, oLo, feet, air, bodyHeight)) angleDeg = oldAng;
+                else { latDeg = oldLat; angleDeg = oldAng; }
+                la = Math.toRadians(latDeg); lo = Math.toRadians(angleDeg);
+            }
+            if (feet < 0.1f || mode != 0) localFloorRadius = orbs.surfaceRadius(la, lo);
+            else {
+                localFloorRadius = orbs.floorRadius(la, lo, feet, air);
+                if (orbs.blocked(la, lo, Math.max(localFloorRadius, feet), bodyHeight)) {
+                    localFloorRadius = orbs.surfaceRadius(la, lo);
+                    absoluteRadius = Math.max(absoluteRadius, localFloorRadius);
+                }
+                if (vertVelocity > 0f && orbs.blocked(la, lo, absoluteRadius + vertVelocity, bodyHeight)) vertVelocity = 0f;   // a ceiling
+            }
+            lastFloor = localFloorRadius; lastOrbFloor = localFloorRadius;
+        }
 
         // Initialize absolute radius on first frame
         if (absoluteRadius < 0.1f) {
@@ -81395,7 +87826,13 @@ public class PlayerPhysics
             world.bodyFacing = new float[]{sbf * eastX + cbf * northX, sbf * eastY + cbf * northY, sbf * eastZ + cbf * northZ};
             world.planeOrigin = P0.clone(); world.planeU = U0.clone(); world.planeR = R0.clone();
             world.planeLat0 = lat0; world.planeLon0 = lon0; world.planeHeading = head0; world.planeKLat = kLat; world.planeKLon = kLon;
+        } else if (insideCore) {   // AutoKernel(XNU-44)-Claude: inside the CoreOrb up is toward its middle (and east turns round with it)
+            outX = -outX; outY = -outY; outZ = -outZ; eastX = -eastX; eastY = -eastY; eastZ = -eastZ;
+            float bf = (float)Math.toRadians(bodyFacingYaw), sbf = (float)Math.sin(bf), cbf = (float)Math.cos(bf);
+            world.bodyUp = new float[]{outX, outY, outZ};
+            world.bodyFacing = new float[]{sbf * eastX + cbf * northX, sbf * eastY + cbf * northY, sbf * eastZ + cbf * northZ};
         } else { world.bodyUp = null; world.bodyFacing = null; }
+        world.insideCore = insideCore; world.insideCoreUntilMs = insideUntilMs;   // AutoKernel(XNU-44)-Claude
         world.hoverRadius = (mode == 2 || mode == 3) ? lastFloor + hoverAlt : 0f;
 
         float headH = world.playerHeightFeet;
@@ -81456,13 +87893,20 @@ public class PlayerPhysics
         // AutoKernel(XNU-40)-Claude: with a body it walks about one of your heights ahead (15 degrees at most, as before),
         // so on a small world the two figures don't stand inside each other; it is 63.5/69 of your height
         world.avatarHeightFeet = world.playerHeightFeet * WorldState.COMPANION_HEIGHT_RATIO;
+        // AutoKernel(XNU-44)-Claude: Derek: "the assistant does not follow the player's movement, unless they type follow me
+        // into chat. then if they type stop folloping, then the assistant stops following, and can be free to move on its
+        // own when its connected with a model." It's put down ahead of you once; after that it stays where it is (or walks
+        // where it's going) unless it's following you.
+        if (!world.companionPlaced || (world.companionFollows && !insideCore)) {
         float aheadDeg = Math.max(15f, Math.min(60f, (float)Math.toDegrees(world.playerHeightFeet * 1.2f / Math.max(0.1f, absoluteRadius))));
         float aheadRad = (float)Math.toRadians(angleDeg + aheadDeg);
-        float ar = absoluteRadius + 0.1f; 
+        float ar = (orbs != null && orbs.ready() && !insideCore ? orbs.floorRadius(latRad, aheadRad, absoluteRadius, false) : absoluteRadius) + 0.1f;
         world.avatarAngleDeg = angleDeg + aheadDeg; world.avatarLatDeg = latDeg;
         world.avatarPos[0] = ar * (float)(Math.cos(latRad) * Math.sin(aheadRad));
         world.avatarPos[1] = ar * (float)Math.sin(latRad);
         world.avatarPos[2] = ar * (float)(Math.cos(latRad) * Math.cos(aheadRad));
+        world.companionPlaced = true; world.companionGoal = null;
+        } else companionStays(world);
 
         // AutoKernel(XNU-40)-Claude: a new piece of scenery goes on the ground ahead of where you look, facing you
         {
@@ -81539,6 +87983,41 @@ public class PlayerPhysics
             float[] q = world.pushOut(b.pos, headH * b.size * (person ? 0.12f * b.look.build : 0.08f), b.name);   // AutoKernel(XNU-40)-Claude
             if (q != null) b.pos = q;
         }
+    }
+
+    // AutoKernel(XNU-44)-Claude: the companion where it is, on the ground there, walking toward where it's going (about 0.6
+    // of your heights a second); a pile it can't step onto stops it
+    private long compWalkNs = 0L;
+    private void companionStays(WorldState world)
+    {
+        float[] a = world.avatarPos;
+        float al = (float)Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+        if (al < 1e-3f) return;
+        long now = System.nanoTime();
+        float dt = compWalkNs == 0L ? 0f : Math.min(0.1f, (now - compWalkNs) / 1e9f);
+        compWalkNs = now;
+        float[] gl = world.companionGoal, p = a.clone();
+        if (gl != null) {
+            float k = (gl[0] * a[0] + gl[1] * a[1] + gl[2] * a[2]) / (al * al);
+            float[] d = {gl[0] - a[0] * k, gl[1] - a[1] * k, gl[2] - a[2] * k};   // along the ground
+            float dl = (float)Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), step = world.playerHeightFeet * 0.6f * dt;
+            if (dl <= Math.max(step, 0.05f)) world.companionGoal = null;
+            else p = new float[]{a[0] + d[0] / dl * step, a[1] + d[1] / dl * step, a[2] + d[2] / dl * step};
+        }
+        float pl = (float)Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+        double la = Math.asin(Math.max(-1f, Math.min(1f, p[1] / pl))), lo = Math.atan2(p[0], p[2]);
+        float ground;
+        if (orbs != null && orbs.ready()) {
+            if (gl != null && !orbs.mayEnter(la, lo, al - 0.1f, false, world.avatarHeightFeet)) {
+                world.companionGoal = null; p = a.clone(); pl = al;
+                la = Math.asin(Math.max(-1f, Math.min(1f, p[1] / pl))); lo = Math.atan2(p[0], p[2]);
+            }
+            ground = orbs.floorRadius(la, lo, pl - 0.1f, false);
+            if (orbs.blocked(la, lo, ground, world.avatarHeightFeet)) ground = orbs.surfaceRadius(la, lo);
+        } else ground = lastFloor;
+        float ar = ground + 0.1f;
+        world.avatarPos[0] = p[0] / pl * ar; world.avatarPos[1] = p[1] / pl * ar; world.avatarPos[2] = p[2] / pl * ar;
+        world.avatarLatDeg = (float)Math.toDegrees(la); world.avatarAngleDeg = (float)Math.toDegrees(lo);
     }
 
     public float getAngleDeg() { return angleDeg; }
@@ -81786,6 +88265,24 @@ public class GameInventorySystem {
     private final java.util.List<ItemDef> inventory=new ArrayList<>();
     private final java.util.List<PlacedItem> placed=new ArrayList<>();
     private ItemDef selected;
+    public volatile OrbPlanet orbs=null;   // AutoKernel(XNU-44)-Claude: dirt and grass orbs go into the planet's orbs
+    // AutoKernel(XNU-45)-Claude: the hotbar's nine slots (keys 1-9): furniture, or anything from your bag (an orb of any
+    // type, a grass seed, a tool); B opens the bag to put any of it in a slot. Derek: "the hotbar name says what it is".
+    private final String[] slots={"reference-table","dirt","conversation-bench","grass","desk",null,null,null,null};
+    private int selectedSlot=-1;
+    private String selectedKey=null;      // an orb type, seed or tool picked in the hotbar
+    public volatile boolean bagOpen=false;
+    public volatile boolean deskMode=false;
+    public volatile OrbDesk deskState=null;
+    public volatile java.util.function.Consumer<float[]> onCharm=null;   // a Cubular Game Block used on the ground: where   // the Desk you sit at: what's on its circles, and where they are on the screen   // sitting at a Desk: the hotbar picks what goes on its top, nothing is put down in the world
+    private final java.util.List<Object[]> bagRects=new java.util.ArrayList<>();   // {Rectangle, key}
+    public volatile java.util.function.Consumer<Object[]> onOrbPut=null;            // {point, key, word}: for the AI watching
+    private ItemDef furniture(String id){for(ItemDef d:inventory)if(d.id.equals(id))return d;return null;}
+    public String selectedKey(){return selectedKey;}
+    public String heldTool(){return selectedKey!=null&&OrbTypes.isTool(selectedKey)?selectedKey:null;}
+    public int slotAt(int mx,int my,int W,int H){return hotbarSlotAt(mx,my,W,H);}
+    public String slotKey(int i){return i>=0&&i<slots.length?slots[i]:null;}
+    public ItemDef furnitureDef(String id){return furniture(id);}
     private boolean placementActive=false;
     private float placementScale=1.0f;
     private float previewNx=0f,previewNy=0f,previewNz=1f;
@@ -81806,7 +88303,77 @@ public class GameInventorySystem {
         inventory.add(new ItemDef("conversation-bench","Conversation Bench","bench for two with a lantern placeable",   // AutoKernel(XNU-40)-Claude
             "Built-in placeable • designed by Claude / Anthropic: a bench for two to talk on, and a lantern to think by",
             "anthropic-claude","✻ Claude"));
+        inventory.add(new ItemDef("grass-orb","Grass Orb","grass orb ball of living ground placeable",   // AutoKernel(XNU-40)-Codex
+            "Built-in placeable • an orb of grass carrying its maker's mark: Codex",
+            "openai-codex","✦ Codex"));
+        inventory.add(new ItemDef("desk","Desk","desk with a chair to craft at placeable",   // AutoKernel(XNU-45)-Claude
+            "Built-in placeable • designed by Claude / Anthropic: right-click it to sit at its chair and craft with orbs on its top",
+            "anthropic-claude","✻ Claude"));
     }
+
+    // AutoKernel(XNU-45)-Claude: picking a hotbar slot (a click, or its number key)
+    public void selectSlot(int i,WorldState world){
+        if(i<0||i>=slots.length)return;
+        String k=slots[i];
+        selectedSlot=i;previewValid=false;
+        if(k==null){selected=null;selectedKey=null;placementActive=false;return;}
+        ItemDef f=furniture(k);
+        if(f!=null){selected=f;selectedKey=null;placementActive=true;return;}
+        selected=null;selectedKey=k;
+        OrbTypes ty=orbs==null?null:orbs.types();
+        String name=ty==null?k:ty.itemName(k);
+        int have=orbs==null?0:orbs.bag.count(k);
+        if(deskMode){placementActive=false;return;}
+        if(OrbTypes.isTool(k)){placementActive=false;world.narrateText="Holding the "+name+": "+OrbTypes.tool(k)[4];world.narrateExpireMs=System.currentTimeMillis()+3500L;return;}
+        if(have<=0){placementActive=false;world.narrateText="You have no "+name.toLowerCase(Locale.ROOT)+"s: break one to carry it.";world.narrateExpireMs=System.currentTimeMillis()+3000L;return;}
+        placementActive=true;
+        if(OrbTypes.SEED.equals(k)){world.narrateText="Grass seed: click a dirt orb to plant it.";world.narrateExpireMs=System.currentTimeMillis()+3000L;}
+        if(OrbTypes.CHARM.equals(k)){world.narrateText="Cubular Game Block: click the ground to let one out.";world.narrateExpireMs=System.currentTimeMillis()+3000L;}
+    }
+
+    // new kinds in your bag go into empty slots; a slot whose kind you've run out of (and isn't picked) empties
+    private void syncSlots(){
+        if(orbs==null)return;
+        for(int i=0;i<slots.length;i++){String k=slots[i];if(k!=null&&furniture(k)==null&&orbs.bag.count(k)<=0&&!(k.equals("dirt")||k.equals("grass"))&&i!=selectedSlot)slots[i]=null;}
+        for(String k:orbs.bag.kinds()){
+            boolean in=false;for(String q:slots)if(k.equals(q))in=true;
+            if(in)continue;
+            for(int i=0;i<slots.length;i++)if(slots[i]==null){slots[i]=k;break;}
+        }
+    }
+
+    /** Puts a kind from the bag in a hotbar slot (the one picked, else the first empty, else the last). */
+    private void toSlot(String k,WorldState world){
+        for(int i=0;i<slots.length;i++)if(k.equals(slots[i])){selectSlot(i,world);return;}
+        int i=selectedSlot>=0&&(slots[selectedSlot]==null||furniture(slots[selectedSlot])==null)?selectedSlot:-1;
+        if(i<0)for(int q=0;q<slots.length;q++)if(slots[q]==null){i=q;break;}
+        if(i<0)i=slots.length-1;
+        slots[i]=k;selectSlot(i,world);
+    }
+
+    // the bag: everything you carry, drawn above the hotbar while it's open (B)
+    private void renderBag(Graphics2D g,int W,int H){
+        bagRects.clear();
+        if(!bagOpen||orbs==null)return;
+        java.util.List<String> kinds=orbs.bag.kinds();
+        int cell=52,cols=Math.max(4,Math.min(10,kinds.size())),rows=Math.max(1,(kinds.size()+cols-1)/cols);
+        int pw=cols*cell+24,ph=rows*cell+46,px=(W-pw)/2,py=H-110-ph;
+        g.setColor(new Color(6,8,16,232));g.fillRoundRect(px,py,pw,ph,14,14);
+        g.setColor(new Color(157,80,187,200));g.drawRoundRect(px,py,pw,ph,14,14);
+        g.setFont(new Font("SansSerif",Font.BOLD,12));g.setColor(new Color(240,230,255));
+        g.drawString("Your bag  •  click one to put it in the hotbar  •  right-click to see what it's for  •  B closes",px+12,py+18);
+        if(kinds.isEmpty()){g.setFont(new Font("SansSerif",Font.PLAIN,11));g.drawString("Empty: hold the left button on an orb to break it and carry it.",px+12,py+36);}
+        for(int n=0;n<kinds.size();n++){
+            String k=kinds.get(n);int x=px+12+(n%cols)*cell,y=py+26+(n/cols)*cell;
+            Rectangle r=new Rectangle(x,y,cell-6,cell-6);bagRects.add(new Object[]{r,k});
+            g.setColor(new Color(20,22,36,220));g.fillRoundRect(x,y,cell-6,cell-6,10,10);
+            OrbDesk.drawItem(g,orbs.types(),k,x+(cell-6)/2f,y+(cell-6)/2f-3,(cell-18)/2f,n);
+            String cs="\u00d7"+orbs.bag.count(k);g.setFont(new Font("Monospaced",Font.BOLD,9));g.setColor(new Color(250,235,190));g.drawString(cs,x+cell-10-g.getFontMetrics().stringWidth(cs),y+cell-9);
+        }
+    }
+
+    /** The kind under the pointer in the open bag, or null. */
+    public String bagKeyAt(int mx,int my){for(Object[] o:bagRects)if(((Rectangle)o[0]).contains(mx,my))return (String)o[1];return null;}
 
     public boolean isPlacementActive(){return placementActive;}
     public String selectedName(){return selected==null?"":selected.name;}
@@ -81819,12 +88386,40 @@ public class GameInventorySystem {
     }
 
     public int handleClick(int mx,int my,WorldState world,int W,int H,boolean panelsVisible){
+        if(bagOpen){String bk=bagKeyAt(mx,my);if(bk!=null){toSlot(bk,world);return SELECTED;}}   // AutoKernel(XNU-45)-Claude
         int slot=hotbarSlotAt(mx,my,W,H);
-        if(slot>=0 && slot<inventory.size()){
-            selected=inventory.get(slot); placementActive=true; previewValid=false;
-            return SELECTED;
+        if(slot>=0){selectSlot(slot,world);return SELECTED;}   // AutoKernel(XNU-45)-Claude: nine slots
+        if(deskMode)return NONE;
+        if(placementActive && !panelsVisible && world.insideCore){   // AutoKernel(XNU-44)-Claude
+            world.narrateText="Nothing can be put down inside the CoreOrb.";world.narrateExpireMs=System.currentTimeMillis()+2500L;return NONE;
         }
-        if(placementActive && !panelsVisible){
+        if(placementActive && !panelsVisible && orbs!=null && orbs.ready() && selectedKey!=null){   // AutoKernel(XNU-45)-Claude: an orb of any type, or a seed
+            float[][] ray=rayAt(mx,my,world,W,H);
+            OrbPlanet.Hit hit=ray==null?null:orbs.look(ray[0],ray[1],reachFrom(world,ray[0]));
+            String k=selectedKey,word=orbs.bag.peek(k);
+            float[] spot=hit==null?null:orbs.placeSpot(hit,OrbPlanet.D*placementScale);
+            String why;
+            if(hit==null)why="Too far: within reach ("+OrbPlanet.REACH+" ft).";
+            else if(OrbTypes.SEED.equals(k))why=orbs.plant(hit);
+            else if(OrbTypes.CHARM.equals(k)){   // AutoKernel(XNU-45)-Claude: a Cubular Game Block goes out onto the ground there
+                java.util.function.Consumer<float[]> oc=onCharm;
+                if(spot==null||oc==null)why="There's no room for a Cubular Game Block there.";
+                else{orbs.bag.take(k);oc.accept(new float[]{spot[0],spot[1],spot[2]});why="";}
+            }
+            else why=orbs.placeHit(hit,OrbPlanet.D*placementScale,k,world.playerPos.clone(),world.playerHeightFeet);
+            if(!why.isEmpty()){world.narrateText=why;world.narrateExpireMs=System.currentTimeMillis()+2500L;return NONE;}
+            OrbTypes.T t=orbs.types().get(k);
+            if(OrbTypes.SEED.equals(k))world.noteScene("you planted a grass seed on a dirt orb");
+            else if(OrbTypes.CHARM.equals(k))world.noteScene("you let a Cubular Game Block out of its circle");
+            else{
+                world.noteScene("you put down a "+t.name+" holding the word \u201c"+word+"\u201d"+(t.file.isEmpty()?"":" (from the map of "+t.file+")"));
+                java.util.function.Consumer<Object[]> cb=onOrbPut;
+                if(cb!=null&&spot!=null)cb.accept(new Object[]{new float[]{spot[0],spot[1],spot[2]},k,word,spot[6],OrbPlanet.D*placementScale});
+            }
+            if(orbs.bag.count(k)<=0){placementActive=false;previewValid=false;}   // building on while you have more
+            return PLACED;
+        }
+        if(placementActive && !panelsVisible && selected!=null){
             if(pickSphere(mx,my,world,W,H)){
                 PlacedItem pi=new PlacedItem(selected,previewNx,previewNy,previewNz,placementScale);
                 pi.base=previewBase==null?null:previewBase.clone(); pi.up=previewUp==null?null:previewUp.clone();   // AutoKernel(XNU-40)-Claude
@@ -81841,6 +88436,24 @@ public class GameInventorySystem {
         return NONE;
     }
 
+    // AutoKernel(XNU-44)-Claude: a look from the camera through a point on the screen, and how far it reaches (to REACH
+    // feet past your eyes)
+    private float[][] rayAt(int mx,int my,WorldState w,int W,int H){
+        if(W<=0||H<=0)return null;
+        float[] cam=w.camPos.clone(),fwd=norm(sub(w.camTarget,cam));
+        float lat=(float)Math.toRadians(w.playerLatDeg),ang=(float)Math.toRadians(w.playerAngleDeg);
+        float[] playerUp={(float)(Math.cos(lat)*Math.sin(ang)),(float)Math.sin(lat),(float)(Math.cos(lat)*Math.cos(ang))};
+        if(w.bodyUp!=null)playerUp=norm(w.bodyUp.clone());
+        float[] right=norm(cross(fwd,playerUp)),up=cross(right,fwd);
+        float aspect=(float)W/Math.max(1,H),tan=(float)Math.tan(Math.toRadians(w.camFOV*.5));
+        float nx=(2f*mx/W-1f)*aspect*tan,ny=(1f-2f*my/H)*tan;
+        return new float[][]{cam,norm(new float[]{fwd[0]+right[0]*nx+up[0]*ny,fwd[1]+right[1]*nx+up[1]*ny,fwd[2]+right[2]*nx+up[2]*ny})};
+    }
+    private static float reachFrom(WorldState w,float[] cam){
+        float[] p=w.playerPos;float[] u=norm(p.clone());
+        float[] eye={p[0]+u[0]*w.playerHeightFeet*0.93f,p[1]+u[1]*w.playerHeightFeet*0.93f,p[2]+u[2]*w.playerHeightFeet*0.93f};
+        float[] d=sub(eye,cam);return (float)Math.sqrt(dot(d,d))+OrbPlanet.REACH;
+    }
     public boolean handleWheel(MouseWheelEvent e){
         if(!placementActive)return false;
         float factor=(float)Math.pow(1.10,-e.getPreciseWheelRotation());
@@ -81855,13 +88468,20 @@ public class GameInventorySystem {
         float[] cam=world.camPos,fwd=norm(sub(world.camTarget,cam));
         java.util.List<PlacedItem> all=new java.util.ArrayList<>(placed);
         if(placementActive && previewValid && selected!=null){PlacedItem pv=new PlacedItem(selected,previewNx,previewNy,previewNz,placementScale);pv.base=previewBase;pv.up=previewUp;pv.facing=towardCamera(world);all.add(pv);}
+        if(placementActive && previewValid && selectedKey!=null && previewBase!=null && orbs!=null && orbs.types().get(selectedKey)!=null){   // AutoKernel(XNU-45)-Claude: where the orb would go
+            float[] up=previewUp!=null?previewUp:norm(previewBase.clone());float rr=OrbPlanet.D*placementScale/2f;
+            float[] c=add(previewBase,scale(up,rr));Point pc=project(world,c,W,H),pe=project(world,add(c,scale(norm(cross(up,fwd)),rr)),W,H);
+            if(pc!=null&&pe!=null){final int type=orbs.types().get(selectedKey).id;final float px=pc.x,py=pc.y,pr=(float)pc.distance(pe);
+                out.add(new Object[]{dot(sub(c,cam),fwd),(Runnable)()->orbs.types().draw(g,type,px,py,pr,1f,0f,120,7)});}
+        }
         for(PlacedItem p:all){
             boolean ghost=!placed.contains(p);
             if(p.prop!=null){p.base=p.prop.base;p.up=p.prop.up;}
             float[] n=p.up!=null?norm(p.up.clone()):new float[]{p.nx,p.ny,p.nz};
             float[] base=p.base!=null?p.base:scale(new float[]{p.nx,p.ny,p.nz},planet.coreRadius);
-            float[] c=add(base,scale(n,"dirt-orb".equals(p.def.id)?0.36f*p.scale:0.8f*p.scale));
+            float[] c=add(base,scale(n,isOrb(p.def.id)?0.36f*p.scale:0.8f*p.scale));
             float d=dot(sub(c,cam),fwd);
+            if(deskState!=null&&deskState.seated&&p.prop!=null&&deskState.desk==p.prop)d=-1f;   // AutoKernel(XNU-45)-Claude: the Desk you sit at, in front of everything
             out.add(new Object[]{d,(Runnable)()->drawPlaced(g,world,W,H,p,ghost)});
         }
         return out;
@@ -81875,40 +88495,62 @@ public class GameInventorySystem {
             drawPlaced(g,world,W,H,pv,true);
         }
         renderHotbar(g,W,H,panelsVisible);
+        renderBag(g,W,H);   // AutoKernel(XNU-45)-Claude
         if(placementActive){
             g.setFont(new Font("Monospaced",Font.PLAIN,10));
-            String t="PLACE: "+selected.name+"  •  wheel=size "+String.format(Locale.ROOT,"%.2fx",placementScale)+"  •  click surface  •  ESC cancel";
+            String nm=selected!=null?selected.name:(orbs!=null&&selectedKey!=null?orbs.types().itemName(selectedKey)+" ("+orbs.bag.count(selectedKey)+")":"");   // AutoKernel(XNU-45)-Claude
+            String t="PLACE: "+nm+"  •  wheel=size "+String.format(Locale.ROOT,"%.2fx",placementScale)+"  •  click surface  •  ESC cancel";
             FontMetrics fm=g.getFontMetrics(); int x=Math.max(8,(W-fm.stringWidth(t))/2), y=H-74;
             g.setColor(new Color(0,0,0,150));g.fillRoundRect(x-7,y-13,fm.stringWidth(t)+14,18,8,8);
             g.setColor(new Color(250,205,104,225));g.drawString(t,x,y);
         }
     }
 
+    // AutoKernel(XNU-45)-Claude: nine slots; furniture or anything from the bag, with how many you carry; Curiosity above
+    private static final int SLOTS=9,SLOT_D=42,SLOT_GAP=6;
     private void renderHotbar(Graphics2D g,int W,int H,boolean panelsVisible){
-        final int slots=6, d=44, gap=8, total=slots*d+(slots-1)*gap;
+        syncSlots();
+        final int d=SLOT_D,gap=SLOT_GAP,total=SLOTS*d+(SLOTS-1)*gap;
         int x0=(W-total)/2, cy=H-(panelsVisible?38:30);
-        for(int i=0;i<slots;i++){
+        Graphics2D gg=(Graphics2D)g.create();gg.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        if(orbs!=null&&orbs.ready()){   // Curiosity, above the hotbar
+            String cu="Curiosity "+orbs.bag.curiosity();gg.setFont(new Font("SansSerif",Font.BOLD,12));FontMetrics fm=gg.getFontMetrics();
+            int tx=(W-fm.stringWidth(cu))/2,ty=cy-d/2-10;
+            gg.setColor(new Color(0,0,0,150));gg.fillRoundRect(tx-8,ty-13,fm.stringWidth(cu)+16,18,9,9);
+            gg.setColor(new Color(255,214,120,235));gg.drawString(cu,tx,ty);
+            gg.setFont(new Font("Monospaced",Font.PLAIN,9));gg.setColor(new Color(220,220,240,150));gg.drawString("B: bag",x0+total+8,cy+4);
+        }
+        for(int i=0;i<SLOTS;i++){
             int x=x0+i*(d+gap), y=cy-d/2;
-            boolean occupied=i<inventory.size(), sel=occupied&&inventory.get(i)==selected;
-            g.setColor(new Color(5,8,18,sel?235:190));g.fillOval(x,y,d,d);
-            g.setStroke(new BasicStroke(sel?2.2f:1.1f));
-            g.setColor(sel?new Color(250,205,104,235):new Color(157,80,187,180));g.drawOval(x,y,d,d);
-            g.setFont(new Font("Monospaced",Font.BOLD,8));g.setColor(new Color(220,235,255,180));g.drawString(String.valueOf(i+1),x+4,y+10);
-            if(occupied) drawItemIcon(g,inventory.get(i),x+6,y+6,d-12,d-12);
+            String k=slots[i];ItemDef f=k==null?null:furniture(k);
+            boolean occupied=k!=null, sel=occupied&&i==selectedSlot&&(placementActive||heldTool()!=null);
+            gg.setColor(new Color(5,8,18,sel?235:190));gg.fillOval(x,y,d,d);
+            gg.setStroke(new BasicStroke(sel?2.2f:1.1f));
+            gg.setColor(sel?new Color(250,205,104,235):new Color(157,80,187,180));gg.drawOval(x,y,d,d);
+            gg.setFont(new Font("Monospaced",Font.BOLD,8));gg.setColor(new Color(220,235,255,180));gg.drawString(String.valueOf(i+1),x+4,y+10);
+            if(f!=null) drawItemIcon(gg,f,x+6,y+6,d-12,d-12);
+            else if(occupied&&orbs!=null){
+                OrbDesk.drawItem(gg,orbs.types(),k,x+d/2f,y+d/2f,(d-14)/2f,i);
+                int c=orbs.bag.count(k);
+                gg.setFont(new Font("Monospaced",Font.BOLD,10));String cs="\u00d7"+c;FontMetrics cfm=gg.getFontMetrics();
+                gg.setColor(new Color(0,0,0,170));gg.fillRoundRect(x+d-cfm.stringWidth(cs)-6,y+d-14,cfm.stringWidth(cs)+6,13,5,5);
+                gg.setColor(c>0?new Color(250,235,190,235):new Color(200,120,110,220));gg.drawString(cs,x+d-cfm.stringWidth(cs)-3,y+d-4);
+            }
             if(i==hoverSlot&&occupied){
-                String tt=inventory.get(i).name+" — "+inventory.get(i).credit;
-                g.setFont(new Font("Monospaced",Font.PLAIN,8)); FontMetrics fm=g.getFontMetrics();
-                int tw=Math.min(W-20,fm.stringWidth(tt)+12), tx=Math.max(10,Math.min(W-tw-10,x+d/2-tw/2)), ty=y-24;
-                g.setColor(new Color(4,6,12,230));g.fillRoundRect(tx,ty,tw,18,6,6);g.setColor(new Color(220,235,255,220));
-                String shown=tt;while(shown.length()>4&&fm.stringWidth(shown)>tw-10)shown=shown.substring(0,shown.length()-1);g.drawString(shown,tx+5,ty+12);
+                String tt=f!=null?f.name+" — "+f.credit:(orbs==null?k:orbs.types().itemName(k)+" \u00d7"+orbs.bag.count(k)+"  (right-click: what it's for)");
+                gg.setFont(new Font("Monospaced",Font.PLAIN,9)); FontMetrics fm=gg.getFontMetrics();
+                int tw=Math.min(W-20,fm.stringWidth(tt)+12), tx=Math.max(10,Math.min(W-tw-10,x+d/2-tw/2)), ty=y-44;
+                gg.setColor(new Color(4,6,12,230));gg.fillRoundRect(tx,ty,tw,18,6,6);gg.setColor(new Color(220,235,255,220));
+                String shown=tt;while(shown.length()>4&&fm.stringWidth(shown)>tw-10)shown=shown.substring(0,shown.length()-1);gg.drawString(shown,tx+5,ty+12);
             }
         }
+        gg.dispose();
     }
 
     private int hotbarSlotAt(int mx,int my,int W,int H){
-        final int slots=6,d=44,gap=8,total=slots*d+(slots-1)*gap;int x0=(W-total)/2,cy=H-30;
+        final int d=SLOT_D,gap=SLOT_GAP,total=SLOTS*d+(SLOTS-1)*gap;int x0=(W-total)/2,cy=H-30;
         // E panel shifts only a few pixels; accept both hotbar vertical bands.
-        for(int shift:new int[]{0,-8}) for(int i=0;i<slots;i++){int x=x0+i*(d+gap),y=cy+shift-d/2;double dx=mx-(x+d/2.0),dy=my-(y+d/2.0);if(dx*dx+dy*dy<=(d*d/4.0))return i;}
+        for(int shift:new int[]{0,-8}) for(int i=0;i<SLOTS;i++){int x=x0+i*(d+gap),y=cy+shift-d/2;double dx=mx-(x+d/2.0),dy=my-(y+d/2.0);if(dx*dx+dy*dy<=(d*d/4.0))return i;}
         return -1;
     }
 
@@ -81924,6 +88566,10 @@ public class GameInventorySystem {
             Graphics2D q=(Graphics2D)g.create();q.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
             dirtBall(q,x+w/2f,y+h/2f,Math.min(w,h)*0.44f,255,d.creatorMark,false);q.dispose();return;
         }
+        if("grass-orb".equals(d.id)){   // AutoKernel(XNU-40)-Codex
+            Graphics2D q=(Graphics2D)g.create();q.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+            grassBall(q,x+w/2f,y+h/2f,Math.min(w,h)*0.44f,255,d.creatorMark,false);q.dispose();return;
+        }
         if("conversation-bench".equals(d.id)){   // AutoKernel(XNU-40)-Claude: a little bench and its lantern
             Graphics2D q=(Graphics2D)g.create();q.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
             float u=w/32f;
@@ -81937,6 +88583,16 @@ public class GameInventorySystem {
             q.setColor(new Color(88,58,40));q.fillRect((int)(x+4*u),(int)(y+22*u),(int)Math.max(1,2*u),(int)(7*u));q.fillRect((int)(x+21*u),(int)(y+22*u),(int)Math.max(1,2*u),(int)(7*u));
             q.dispose();return;
         }
+        if("desk".equals(d.id)){   // AutoKernel(XNU-45)-Claude: a little desk and its chair
+            Graphics2D q=(Graphics2D)g.create();q.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+            float u=w/32f;
+            q.setColor(new Color(126,84,50));q.fill(new java.awt.geom.RoundRectangle2D.Float(x+2*u,y+9*u,22*u,5*u,2*u,2*u));
+            q.setColor(new Color(214,170,110));for(int i=1;i<3;i++)q.drawLine((int)(x+(2+i*7.3f)*u),(int)(y+9*u),(int)(x+(2+i*7.3f)*u),(int)(y+14*u));
+            q.setColor(new Color(70,46,28));q.fillRect((int)(x+4*u),(int)(y+14*u),(int)Math.max(1,2*u),(int)(14*u));q.fillRect((int)(x+20*u),(int)(y+14*u),(int)Math.max(1,2*u),(int)(14*u));
+            q.setColor(new Color(196,104,72));q.fill(new java.awt.geom.RoundRectangle2D.Float(x+21*u,y+17*u,9*u,3*u,u,u));q.fill(new java.awt.geom.RoundRectangle2D.Float(x+28*u,y+6*u,2.5f*u,11*u,u,u));
+            q.setColor(new Color(70,46,28));q.fillRect((int)(x+22*u),(int)(y+20*u),(int)Math.max(1,1.5f*u),(int)(8*u));q.fillRect((int)(x+28*u),(int)(y+20*u),(int)Math.max(1,1.5f*u),(int)(8*u));
+            q.dispose();return;
+        }
         String emoji=systemEmoji(d);
         if(emoji!=null){g.setFont(new Font("Dialog",Font.PLAIN,Math.max(16,h-3)));FontMetrics fm=g.getFontMetrics();g.drawString(emoji,x+(w-fm.stringWidth(emoji))/2,y+h-3);return;}
         BufferedImage img=generatedIcons.get(d.id);
@@ -81946,7 +88602,7 @@ public class GameInventorySystem {
     }
 
     private void ensureGeneratedIcon(ItemDef d){
-        if(systemEmoji(d)!=null||"dirt-orb".equals(d.id)||"conversation-bench".equals(d.id))return;
+        if(systemEmoji(d)!=null||isOrb(d.id)||"conversation-bench".equals(d.id))return;
         try{
             File dir=new File(gameDir,"state/item-icons");dir.mkdirs();File png=new File(dir,d.id+".png");
             if(!png.isFile()){
@@ -81961,6 +88617,7 @@ public class GameInventorySystem {
     }
 
     private boolean pickSphere(int mx,int my,WorldState w,int W,int H){
+        if(w.insideCore)return false;   // AutoKernel(XNU-44)-Claude: Derek: "items cannot be placed within CoreOrb."
         if(W<=0||H<=0)return false; WorldState.SystemPlanet planet=w.planets[w.activePlanet];if(planet==null)return false;
         float[] cam=w.camPos,tgt=w.camTarget,fwd=norm(sub(tgt,cam));
         float lat=(float)Math.toRadians(w.playerLatDeg),ang=(float)Math.toRadians(w.playerAngleDeg);
@@ -81973,10 +88630,18 @@ public class GameInventorySystem {
         // AutoKernel(XNU-40)-Claude: horizontal (F6), things go on the sky's plane, above the fold; up in the sky, on the
         // platform you stand on
         previewBase=null;previewUp=null;
+        if(orbs!=null&&orbs.ready()&&w.flightMode!=1&&w.hoverRadius<=0f){   // AutoKernel(XNU-44)-Claude: on the orb planet
+            boolean orbItem=selectedKey!=null&&orbs.types().get(selectedKey)!=null||selected!=null&&isOrb(selected.id);   // AutoKernel(XNU-45)-Claude
+            OrbPlanet.Hit hit=orbs.look(cam,rd,orbItem?reachFrom(w,cam):80f);
+            float[] spot=hit==null?null:orbs.placeSpot(hit,orbItem?OrbPlanet.D*placementScale:0.01f);
+            if(spot==null)return false;
+            previewBase=new float[]{spot[0],spot[1],spot[2]};previewUp=new float[]{spot[3],spot[4],spot[5]};
+            previewNx=spot[3];previewNy=spot[4];previewNz=spot[5];return true;
+        }
         {   // a dirt orb under the pointer: the next thing goes on top of it
             float best=Float.MAX_VALUE;PlacedItem on=null;float[] onC=null,onN=null;float onR=0f;
             for(PlacedItem p:placed){
-                if(!"dirt-orb".equals(p.def.id))continue;
+                if(!isOrb(p.def.id))continue;
                 float[] n=p.up!=null?norm(p.up.clone()):new float[]{p.nx,p.ny,p.nz};
                 float[] base=p.base!=null?p.base:scale(new float[]{p.nx,p.ny,p.nz},planet.coreRadius);
                 float r=DIRT_ORB_RADIUS*p.scale;float[] c=add(base,scale(n,r));
@@ -82015,7 +88680,9 @@ public class GameInventorySystem {
     private void drawPlaced(Graphics2D g,WorldState w,int W,int H,PlacedItem p,boolean ghost){
         if(p.prop!=null){p.base=p.prop.base;p.up=p.prop.up;if(p.prop.facing!=null)p.facing=p.prop.facing;}   // AutoKernel(XNU-40)-Claude: carried or moved
         if("dirt-orb".equals(p.def.id))drawDirtOrb(g,w,W,H,p,ghost);
+        else if("grass-orb".equals(p.def.id))drawGrassOrb(g,w,W,H,p,ghost);
         else if("conversation-bench".equals(p.def.id))drawBench(g,w,W,H,p,ghost);
+        else if("desk".equals(p.def.id))drawDesk(g,w,W,H,p,ghost);   // AutoKernel(XNU-45)-Claude
         else drawTable(g,w,W,H,p,ghost);
     }
 
@@ -82082,12 +88749,127 @@ public class GameInventorySystem {
         g.dispose();
     }
 
+    // lines of text centred on a point, wrapped to a width, the last line at the point: on the desk, or above it on a dark band
+    private static void deskText(Graphics2D g,java.util.List<String> lines,int cx,int cy,int width,int size,Color c,Color back){deskText(g,lines,cx,cy,width,size,c,back,99);}
+    private static void deskText(Graphics2D g,java.util.List<String> lines,int cx,int cy,int width,int size,Color c,Color back,int maxLines){
+        g.setFont(new Font("SansSerif",Font.PLAIN,size));FontMetrics fm=g.getFontMetrics();
+        java.util.List<String> out=new java.util.ArrayList<>();
+        for(String ln:lines){StringBuilder cur=new StringBuilder();
+            for(String w:ln.split(" ")){if(cur.length()>0&&fm.stringWidth(cur+" "+w)>width){out.add(cur.toString());cur.setLength(0);}if(cur.length()>0)cur.append(' ');cur.append(w);}
+            out.add(cur.toString());}
+        if(out.size()>maxLines){out=new java.util.ArrayList<>(out.subList(0,maxLines));String last=out.get(maxLines-1);while(last.length()>1&&fm.stringWidth(last+"…")>width)last=last.substring(0,last.length()-1);out.set(maxLines-1,last+"…");}
+        int lh=fm.getHeight(),y0=cy-(out.size()-1)*lh;
+        for(int i=0;i<out.size();i++){String t=out.get(i);int tw=fm.stringWidth(t),x=cx-tw/2,y=y0+i*lh;
+            if(back!=null){g.setColor(back);g.fillRoundRect(x-6,y-fm.getAscent()-2,tw+12,lh+2,8,8);}
+            else{g.setColor(new Color(40,24,12,150));g.drawString(t,x+1,y+1);}
+            g.setColor(c);g.drawString(t,x,y);}
+    }
+    // a square in perspective with its corners rounded (a fraction of its side)
+    private static java.awt.geom.Path2D roundedQuad(Point a,Point b,Point c,Point d,float k){
+        Point[] q={a,b,c,d};java.awt.geom.Path2D p=new java.awt.geom.Path2D.Float();
+        for(int i=0;i<4;i++){Point s0=q[i],s1=q[(i+1)%4],s2=q[(i+2)%4];
+            float ax=s0.x+(s1.x-s0.x)*(1-k),ay=s0.y+(s1.y-s0.y)*(1-k),bx=s1.x+(s2.x-s1.x)*k,by=s1.y+(s2.y-s1.y)*k;
+            float px0=s0.x+(s1.x-s0.x)*k,py0=s0.y+(s1.y-s0.y)*k;
+            if(i==0)p.moveTo(px0,py0);
+            p.lineTo(ax,ay);p.quadTo(s1.x,s1.y,bx,by);}
+        p.closePath();return p;
+    }
+    // AutoKernel(XNU-45)-Claude: the Desk: a top 3 ft wide, 2.1 ft deep, 2.4 ft up, with two 4x3 grids of circles to craft on,
+    // nine storage squares along its far edge, and a chair joined to its front (seat 1.45 ft up, back to 3.1 ft), where you
+    // sit when you right-click it.
+    public static float[] deskFrame(WorldState.Prop d,float coreR){   // {base x,y,z, up x,y,z, front x,y,z (from desk toward chair), scale}
+        float[] n=d.up!=null?norm(d.up.clone()):(d.base!=null?norm(d.base.clone()):d.n);
+        float[] base=d.base!=null?d.base:scale(d.n,coreR);
+        float[] f=d.facing!=null?d.facing:new float[]{0,0,1};
+        float k=dot(f,n);float[] v=norm(sub(f,scale(n,k)));
+        if(Math.abs(k)>0.98f){float[] ref=Math.abs(n[1])<.85f?new float[]{0,1,0}:new float[]{1,0,0};v=norm(cross(ref,n));}
+        return new float[]{base[0],base[1],base[2],n[0],n[1],n[2],v[0],v[1],v[2],d.scale};
+    }
+    private void drawDesk(Graphics2D g0,WorldState w,int W,int H,PlacedItem p,boolean ghost){
+        WorldState.SystemPlanet planet=w.planets[w.activePlanet];if(planet==null)return;
+        float s=p.scale;
+        float[] n=p.up!=null?norm(p.up.clone()):new float[]{p.nx,p.ny,p.nz};
+        float[] base=p.base!=null?p.base:scale(new float[]{p.nx,p.ny,p.nz},planet.coreRadius);
+        float[] f=p.facing!=null?p.facing:new float[]{0,0,1};
+        float k=dot(f,n);float[] v0=norm(sub(f,scale(n,k)));
+        if(Math.abs(k)>0.98f){float[] ref=Math.abs(n[1])<.85f?new float[]{0,1,0}:new float[]{1,0,0};v0=norm(cross(ref,n));}
+        final float[] v=v0;float[] u=norm(cross(n,v));
+        java.util.function.Function<float[],float[]> at=q->add(base,add(scale(u,q[0]*s),add(scale(v,q[1]*s),scale(n,q[2]*s))));
+        java.util.function.Function<float[],Point> pr=q->project(w,at.apply(q),W,H);
+        if(pr.apply(new float[]{0,0,2.4f})==null)return;
+        Graphics2D g=(Graphics2D)g0.create();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        int A=ghost?110:255;
+        Color wood=new Color(126,84,50,A),woodDark=new Color(84,54,32,A),leg=new Color(70,46,28,A),grid=new Color(214,170,110,A),seatC=new Color(196,104,72,A);
+        float L=1.5f,Dp=1.05f,top=2.4f;   // 2.1 ft deep: the two grids near you, what's being made beyond them, the storage at the far edge
+        float zoom0=1f;{Point a=pr.apply(new float[]{-L,0,top}),b=pr.apply(new float[]{L,0,top});if(a!=null&&b!=null)zoom0=Math.max(1f,(float)a.distance(b)/60f);}
+        final float zoom=zoom0;
+        boolean chairNear=dot(sub(w.camPos,at.apply(new float[]{0,0,top})),v)>=0;
+        Runnable desk=()->{g.setStroke(new BasicStroke(Math.max(1.4f,2.6f*zoom),BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.setColor(leg);
+            for(float x:new float[]{-L+0.12f,L-0.12f})for(float y:new float[]{-Dp+0.12f,Dp-0.12f}){Point a=pr.apply(new float[]{x,y,0}),b=pr.apply(new float[]{x,y,top});if(a!=null&&b!=null)g.drawLine(a.x,a.y,b.x,b.y);}
+            poly(g,pr,wood,woodDark,zoom,new float[][]{{-L,-Dp,top},{L,-Dp,top},{L,Dp,top},{-L,Dp,top}});
+            // Derek: "the crafting grid must appear on the desk's surface, and be made with circles instead of squares, the left
+            // grid should be 4 tall, by 3 wide, and the right grid should be as well": what you put down on the left, what it
+            // makes on the right; rows run away from the chair, columns across (the sitter's right is +u)
+            OrbDesk dk=deskState;boolean mine=!ghost&&dk!=null&&dk.seated&&dk.desk==p.prop;
+            for(int side=0;side<2;side++)for(int row=0;row<OrbDesk.ROWS;row++)for(int col=0;col<OrbDesk.COLS;col++){
+                float cx=(side==0?-1.22f:0.48f)+col*0.37f,cy=-0.2f+row*0.38f,cr=0.15f,z=top+0.012f;
+                Polygon ring=new Polygon();boolean ok=true;
+                for(int q=0;q<16&&ok;q++){double a=q*Math.PI/8;Point pt=pr.apply(new float[]{cx+(float)Math.cos(a)*cr,cy+(float)Math.sin(a)*cr,z});if(pt==null)ok=false;else ring.addPoint(pt.x,pt.y);}
+                if(!ok)continue;
+                g.setColor(new Color(60,38,22,ghost?80:170));g.fillPolygon(ring);
+                g.setColor(side==0?grid:new Color(255,214,120,A));g.setStroke(new BasicStroke(Math.max(1f,0.9f*zoom)));g.drawPolygon(ring);
+                Point c=pr.apply(new float[]{cx,cy,z}),e=pr.apply(new float[]{cx+cr,cy,z});
+                if(c==null||e==null)continue;
+                float rp=Math.max(3f,(float)c.distance(e));
+                int idx=side*OrbDesk.CELLS+row*OrbDesk.COLS+col;
+                if(mine){dk.setScreen(idx,c.x,c.y,rp);
+                    String[] on=dk.at(idx);
+                    if(on!=null&&orbs!=null){Point top2=pr.apply(new float[]{cx,cy,z+0.13f});float yy=top2!=null?top2.y:c.y;
+                        OrbDesk.drawItem(g,orbs.types(),on[0],c.x,yy,rp*0.9f,idx,on[1].isEmpty()?255:110);}}
+            }
+            Point ar=pr.apply(new float[]{-0.04f,0.37f,top+0.02f});   // an arrow from the left grid to the right
+            if(ar!=null&&zoom>=1.2f){g.setColor(new Color(255,214,120,A));g.setFont(new Font("SansSerif",Font.BOLD,Math.max(9,Math.min(26,(int)(7*zoom)))));g.drawString("→",ar.x-4,ar.y+4);}
+            for(int i=0;i<OrbDesk.STORE;i++){   // the Desk's storage: nine rounded squares along its far edge
+                float sx=-1.32f+i*0.33f,sy=-0.88f,hs=0.13f,z=top+0.012f;
+                Point a=pr.apply(new float[]{sx-hs,sy-hs,z}),b=pr.apply(new float[]{sx+hs,sy-hs,z}),c=pr.apply(new float[]{sx+hs,sy+hs,z}),e=pr.apply(new float[]{sx-hs,sy+hs,z});
+                if(a==null||b==null||c==null||e==null)continue;
+                java.awt.geom.Path2D sq=roundedQuad(a,b,c,e,0.28f);
+                g.setColor(new Color(50,30,16,ghost?80:180));g.fill(sq);g.setColor(new Color(214,170,110,A));g.setStroke(new BasicStroke(Math.max(1f,0.9f*zoom)));g.draw(sq);
+                Point mc=pr.apply(new float[]{sx,sy,z});if(mc==null)continue;
+                float rp=Math.max(3f,(float)Math.min(a.distance(b),b.distance(c))/2f);
+                if(mine){dk.setScreen(2*OrbDesk.CELLS+i,mc.x,mc.y,rp);
+                    String[] st=dk.stored(i);
+                    if(st!=null&&orbs!=null){OrbDesk.drawItem(g,orbs.types(),st[0],mc.x,mc.y,rp*0.75f,40+i,255);
+                        g.setFont(new Font("Monospaced",Font.BOLD,Math.max(8,(int)(rp*0.7f))));g.setColor(new Color(255,240,200,A));g.drawString(st[1],mc.x+rp*0.25f,mc.y+rp*0.85f);}}
+            }
+            Point m=pr.apply(new float[]{L-0.12f,Dp-0.14f,top+0.02f});
+            if(m!=null&&zoom>=1.3f){g.setFont(new Font("SansSerif",Font.BOLD,Math.max(8,Math.min(18,(int)(4.5f*zoom)))));g.setColor(new Color(240,220,190,A*9/10));FontMetrics mfm=g.getFontMetrics();g.drawString(p.def.creatorMark,m.x-mfm.stringWidth(p.def.creatorMark)/2,m.y);}
+            if(mine&&orbs!=null){   // Derek: "the text describing how to use the grid can be shown above the desk, then descriptions
+                // about what is being made and functionality the output might have can be shown on the desk above the grid."
+                Point fl=pr.apply(new float[]{-L+0.1f,-0.5f,top+0.02f}),fr2=pr.apply(new float[]{L-0.1f,-0.5f,top+0.02f}),fc=pr.apply(new float[]{0f,-0.44f,top+0.02f});
+                if(fl!=null&&fr2!=null&&fc!=null)deskText(g,dk.making(orbs.types(),orbs.bag),fc.x,fc.y,(int)fl.distance(fr2),Math.max(8,Math.min(13,(int)(2.8f*zoom))),new Color(250,238,214,A),null,2);   // two lines between the storage and the grids (right-click for all of it)
+                Point hl=pr.apply(new float[]{-L,-Dp,top+1.0f}),hr=pr.apply(new float[]{L,-Dp,top+1.0f}),hc=pr.apply(new float[]{0f,-Dp,top+1.0f});
+                if(hl!=null&&hr!=null&&hc!=null)deskText(g,dk.howTo(orbs.types(),orbs.bag,selectedKey),hc.x,hc.y,Math.max(280,(int)(hl.distance(hr)*1.3f)),Math.max(10,Math.min(14,(int)(3.2f*zoom))),new Color(250,236,210),new Color(0,0,0,150));
+            }};
+        Runnable chair=()->{float cyy=Dp+0.75f,seat=1.45f,hw=0.6f;   // the chair, in front of the desk, facing it
+            g.setStroke(new BasicStroke(Math.max(1.2f,2f*zoom),BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.setColor(leg);
+            for(float x:new float[]{-hw+0.08f,hw-0.08f})for(float y:new float[]{cyy-0.5f,cyy+0.5f}){Point a=pr.apply(new float[]{x,y,0}),b=pr.apply(new float[]{x,y,seat});if(a!=null&&b!=null)g.drawLine(a.x,a.y,b.x,b.y);}
+            poly(g,pr,seatC,woodDark,zoom,new float[][]{{-hw,cyy-0.55f,seat},{hw,cyy-0.55f,seat},{hw,cyy+0.55f,seat},{-hw,cyy+0.55f,seat}});
+            poly(g,pr,seatC,woodDark,zoom,new float[][]{{-hw,cyy+0.5f,seat},{hw,cyy+0.5f,seat},{hw,cyy+0.6f,3.1f},{-hw,cyy+0.6f,3.1f}});
+            Point a=pr.apply(new float[]{0,Dp,top-0.3f}),b=pr.apply(new float[]{0,cyy-0.55f,seat-0.1f});   // joined to the desk
+            if(a!=null&&b!=null){g.setColor(leg);g.drawLine(a.x,a.y,b.x,b.y);}};
+        if(chairNear){desk.run();chair.run();}else{chair.run();desk.run();}
+        g.dispose();
+    }
+
     private static void poly(Graphics2D g,java.util.function.Function<float[],Point> pr,Color fill,Color edge,float zoom,float[][] pts){
         Polygon pg=new Polygon();for(float[] q:pts){Point a=pr.apply(q);if(a==null)return;pg.addPoint(a.x,a.y);}
         g.setColor(fill);g.fillPolygon(pg);g.setColor(edge);g.setStroke(new BasicStroke(Math.max(1f,1.1f*zoom)));g.drawPolygon(pg);
     }
 
     private static final float DIRT_ORB_RADIUS=2.9f/8f;   // AutoKernel(XNU-40)-Claude: 4 across the table's 2.9 ft length
+    private static final float GRASS_ORB_RADIUS=DIRT_ORB_RADIUS;   // AutoKernel(XNU-40)-Codex: same table-compatible scale
+    private static boolean isOrb(String id){return "dirt-orb".equals(id)||"grass-orb".equals(id);}
     // AutoKernel(XNU-40)-Claude: a ball of soil, 0.725 ft across at size 1, resting where it was put, its maker's mark on
     // the side facing you
     private void drawDirtOrb(Graphics2D g0,WorldState w,int W,int H,PlacedItem p,boolean ghost){
@@ -82101,6 +88883,19 @@ public class GameInventorySystem {
         if(pr<0.8f||pr>H*3)return;
         Graphics2D g=(Graphics2D)g0.create();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
         dirtBall(g,pc.x,pc.y,pr,ghost?110:255,p.def.creatorMark,true);g.dispose();
+    }
+
+    private void drawGrassOrb(Graphics2D g0,WorldState w,int W,int H,PlacedItem p,boolean ghost){
+        WorldState.SystemPlanet planet=w.planets[w.activePlanet];if(planet==null)return;
+        float[] n=p.up!=null?norm(p.up.clone()):new float[]{p.nx,p.ny,p.nz};
+        float[] base=p.base!=null?p.base:scale(new float[]{p.nx,p.ny,p.nz},planet.coreRadius);
+        float rad=GRASS_ORB_RADIUS*p.scale;float[] c=add(base,scale(n,rad));
+        Point pc=project(w,c,W,H);if(pc==null)return;
+        float[] cam=w.camPos,fwd=norm(sub(w.camTarget,cam));float z=dot(sub(c,cam),fwd);if(z<=.05f)return;
+        float tan=(float)Math.tan(Math.toRadians(w.camFOV*.5));float pr=rad/(z*tan)*H*.5f;
+        if(pr<0.8f||pr>H*3)return;
+        Graphics2D g=(Graphics2D)g0.create();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        grassBall(g,pc.x,pc.y,pr,ghost?110:255,p.def.creatorMark,true);g.dispose();
     }
 
     private static void dirtBall(Graphics2D g,float cx,float cy,float r,int alpha,String mark,boolean speckle){
@@ -82124,6 +88919,27 @@ public class GameInventorySystem {
             if(tw>r*1.8f){g.setFont(new Font("SansSerif",Font.BOLD,Math.max(7,(int)(size*r*1.8f/tw))));fm=g.getFontMetrics();tw=fm.stringWidth(mark);}
             g.setColor(new Color(0,0,0,alpha/3));g.drawString(mark,cx-tw/2f+1,cy+fm.getAscent()/2f-1);
             g.setColor(new Color(240,214,170,alpha*9/10));g.drawString(mark,cx-tw/2f,cy+fm.getAscent()/2f-2);
+        }
+    }
+
+    private static void grassBall(Graphics2D g,float cx,float cy,float r,int alpha,String mark,boolean blades){
+        g.setPaint(new RadialGradientPaint(new java.awt.geom.Point2D.Float(cx-r*0.35f,cy-r*0.4f),r*1.35f,new float[]{0f,0.55f,1f},
+                new Color[]{new Color(132,210,92,alpha),new Color(54,138,58,alpha),new Color(18,66,32,alpha)}));
+        g.fill(new java.awt.geom.Ellipse2D.Float(cx-r,cy-r,r*2,r*2));
+        if(blades&&r>6){
+            java.util.Random rnd=new java.util.Random(17L);int count=(int)Math.min(72,r*1.1f);
+            g.setStroke(new BasicStroke(Math.max(0.8f,r*0.035f),BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+            for(int i=0;i<count;i++){double a=rnd.nextDouble()*Math.PI*2,d=Math.sqrt(rnd.nextDouble())*r*0.82;
+                float gx=cx+(float)(Math.cos(a)*d),gy=cy+(float)(Math.sin(a)*d),len=Math.max(1.5f,r*(0.05f+rnd.nextFloat()*0.10f));
+                g.setColor(rnd.nextBoolean()?new Color(188,235,112,alpha*3/4):new Color(24,98,42,alpha*3/4));
+                g.drawLine((int)gx,(int)gy,(int)(gx+(float)Math.cos(a)*len),(int)(gy-(float)(len*0.65f)));
+            }
+        }
+        if(mark!=null&&!mark.isBlank()&&r>=14){
+            int size=Math.max(7,Math.min(28,(int)(r*0.36f)));g.setFont(new Font("SansSerif",Font.BOLD,size));FontMetrics fm=g.getFontMetrics();int tw=fm.stringWidth(mark);
+            if(tw>r*1.8f){g.setFont(new Font("SansSerif",Font.BOLD,Math.max(7,(int)(size*r*1.8f/tw))));fm=g.getFontMetrics();tw=fm.stringWidth(mark);}
+            g.setColor(new Color(0,30,0,alpha/3));g.drawString(mark,cx-tw/2f+1,cy+fm.getAscent()/2f-1);
+            g.setColor(new Color(226,255,190,alpha*9/10));g.drawString(mark,cx-tw/2f,cy+fm.getAscent()/2f-2);
         }
     }
 
@@ -82159,6 +88975,2374 @@ public class GameInventorySystem {
     private static float[] norm(float[]a){float l=(float)Math.sqrt(dot(a,a));return l<1e-6f?new float[]{0,0,1}:scale(a,1f/l);}
 }
 AK40_JAVA_19I_EOF
+                ak40_seed_file 'modular/game/OrbPlanet.java' <<'AK40_JAVA_19O_EOF'
+package modular.game;
+
+// AutoKernel(XNU-44)-Claude: the orb planet. Derek: "the planet the user is standing on in game is made up of those
+// placable claude dirt orbs, and the surface of it that is exposed to light becomes codex grass blocks, but only if there
+// is a neaby touching grass block for the grass to spread from, the user may break a grass or dirt orb to dig down, and
+// may place orbs to build up, the user may step up when approaching 3 high stacks of orbs on the planets surface, but 4
+// high or more requires them to jump to get on top, and they cannot jump over a 7 orb high or taller pile, but they can
+// resize the orbs, so if say they resize the orbs to be 1/2 size, and make a 12 high pile they could still jump over it,
+// or step up onto a 6 high pile of 1/2 size orbs, they must click and hold for 1/2 second to break a dirt or grass orb."
+// / "the core of the planet can be made of a orb called CoreOrb, and that can be the size 4 planet the user is standing
+// on before the obs surface update, the CoreOrb cannot be broken by the player." / "the number of orbs that are generated
+// on CoreOrbs surface are the number of words in the map data files. when the number of entries remaining for world
+// generation are not enough to create another layer of surface orbs, the remaining orbs are used to create hills on the
+// surface, the user always starts with 1 grass orb and 1 dirt orb, and the chatgpt table and the claude lighted bench
+// with included book." / "an orb is lighted when it is in view of the sun or moon light source, or the light that
+// refracts from the ChatGPT table, or the light emitted from the Claude lighted bench."
+//
+// The CoreOrb is the planet as it was (unbreakable). Over it, one orb for each word in the AI's map data
+// (session.noq/data/alphabet): whole layers, each one orb (0.725 ft) thick and laid on its own grid of rings, while the
+// words last; the words left over, too few for another layer, are poured into hills (WorldGen decides how). Nothing generated is stored: only
+// what changed (orbs broken, orbs put down, grass grown), by where it is, so a planet of any size costs almost nothing and
+// regrows the same when the map data grows. Heights are measured, not counted: walking steps up 3 size-1 orbs
+// (2.175 ft), more needs a jump, and a jump peaks between 6 and 7 orbs' height (12 half-size orbs, 6 orbs' height, can be
+// jumped onto; a 7-orb pile can't). Grass spreads from grass to a touching dirt orb that is open to the sky and lit: the
+// sun or the moon above its horizon, or near the ChatGPT table (the light it refracts) or the Claude bench's lantern.
+// There is no grass to begin with: you carry one grass orb, and it spreads from where you put it. Derek: "the latitude
+// and longitude indicators remain bound to core orb's surface, if the user digs down past the dirt and grass orbs, they
+// uncover core orb and its surface measurement indicators." So the far surface (drawn whole, as a ball) has holes where
+// orbs were dug out, and down them the CoreOrb shows with its latitude and longitude marks, which stay on it.
+// Derek: "however the coreorb surface can be painted with different colors or images." / "also text can be drawn on the
+// surface of the CoreOrb interior": the CoreOrb's paint is a picture wrapped round it (state/coreorb_paint.png, by
+// latitude and longitude): patches of colour, a whole image, and words, written to be read from inside.
+//
+// AutoKernel(XNU-45)-Claude: Derek: "each .txt file is going to be for a different orb type." The orbs are now generated
+// by WorldGen from the map files, each holding its word (a ground material, water, lava or an ore named after its file);
+// what you break goes into your bag with its word, and what you put down keeps it. Generated orbs aren't stored: only what
+// changed (broken, put down, turned to grass or back to dirt), by where it is.
+
+import java.awt.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.*;
+import java.util.List;
+
+public class OrbPlanet
+{
+    public static final float D = 0.725f;              // a size-1 orb's diameter, in feet
+    public static final float STEP = 3f * D;           // walking steps up this much: 3 size-1 orbs
+    public static final float JUMP_APEX = 6.6f * D;    // a jump: onto 6 orbs' height, never over 7
+    public static final float REACH = 9f;              // feet from the eyes to an orb that can be broken or built on (XNU-45: was 6.5, short of the ground at your feet when you look down)
+    public static final long BREAK_MS = 500L;          // click and hold half a second to break a dirt or grass orb
+    public static final int DIRT = OrbTypes.DIRT, GRASS = OrbTypes.GRASS;
+    public static final int CORE = 0, GEN = 1, PLACED = 2;
+
+    // ── a layer's grid: rings of cells one orb apart, laid at one radius ─────────────────────────────────────────────
+    static final class Grid
+    {
+        final float r; final int rings; final double dLat; final int[] cells, ringStart; final long total;
+        Grid(float r)
+        {
+            this.r = r;
+            int n = Math.max(1, (int)Math.round(Math.PI * r / D));
+            rings = n; dLat = Math.PI / n; cells = new int[n]; ringStart = new int[n];
+            long t = 0;
+            for (int i = 0; i < n; i++) {
+                double lat = -Math.PI / 2 + (i + 0.5) * dLat;
+                cells[i] = Math.max(1, (int)Math.floor(2 * Math.PI * r * Math.cos(lat) / D));
+                ringStart[i] = (int)t;
+                t += cells[i];
+            }
+            total = t;
+        }
+        long cellAt(double lat, double lon)
+        {
+            int i = (int)Math.floor((lat + Math.PI / 2) / dLat);
+            i = Math.max(0, Math.min(rings - 1, i));
+            double l = lon % (2 * Math.PI);
+            if (l < 0) l += 2 * Math.PI;
+            int n = cells[i];
+            int j = Math.min(n - 1, (int)Math.floor(l / (2 * Math.PI) * n));
+            return ((long)i << 22) | j;
+        }
+        int index(long c) { int i = Math.min(rings - 1, ring(c)); return ringStart[i] + Math.min(cells[i] - 1, cell(c)); }
+        static int ring(long c) { return (int)(c >>> 22); }
+        static int cell(long c) { return (int)(c & 0x3fffffL); }
+        double latOf(long c) { return -Math.PI / 2 + (Math.min(rings - 1, ring(c)) + 0.5) * dLat; }
+        double lonOf(long c) { int i = Math.min(rings - 1, ring(c)); return (cell(c) + 0.5) / cells[i] * 2 * Math.PI; }
+        float[] dirOf(long c)
+        {
+            double la = latOf(c), lo = lonOf(c);
+            return new float[]{(float)(Math.cos(la) * Math.sin(lo)), (float)Math.sin(la), (float)(Math.cos(la) * Math.cos(lo))};
+        }
+        long[] neighbours(long c)
+        {
+            int i = Math.min(rings - 1, ring(c)), j = cell(c), n = cells[i];
+            double f = (j + 0.5) / n;
+            long[] out = new long[6];
+            int k = 0;
+            out[k++] = ((long)i << 22) | ((j + 1) % n);
+            out[k++] = ((long)i << 22) | ((j - 1 + n) % n);
+            for (int di = -1; di <= 1; di += 2) {
+                int ii = i + di;
+                if (ii < 0 || ii >= rings) continue;
+                int nn = cells[ii], jj = (int)Math.floor(f * nn) % nn;
+                out[k++] = ((long)ii << 22) | jj;
+                double frac = f * nn - Math.floor(f * nn);
+                out[k++] = ((long)ii << 22) | ((frac < 0.5 ? jj - 1 + nn : jj + 1) % nn);
+            }
+            return Arrays.copyOf(out, k);
+        }
+    }
+
+    static long id(int layer, long cell) { return ((long)layer << 44) | cell; }
+    static int layerOf(long id) { return (int)(id >>> 44); }
+    static long cellOf(long id) { return id & ((1L << 44) - 1); }
+    static long placedKey(long col, int idx) { return (1L << 62) | (col << 8) | (idx & 0xff); }
+
+    /** One solid piece along a line out from the centre: the CoreOrb, a generated orb, or one put down; its type and word. */
+    public static final class Seg
+    {
+        public float lo, hi; public int kind, type, idx; public long id, col; public String word;
+        Seg(float lo, float hi, int kind, int type, String word, long id, long col, int idx) { this.lo = lo; this.hi = hi; this.kind = kind; this.type = type; this.word = word; this.id = id; this.col = col; this.idx = idx; }
+    }
+
+    /** What a look meets. */
+    public static final class Hit { public Seg seg; public float[] prev; public long drawKey; }
+
+    /** An orb put down: its bottom (radius), size, type and word. */
+    static final class Put { float lo, size; int type; String word; Put(float lo, float size, int type, String word) { this.lo = lo; this.size = size; this.type = type; this.word = word; } }
+
+    private final File file;
+    private float coreR = 0f;
+    private File mapDir = null;
+    private boolean mapSet = false;
+    private volatile WorldGen.World gen = null;
+    private Grid[] grids = new Grid[0];
+    private int L = 0;
+    private OrbTypes types = new OrbTypes();
+    public final OrbBag bag = new OrbBag();
+    private final Set<Long> broken = new HashSet<>();                   // generated orbs broken
+    private final Map<Long, Integer> retyped = new HashMap<>();         // generated orbs grown over with grass, or back to dirt
+    private final Map<Long, List<Put>> placed = new HashMap<>();        // per top-grid column
+    private final Set<Long> touched = new HashSet<>();                  // top-grid columns that differ from what was generated
+    private final Set<Long> dug = new HashSet<>();                      // top-grid columns over a generated orb dug out
+    private volatile Object[] carve = null;                             // {top grid, dug columns}: for the renderer's threads
+    private final Set<Long> frontier = new HashSet<>();                 // columns whose grass may still spread
+    private final List<String[]> recBroken = new ArrayList<>(), recRetyped = new ArrayList<>(), recPlaced = new ArrayList<>();
+    private final Random rng = new Random();
+    private boolean dirty = false;
+    private long lastSpread = 0L, lastSave = 0L;
+    private volatile float[] sun = null, moon = null;
+    private volatile List<float[]> lamps = new ArrayList<>();             // {x, y, z, radius, warm}
+    private volatile boolean building = false;
+
+    // what is being broken (for the cracks drawn on it)
+    public volatile long breakKey = Long.MIN_VALUE;
+    public volatile float breakProgress = 0f;
+
+    public OrbPlanet(File gameDir)
+    {
+        file = new File(new File(gameDir, "state"), "orb_planet.txt");
+        load();
+        loadPaint();
+    }
+
+    public OrbTypes types() { return types; }
+
+    // ── the map data ─────────────────────────────────────────────────────────────────────────────────────────────────
+    /** The words in the map data: every run of characters between spaces that has a letter in it, in the .txt files. */
+    public static long countWords(File dir)
+    {
+        long n = 0L;
+        for (List<String> l : WorldGen.readMapData(dir).values()) n += l.size();
+        return n;
+    }
+
+    /** Where the map data is (null: none, the built-in minimum alone); the world is made in the background. */
+    public void setMapData(File dir) { synchronized (this) { mapDir = dir; mapSet = true; } regenerateLater(); }
+    public void ensure(float coreRadius)
+    {
+        boolean go;
+        synchronized (this) { go = coreRadius > 0.5f && Math.abs(coreRadius - coreR) > 1e-4f; if (go) coreR = coreRadius; }
+        if (go) regenerateLater();
+    }
+    public boolean ready() { return gen != null && coreR > 0.5f && grids.length > 0; }
+    public float coreRadius() { return coreR; }
+
+    /** The radius the planet's far surface is drawn at: halfway up the top whole layer (or the CoreOrb). */
+    public float groundBall() { return !ready() || L == 0 ? 0f : coreR + L * D - D * 0.5f; }
+
+    // ── making it ────────────────────────────────────────────────────────────────────────────────────────────────────
+    private void regenerate()
+    {
+        float r; File dir;
+        synchronized (this) { if (!mapSet || coreR <= 0.5f || building) return; r = coreR; dir = mapDir; building = true; }
+        WorldGen.World w;
+        try { w = WorldGen.build(dir, r); }
+        finally { building = false; }
+        synchronized (this) {
+            if (Math.abs(r - coreR) > 1e-4f || dir != mapDir) { regenerateLater(); return; }
+            if (gen != null) toRecords();
+            gen = w; grids = w.grids; L = w.L; types = w.types;
+            broken.clear(); retyped.clear(); placed.clear(); touched.clear(); dug.clear(); frontier.clear();
+            fromRecords();
+            if (bag.isEmpty()) {   // Derek: "the user always starts with 1 grass orb and 1 dirt orb"
+                bag.give("dirt", firstWord(DIRT)); bag.give("grass", firstWord(GRASS));
+            }
+            publishCarve();
+            dirty = true;
+        }
+    }
+    private void regenerateLater() { Thread t = new Thread(this::regenerate, "GoddessMatrix-OrbWorld"); t.setDaemon(true); t.start(); }
+
+    private String firstWord(int type) { String[] ws = gen.words[type]; return ws.length == 0 ? types.get(type).key : ws[0]; }
+
+    private void publishCarve() { carve = new Object[]{grids[L], new HashSet<>(dug)}; }
+
+    /** How far a point is from the nearest hole dug down through the orbs (negative inside one), for the renderer: the
+     *  far surface's ball is cut away there so the CoreOrb (and its latitude and longitude marks) shows down a hole. */
+    public float holeSDF(float px, float py, float pz)
+    {
+        Object[] c = carve;
+        if (c == null) return 1e9f;
+        @SuppressWarnings("unchecked") Set<Long> d = (Set<Long>)c[1];
+        if (d.isEmpty()) return 1e9f;
+        Grid top = (Grid)c[0];
+        float l = (float)Math.sqrt(px * px + py * py + pz * pz);
+        if (l < 1e-4f) return 1e9f;
+        long col = top.cellAt(Math.asin(Math.max(-1f, Math.min(1f, py / l))), Math.atan2(px, pz));
+        float best = 1e9f;
+        long[] around = top.neighbours(col);
+        for (int q = -1; q < around.length; q++) {
+            long k = q < 0 ? col : around[q];
+            if (!d.contains(k)) continue;
+            float[] u = top.dirOf(k);
+            float a = px * u[0] + py * u[1] + pz * u[2];
+            float ex = px - u[0] * a, ey = py - u[1] * a, ez = pz - u[2] * a;
+            best = Math.min(best, (float)Math.sqrt(ex * ex + ey * ey + ez * ez) - D * 0.55f);
+        }
+        return best == 1e9f ? D : best;
+    }
+
+    private float rBase(int layer) { return coreR + layer * D; }
+    private Grid gridFor(int layer) { return grids[Math.min(layer, L)]; }
+
+    /** A generated orb's type and word (packed), or -1 when there's none there. */
+    private int genAt(int n, long cell)
+    {
+        WorldGen.World w = gen;
+        if (n < L) return w.layers[n][grids[n].index(cell)];
+        int[] s = w.stacks.get(cell);
+        int m = n - L;
+        return s != null && m < s.length ? s[m] : -1;
+    }
+    private int typeOf(long id, int packed) { Integer t = retyped.get(id); return t != null ? t : WorldGen.typeOf(packed); }
+    private String wordOf(int packed) { String[][] ws = gen.words; int t = WorldGen.typeOf(packed), i = WorldGen.wordOf(packed); return t < ws.length && i < ws[t].length ? ws[t][i] : types.get(t).key; }
+
+    // what changed, by where it is (so it survives the planet regrowing)
+    private void toRecords()
+    {
+        recBroken.clear(); recRetyped.clear(); recPlaced.clear();
+        for (long b : broken) { int n = layerOf(b); Grid g = gridFor(n); long c = cellOf(b); recBroken.add(new String[]{"" + n, f7(g.latOf(c)), f7(g.lonOf(c))}); }
+        for (Map.Entry<Long, Integer> e : retyped.entrySet()) { long b = e.getKey(); int n = layerOf(b); Grid g = gridFor(n); long c = cellOf(b); recRetyped.add(new String[]{"" + n, f7(g.latOf(c)), f7(g.lonOf(c)), types.get(e.getValue()).key}); }
+        Grid top = grids[L];
+        for (Map.Entry<Long, List<Put>> e : placed.entrySet())
+            for (Put o : e.getValue()) recPlaced.add(new String[]{f7(top.latOf(e.getKey())), f7(top.lonOf(e.getKey())), String.format(Locale.ROOT, "%.4f", o.lo - coreR), String.format(Locale.ROOT, "%.4f", o.size), types.get(o.type).key, o.word.replaceAll("\\s+", "_")});
+    }
+    private static String f7(double v) { return String.format(Locale.ROOT, "%.7f", v); }
+
+    private int typeKey(String key) { OrbTypes.T t = types.get(key); return t == null ? DIRT : t.id; }
+
+    private void fromRecords()
+    {
+        for (String[] r : recBroken) try { int n = Integer.parseInt(r[0]); long b = id(n, gridFor(n).cellAt(Double.parseDouble(r[1]), Double.parseDouble(r[2]))); broken.add(b); markTouched(b); } catch (RuntimeException ignored) { }
+        for (String[] r : recRetyped) try {
+            int n = Integer.parseInt(r[0]); double la = Double.parseDouble(r[1]), lo = Double.parseDouble(r[2]);
+            long b = id(n, gridFor(n).cellAt(la, lo)); int t = typeKey(r[3]);
+            retyped.put(b, t);
+            if (t == GRASS) frontier.add(grids[L].cellAt(la, lo));
+        } catch (RuntimeException ignored) { }
+        for (String[] r : recPlaced) try {
+            long col = grids[L].cellAt(Double.parseDouble(r[0]), Double.parseDouble(r[1]));
+            int t = typeKey(r[4]);
+            placed.computeIfAbsent(col, k -> new ArrayList<>()).add(new Put((float)(coreR + Double.parseDouble(r[2])), Float.parseFloat(r[3]), t, r.length > 5 ? r[5] : types.get(t).key));
+            touched.add(col);
+            if (t == GRASS) frontier.add(col);
+        } catch (RuntimeException ignored) { }
+        for (List<Put> l : placed.values()) l.sort(Comparator.comparingDouble(o -> o.lo));
+    }
+
+    /** The top-grid columns over a generated orb: a deep orb is wider (in angle) than a column, so it covers several. */
+    private void markTouched(long b)
+    {
+        int n = layerOf(b);
+        Grid g = gridFor(n), top = grids[L];
+        long c = cellOf(b);
+        double la = g.latOf(c), lo = g.lonOf(c);
+        int i = Math.min(g.rings - 1, Grid.ring(c));
+        double dLon = 2 * Math.PI / g.cells[i];
+        for (int a = -3; a <= 3; a++)
+            for (int q = -3; q <= 3; q++) {
+                long k = top.cellAt(la + a * g.dLat / 7.0, lo + q * dLon / 7.0);
+                touched.add(k); dug.add(k);
+            }
+    }
+
+    // ── what's along a line out from the centre ────────────────────────────────────────────────────────────────────
+    public synchronized List<Seg> segs(double lat, double lon)
+    {
+        List<Seg> out = new ArrayList<>();
+        out.add(new Seg(0f, coreR, CORE, -1, "CoreOrb", -1L, -1L, -1));
+        if (!ready()) return out;
+        for (int n = 0; n < L; n++) {
+            long c = grids[n].cellAt(lat, lon), b = id(n, c);
+            if (broken.contains(b)) continue;
+            int p = genAt(n, c);
+            out.add(new Seg(rBase(n), rBase(n) + D, GEN, typeOf(b, p), wordOf(p), b, -1L, -1));
+        }
+        long col = grids[L].cellAt(lat, lon);
+        int[] s = gen.stacks.get(col);
+        if (s != null) for (int m = 0; m < s.length; m++) {
+            long b = id(L + m, col);
+            if (!broken.contains(b)) out.add(new Seg(rBase(L + m), rBase(L + m) + D, GEN, typeOf(b, s[m]), wordOf(s[m]), b, -1L, -1));
+        }
+        List<Put> pl = placed.get(col);
+        if (pl != null) for (int q = 0; q < pl.size(); q++) { Put o = pl.get(q); out.add(new Seg(o.lo, o.lo + o.size, PLACED, o.type, o.word, placedKey(col, q), col, q)); }
+        return out;
+    }
+
+    private static double[] latLon(float[] p)
+    {
+        float l = (float)Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+        return new double[]{Math.asin(Math.max(-1f, Math.min(1f, p[1] / Math.max(1e-6f, l)))), Math.atan2(p[0], p[2])};
+    }
+
+    /** Whether nothing lies on the CoreOrb along a line out from its centre (dug down to it), for its marks to show. */
+    public boolean coreOpen(float x, float y, float z)
+    {
+        Object[] c = carve;
+        double[] ll = latLon(new float[]{x, y, z});
+        if (L > 0 && (c == null || !((Set<?>)c[1]).contains(((Grid)c[0]).cellAt(ll[0], ll[1])))) return false;
+        return surfaceRadius(ll[0], ll[1]) <= coreR + 0.01f;
+    }
+
+    /** The highest top you can stand on from where your feet are: one you step up to while walking, only one under you
+     *  while in the air. The CoreOrb at least. */
+    public synchronized float standTop(double lat, double lon, float feetR, boolean airborne)
+    {
+        float reach = feetR + (airborne ? 0.02f : STEP + 0.01f), best = coreR;
+        for (Seg s : segs(lat, lon)) if (s.hi <= reach && s.hi > best) best = s.hi;
+        return best;
+    }
+
+    /** The top of everything there. */
+    public synchronized float surfaceRadius(double lat, double lon)
+    {
+        float best = coreR;
+        for (Seg s : segs(lat, lon)) best = Math.max(best, s.hi);
+        return best;
+    }
+
+    /** Whether a body standing with its feet at 'feet' would be inside an orb there. */
+    public synchronized boolean blocked(double lat, double lon, float feet, float bodyH)
+    {
+        for (Seg s : segs(lat, lon)) if (s.kind != CORE && s.lo < feet + bodyH - 0.02f && s.hi > feet + 0.02f) return true;
+        return false;
+    }
+
+    public float floorRadius(double lat, double lon, float feetR, boolean airborne)
+    {
+        return ready() ? standTop(lat, lon, feetR, airborne) : feetR;
+    }
+
+    /** Walking (or jumping) on to another spot: onto what you can step up to, or what you're above in the air; never
+     *  into a pile taller than that, or under an orb you'd stand inside. */
+    public boolean mayEnter(double toLat, double toLon, float feetR, boolean airborne, float bodyH)
+    {
+        if (!ready()) return true;
+        float top = standTop(toLat, toLon, feetR, airborne);
+        return !blocked(toLat, toLon, top, bodyH);
+    }
+
+    /** The speed a jump starts with so it peaks at JUMP_APEX, for the way PlayerPhysics moves (height first, then
+     *  gravity, each tick). */
+    public static float jumpVelocity(float g) { return jumpVelocity(g, JUMP_APEX); }
+    public static float jumpVelocity(float g, float apex)
+    {
+        if (g <= 1e-5f) return 1.2f;
+        float lo = 0f, hi = 5f;
+        for (int it = 0; it < 40; it++) {
+            float v = (lo + hi) / 2f, h = 0f, vv = v;
+            while (vv > 0f) { h += vv; vv -= g; }
+            if (h > apex) hi = v; else lo = v;
+        }
+        return lo;
+    }
+
+    // ── breaking and building ────────────────────────────────────────────────────────────────────────────────────────
+    /** What a look from a point meets within a distance, and the last empty point before it. */
+    public synchronized Hit look(float[] from, float[] dir, float maxT)
+    {
+        if (!ready()) return null;
+        float step = D / 6f;
+        float[] prev = from.clone();
+        Grid top = grids[L];
+        int maxStack = gen.maxStack;
+        for (float t = 0f; t <= maxT; t += step) {
+            float[] p = {from[0] + dir[0] * t, from[1] + dir[1] * t, from[2] + dir[2] * t};
+            float r = (float)Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+            double[] ll = latLon(p);
+            Hit h = new Hit();
+            h.prev = prev;
+            if (r <= coreR) { h.seg = new Seg(0f, coreR, CORE, -1, "CoreOrb", -1L, -1L, -1); h.drawKey = Long.MIN_VALUE; return h; }
+            long col = top.cellAt(ll[0], ll[1]);
+            List<Put> pl = placed.get(col);
+            if (pl != null) {   // an orb put down fills its column from its bottom to its top, as the ground's do
+                for (int q = 0; q < pl.size(); q++) {
+                    Put o = pl.get(q);
+                    if (r >= o.lo && r <= o.lo + o.size) { h.seg = new Seg(o.lo, o.lo + o.size, PLACED, o.type, o.word, placedKey(col, q), col, q); h.drawKey = h.seg.id; return h; }
+                }
+            }
+            int n = (int)Math.floor((r - coreR) / D);
+            if (n >= 0 && n < L + maxStack) {
+                long c = n < L ? grids[n].cellAt(ll[0], ll[1]) : col, b = id(n, c);
+                int pk = broken.contains(b) ? -1 : genAt(n, c);
+                if (pk != -1) { h.seg = new Seg(rBase(n), rBase(n) + D, GEN, typeOf(b, pk), wordOf(pk), b, -1L, -1); h.drawKey = b; return h; }
+            }
+            prev = p;
+        }
+        return null;
+    }
+
+    /** How long the orb a look met takes to break, with the tool you hold (or none). */
+    public long breakMs(Hit h, String tool) { return h == null || h.seg == null || h.seg.kind == CORE ? BREAK_MS : types.breakMs(h.seg.type, tool); }
+
+    /** Says what an orb is: its type, word and where its word comes from. */
+    public String describe(Seg s)
+    {
+        if (s == null) return "";
+        if (s.kind == CORE) return "CoreOrb: unbreakable (the planet's core)";
+        OrbTypes.T t = types.get(s.type);
+        return t.name + "  \u201c" + s.word + "\u201d" + (t.file.isEmpty() ? "" : "  (" + t.file + ")") + (s.kind == PLACED ? "  put down" : "");
+    }
+
+    /** Breaks what a look met: the orb goes into your bag with its word. Returns what to say, or "" when it broke. */
+    public synchronized String breakHit(Hit h)
+    {
+        if (h == null || h.seg == null) return "";
+        Seg s = h.seg;
+        if (s.kind == CORE) return "The CoreOrb can't be broken.";
+        if (s.kind == GEN) {
+            if (!broken.add(s.id)) return "";
+            retyped.remove(s.id);
+            markTouched(s.id);
+            publishCarve();
+        } else {
+            List<Put> pl = placed.get(s.col);
+            if (pl == null || s.idx >= pl.size()) return "";
+            pl.remove(s.idx);
+            if (pl.isEmpty()) placed.remove(s.col);
+            touched.add(s.col);
+        }
+        OrbTypes.T t = types.get(s.type);
+        if (bag.add(t.key, s.word)) bag.note("Discovered: " + t.name + " (+" + OrbBag.DISCOVER + " Curiosity)");
+        Grid top = grids[L];
+        double[] ll = latLon(h.prev);
+        long col = top.cellAt(ll[0], ll[1]);
+        for (long nc : top.neighbours(col)) frontier.add(nc);   // grass beside it may grow down into the hole
+        frontier.add(col);
+        dirty = true;
+        return "";
+    }
+
+    /** Where an orb of a size would go for a look (its bottom, and up), or null. */
+    public synchronized float[] placeSpot(Hit h, float size)
+    {
+        if (h == null || !ready()) return null;
+        double[] ll = latLon(h.prev);
+        float r = (float)Math.sqrt(h.prev[0] * h.prev[0] + h.prev[1] * h.prev[1] + h.prev[2] * h.prev[2]);
+        float base = coreR;
+        List<Seg> ss = segs(ll[0], ll[1]);
+        for (Seg s : ss) if (s.hi <= r + size * 0.5f && s.hi > base) base = s.hi;
+        for (Seg s : ss) if (s.kind != CORE && s.lo < base + size - 0.01f && s.hi > base + 0.01f) return null;
+        long col = grids[L].cellAt(ll[0], ll[1]);
+        float[] u = grids[L].dirOf(col);
+        return new float[]{u[0] * base, u[1] * base, u[2] * base, u[0], u[1], u[2], base};
+    }
+
+    /** Puts an orb of a kind from your bag where a look says. Returns "" when it's put, or why not. */
+    public synchronized String placeHit(Hit h, float size, String key, float[] feet, float bodyH)
+    {
+        if (!ready()) return "The planet isn't ready yet.";
+        OrbTypes.T t = types.get(key);
+        if (t == null) return "That isn't an orb.";
+        if (bag.count(key) <= 0) return "You have no " + t.name.toLowerCase(Locale.ROOT) + "s: break one to carry it.";
+        float[] spot = placeSpot(h, size);
+        if (spot == null) return "There's no room for an orb that size there.";
+        if (feet != null) {
+            double[] ll = latLon(h.prev), fl = latLon(feet);
+            float fr = (float)Math.sqrt(feet[0] * feet[0] + feet[1] * feet[1] + feet[2] * feet[2]);
+            if (grids[L].cellAt(fl[0], fl[1]) == grids[L].cellAt(ll[0], ll[1]) && spot[6] < fr + bodyH && spot[6] + size > fr + 0.02f) return "You're standing there.";
+        }
+        String word = bag.take(key);
+        putAt(h.prev, spot[6], size, t.id, word);
+        bag.built();
+        return "";
+    }
+
+    /** Puts an orb (anyone's: yours, or one the AI builds with) in the column of a point, its bottom at a radius. */
+    synchronized void putAt(float[] point, float base, float size, int type, String word)
+    {
+        double[] ll = latLon(point);
+        long col = grids[L].cellAt(ll[0], ll[1]);
+        for (Seg s : segs(ll[0], ll[1])) {   // what it covers loses its light: grass under it turns to dirt
+            if (Math.abs(s.hi - base) > 0.01f || s.type != GRASS) continue;
+            if (s.kind == GEN) retyped.put(s.id, DIRT);
+            else if (s.kind == PLACED) placed.get(s.col).get(s.idx).type = DIRT;
+        }
+        List<Put> pl = placed.computeIfAbsent(col, k -> new ArrayList<>());
+        pl.add(new Put(base, size, type, word == null ? types.get(type).key : word));
+        pl.sort(Comparator.comparingDouble(o -> o.lo));
+        touched.add(col);
+        if (type == GRASS) frontier.add(col);
+        dirty = true;
+    }
+
+    /** Planting a grass seed on the dirt orb a look met: it turns to grass (and spreads from there). */
+    public synchronized String plant(Hit h)
+    {
+        if (h == null || h.seg == null || h.seg.kind == CORE) return "Plant a grass seed on a dirt orb.";
+        if (h.seg.type != DIRT) return "A grass seed grows on a dirt orb (that's " + types.get(h.seg.type).name + ").";
+        if (bag.take(OrbTypes.SEED) == null) return "You have no grass seeds.";
+        if (h.seg.kind == GEN) retyped.put(h.seg.id, GRASS); else placed.get(h.seg.col).get(h.seg.idx).type = GRASS;
+        double[] ll = latLon(h.prev);
+        frontier.add(grids[L].cellAt(ll[0], ll[1]));
+        dirty = true;
+        return "";
+    }
+
+    /** A column's top orb near a point (for the AI's building): {key, word} after breaking it, or null. Only generated
+     *  orbs, never anything put down. */
+    synchronized String[] digNear(float[] point, float radiusFt, int wantType)
+    {
+        if (!ready()) return null;
+        Grid top = grids[L];
+        double[] ll = latLon(point);
+        long c0 = top.cellAt(ll[0], ll[1]);
+        Deque<Long> todo = new ArrayDeque<>(); Set<Long> seen = new HashSet<>();
+        todo.add(c0); seen.add(c0);
+        Seg any = null; long anyCol = 0;
+        float[] u0 = top.dirOf(c0);
+        while (!todo.isEmpty()) {
+            long c = todo.poll();
+            float[] u = top.dirOf(c);
+            if (Math.acos(Math.max(-1, Math.min(1, u[0] * u0[0] + u[1] * u0[1] + u[2] * u0[2]))) * top.r > radiusFt) continue;
+            Seg t = topSeg(c);
+            if (t != null && t.kind == GEN && t.type != OrbTypes.WATER && t.type != OrbTypes.LAVA && !placed.containsKey(c)) {
+                if (wantType < 0 || t.type == wantType) { any = t; anyCol = c; break; }
+                if (any == null) { any = t; anyCol = c; }
+            }
+            for (long nc : top.neighbours(c)) if (seen.add(nc)) todo.add(nc);
+        }
+        if (any == null) return null;
+        broken.add(any.id); retyped.remove(any.id); markTouched(any.id); publishCarve();
+        frontier.add(anyCol);
+        dirty = true;
+        return new String[]{types.get(any.type).key, any.word};
+    }
+
+    /** A word from the map data, letters only, at least four of them (for a Cubular Game Block to say), or null. */
+    public String randomWord(Random r)
+    {
+        WorldGen.World w = gen;
+        if (w == null) return null;
+        for (int tries = 0; tries < 40; tries++) {
+            String[] ws = w.words[r.nextInt(w.words.length)];
+            if (ws.length == 0) continue;
+            String x = ws[r.nextInt(ws.length)];
+            if (x.length() >= 4 && x.length() <= 14 && x.chars().allMatch(Character::isLetter)) return x.toLowerCase(Locale.ROOT);
+        }
+        return null;
+    }
+
+    /** Where an orb would sit on top of what's at a point (its bottom radius), for the AI's building. */
+    synchronized float baseAt(float[] point, float size)
+    {
+        double[] ll = latLon(point);
+        float r = (float)Math.sqrt(point[0] * point[0] + point[1] * point[1] + point[2] * point[2]), base = coreR;
+        for (Seg s : segs(ll[0], ll[1])) if (s.hi <= r + size * 0.5f && s.hi > base) base = s.hi;
+        return base;
+    }
+
+    // ── light and grass ──────────────────────────────────────────────────────────────────────────────────────────────
+    /** The sun and moon (unit directions, or null), and lamps: {x, y, z, radius, warm 0..1}. */
+    public void setLights(float[] sunDir, float[] moonDir, List<float[]> lampList) { sun = sunDir; moon = moonDir; lamps = lampList; }
+
+    /** How lit a point open to the sky is (0..1), and how warm that light is. */
+    private float[] lightAt(float[] pos, float[] u)
+    {
+        float s = 0f, m = 0f, lamp = 0f, warm = 0f;
+        float[] su = sun, mo = moon;
+        if (su != null) s = Math.max(0f, u[0] * su[0] + u[1] * su[1] + u[2] * su[2]);
+        if (mo != null) m = Math.max(0f, u[0] * mo[0] + u[1] * mo[1] + u[2] * mo[2]) * 0.35f;
+        for (float[] l : lamps) {
+            float dx = pos[0] - l[0], dy = pos[1] - l[1], dz = pos[2] - l[2];
+            float d = (float)Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < l[3]) { float k = (1f - d / l[3]) * 0.9f; if (k > lamp) { lamp = k; warm = l[4]; } }
+        }
+        float best = Math.max(s, Math.max(m, lamp));
+        return new float[]{best, lamp >= best && lamp > 0f ? warm : 0f, s > 0.02f || m > 0.007f || lamp > 0f ? 1f : 0f};
+    }
+
+    private Seg topSeg(long col)
+    {
+        double la = grids[L].latOf(col), lo = grids[L].lonOf(col);
+        Seg best = null;
+        for (Seg s : segs(la, lo)) if (best == null || s.hi > best.hi) best = s;
+        return best;
+    }
+
+    private static boolean isGrass(Seg s) { return s != null && s.kind != CORE && s.type == GRASS; }
+    private void setGrass(Seg s)
+    {
+        if (s.kind == GEN) retyped.put(s.id, GRASS);
+        else if (s.kind == PLACED) placed.get(s.col).get(s.idx).type = GRASS;
+    }
+
+    /** Grass spreads now and then to a touching dirt orb that's open to the sky and lit. Saves now and then. */
+    public synchronized void tick(long now)
+    {
+        if (!ready()) return;
+        if (now - lastSpread >= 1500L && !frontier.isEmpty()) {
+            lastSpread = now;
+            Grid top = grids[L];
+            List<Long> pick = new ArrayList<>(frontier);
+            Collections.shuffle(pick, rng);
+            int budget = Math.min(64, pick.size());
+            for (int q = 0; q < budget; q++) {
+                long col = pick.get(q);
+                Seg t = topSeg(col);
+                if (!isGrass(t)) { frontier.remove(col); continue; }
+                boolean more = false;
+                for (long nc : top.neighbours(col)) {
+                    Seg nt = topSeg(nc);
+                    if (nt == null || nt.kind == CORE || nt.type != DIRT) continue;
+                    if (Math.abs(nt.hi - t.hi) > 1.5f * D) continue;   // not touching
+                    float[] u = top.dirOf(nc);
+                    float[] at = {u[0] * nt.hi, u[1] * nt.hi, u[2] * nt.hi};
+                    if (lightAt(at, u)[2] < 0.5f) { more = true; continue; }   // waits for light
+                    if (rng.nextFloat() < 0.35f) { setGrass(nt); frontier.add(nc); dirty = true; }
+                    else more = true;
+                }
+                if (!more) frontier.remove(col);
+            }
+        }
+        if (dirty && now - lastSave > 3000L) { save(); lastSave = now; }
+        savePaintIfIdle(now);
+    }
+
+    /** Seeds grass spreading from the grass the world was generated with (once it's ready). */
+    private boolean seededGenGrass = false;
+    private void seedGenGrass()
+    {
+        if (seededGenGrass || !ready()) return;
+        seededGenGrass = true;
+        for (Map.Entry<Long, int[]> e : gen.stacks.entrySet()) { int[] s = e.getValue(); if (s.length > 0 && WorldGen.typeOf(s[s.length - 1]) == GRASS) frontier.add(e.getKey()); }
+    }
+
+    // ── drawing ───────────────────────────────────────────────────────────────────────────────────────────────────────
+    /** The orbs that can be seen near the camera (each column's top, and the sides a lower neighbour shows), as
+     *  depth-sorted parts: {depth, draw}. */
+    public List<Object[]> sceneParts(Graphics2D g, WorldState w, int W, int H)
+    {
+        List<Object[]> out = new ArrayList<>();
+        if (!ready() || W <= 0 || H <= 0) return out;
+        float[] cam = w.camPos.clone();
+        float[] fwd = norm(sub(w.camTarget, cam));
+        float la0 = (float)Math.toRadians(w.playerLatDeg), an0 = (float)Math.toRadians(w.playerAngleDeg);
+        float[] pUp = {(float)(Math.cos(la0) * Math.sin(an0)), (float)Math.sin(la0), (float)(Math.cos(la0) * Math.cos(an0))};
+        if (w.bodyUp != null) pUp = norm(w.bodyUp.clone());
+        float[] right = norm(cross(fwd, pUp)), up = cross(right, fwd);
+        float aspect = (float)W / H, tanFOV = (float)Math.tan(Math.toRadians(w.camFOV * 0.5));
+        float cl = len(cam);
+        if (cl < 1e-3f) return out;
+        List<float[]> found = new ArrayList<>();
+        synchronized (this) {
+            seedGenGrass();
+            Grid top = grids[L];
+            double camLat = Math.asin(Math.max(-1f, Math.min(1f, cam[1] / cl))), camLon = Math.atan2(cam[0], cam[2]);
+            float above = Math.max(1f, cl - top.r);
+            float dist = Math.min(26f, (float)Math.sqrt(2 * top.r * above + above * above) + 6f);
+            double span = dist / top.r;
+            int iLo = Math.max(0, (int)Math.floor((camLat - span + Math.PI / 2) / top.dLat));
+            int iHi = Math.min(top.rings - 1, (int)Math.floor((camLat + span + Math.PI / 2) / top.dLat));
+            Set<Long> drawn = new HashSet<>();
+            double lonFrac = ((camLon % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI);
+            for (int i = iLo; i <= iHi; i++) {
+                double lat = -Math.PI / 2 + (i + 0.5) * top.dLat;
+                int n = top.cells[i];
+                double lonSpan = span / Math.max(0.02, Math.cos(lat));
+                int jSpan = lonSpan >= Math.PI ? (n + 1) / 2 : (int)Math.ceil(lonSpan / (2 * Math.PI) * n) + 1;
+                int jc = (int)Math.floor(lonFrac * n);
+                for (int dj = -jSpan; dj <= jSpan; dj++) {
+                    if (2 * jSpan + 1 > n && dj > -jSpan + n - 1) break;
+                    long col = ((long)i << 22) | (((jc + dj) % n + n) % n);
+                    collect(col, top, cam, fwd, right, up, tanFOV, aspect, W, H, dist, drawn, found);
+                }
+            }
+        }
+        if (found.size() > 3500) { found.sort(Comparator.comparingDouble(a -> a[0])); found = new ArrayList<>(found.subList(0, 3500)); }
+        final OrbTypes ty = types;
+        for (float[] f : found) out.add(new Object[]{f[0], (Runnable)() -> drawOrb(g, ty, f)});
+        return out;
+    }
+
+    private boolean touchedNear(long col, Grid top)
+    {
+        if (touched.isEmpty()) return false;
+        if (touched.contains(col)) return true;
+        for (long nc : top.neighbours(col)) if (touched.contains(nc)) return true;
+        return false;
+    }
+
+    private void collect(long col, Grid top, float[] cam, float[] fwd, float[] right, float[] up, float tanFOV, float aspect,
+                         int W, int H, float dist, Set<Long> drawn, List<float[]> found)
+    {
+        float[] u = top.dirOf(col);
+        if (!touchedNear(col, top)) {   // as generated: the top orb, and the sides a lower neighbour shows
+            int[] s = gen.stacks.get(col);
+            int h = s == null ? 0 : s.length;
+            if (h > 0) {
+                int minN = h;
+                for (long nc : top.neighbours(col)) { int[] ns = gen.stacks.get(nc); minN = Math.min(minN, ns == null ? 0 : ns.length); }
+                for (int m = Math.max(0, minN - 1); m < h; m++) {
+                    long b = id(L + m, col);
+                    add(found, u, rBase(L + m) + D / 2f, D / 2f, typeOf(b, s[m]), b, m == h - 1, cam, fwd, right, up, tanFOV, aspect, W, H, dist);
+                }
+            } else if (L > 0) {
+                long c = grids[L - 1].cellAt(top.latOf(col), top.lonOf(col));
+                long b = id(L - 1, c);
+                if (drawn.add(b)) add(found, grids[L - 1].dirOf(c), rBase(L - 1) + D / 2f, D / 2f, typeOf(b, genAt(L - 1, c)), b, true, cam, fwd, right, up, tanFOV, aspect, W, H, dist);
+            }
+            return;
+        }
+        List<Seg> ss = segs(top.latOf(col), top.lonOf(col));
+        float topHi = 0f;
+        for (Seg s : ss) topHi = Math.max(topHi, s.hi);
+        float lowest = topHi;
+        for (long nc : top.neighbours(col)) { Seg t = topSeg(nc); lowest = Math.min(lowest, t == null ? coreR : t.hi); }
+        for (Seg s : ss) {
+            if (s.kind == CORE) continue;
+            boolean isTop = s.hi >= topHi - 1e-4f;
+            if (!isTop && s.hi <= lowest + 1e-3f) continue;   // hidden by its neighbours
+            if (s.kind == GEN) {
+                int n = layerOf(s.id);
+                Grid gg = gridFor(n);
+                if (!drawn.add(s.id)) continue;
+                add(found, gg.dirOf(cellOf(s.id)), s.lo + D / 2f, D / 2f, s.type, s.id, isTop, cam, fwd, right, up, tanFOV, aspect, W, H, dist);
+            } else add(found, u, s.lo + (s.hi - s.lo) / 2f, (s.hi - s.lo) / 2f, s.type, s.id, isTop, cam, fwd, right, up, tanFOV, aspect, W, H, dist);
+        }
+    }
+
+    private void add(List<float[]> found, float[] u, float cr, float rr, int type, long key, boolean isTop, float[] cam, float[] fwd,
+                     float[] right, float[] up, float tanFOV, float aspect, int W, int H, float dist)
+    {
+        float[] p = {u[0] * cr, u[1] * cr, u[2] * cr};
+        float dx = p[0] - cam[0], dy = p[1] - cam[1], dz = p[2] - cam[2];
+        if (dx * dx + dy * dy + dz * dz > dist * dist) return;
+        float z = dx * fwd[0] + dy * fwd[1] + dz * fwd[2];
+        if (z <= 0.08f) return;
+        float sx = (dx * right[0] + dy * right[1] + dz * right[2]) / (z * tanFOV * aspect);
+        float sy = (dx * up[0] + dy * up[1] + dz * up[2]) / (z * tanFOV);
+        if (sx < -1.3f || sx > 1.3f || sy < -1.3f || sy > 1.3f) return;
+        float rp = rr / (z * tanFOV) * H * 0.5f;
+        if (rp < 0.6f) return;
+        float[] top = {u[0] * (cr + rr), u[1] * (cr + rr), u[2] * (cr + rr)};
+        float[] lt = lightAt(top, u);
+        float light = 0.28f + 0.72f * (isTop ? lt[0] : lt[0] * 0.6f);   // (XNU-45: a little more light at night, so types can be told apart)
+        found.add(new float[]{z, (sx + 1f) * 0.5f * W, (1f - sy) * 0.5f * H, rp, type, light,
+                              (float)Math.asin(Math.max(-1f, Math.min(1f, u[1]))), key == breakKey ? breakProgress : 0f, lt[1],
+                              (float)(key & 0xffff)});
+    }
+
+    private static void drawOrb(Graphics2D g, OrbTypes ty, float[] f)
+    {
+        float x = f[1], y = f[2], r = f[3];
+        float tint = (float)Math.abs(Math.sin(f[6]));            // a faint latitude tint: a touch cooler poleward
+        ty.draw(g, (int)f[4], x, y, r, f[5] * (1.02f - 0.06f * tint), f[8], 255, (long)f[9]);
+        if (f[7] > 0f) {   // being broken: cracks that grow
+            Stroke was = g.getStroke();
+            g.setColor(new Color(20, 14, 10, 210));
+            g.setStroke(new BasicStroke(Math.max(1f, r * 0.08f)));
+            int cracks = 1 + (int)(f[7] * 5);
+            for (int c = 0; c < cracks; c++) {
+                double a = c * 2.1 + 0.4;
+                g.draw(new java.awt.geom.Line2D.Float(x, y, x + (float)Math.cos(a) * r * (0.4f + 0.5f * f[7]), y + (float)Math.sin(a) * r * (0.4f + 0.5f * f[7])));
+            }
+            g.setStroke(was);
+        }
+    }
+
+    private static float[] sub(float[] a, float[] b) { return new float[]{a[0] - b[0], a[1] - b[1], a[2] - b[2]}; }
+    private static float len(float[] a) { return (float)Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); }
+    private static float[] norm(float[] a) { float l = Math.max(1e-6f, len(a)); return new float[]{a[0] / l, a[1] / l, a[2] / l}; }
+    private static float[] cross(float[] a, float[] b) { return new float[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }
+
+    // ── the CoreOrb's paint ──────────────────────────────────────────────────────────────────────────────────────────────
+    public static final int PAINT_W = 2048, PAINT_H = 1024;
+    private volatile int[] paint = null;   // ARGB, row 0 at the north pole, column 0 at longitude -180
+    private boolean paintLoaded = false;
+
+    private File paintFile() { return new File(file.getParentFile(), "coreorb_paint.png"); }
+
+    private void loadPaint()
+    {
+        if (paintLoaded) return;
+        paintLoaded = true;
+        File f = paintFile();
+        if (!f.isFile()) return;
+        try {
+            java.awt.image.BufferedImage im = javax.imageio.ImageIO.read(f);
+            if (im == null) return;
+            paint = scaled(im, false);
+        } catch (IOException ignored) { }
+    }
+
+    private static int[] scaled(java.awt.image.BufferedImage im, boolean mirror)
+    {
+        java.awt.image.BufferedImage out = new java.awt.image.BufferedImage(PAINT_W, PAINT_H, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = out.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        if (mirror) g.drawImage(im, PAINT_W, 0, -PAINT_W, PAINT_H, null); else g.drawImage(im, 0, 0, PAINT_W, PAINT_H, null);
+        g.dispose();
+        return out.getRGB(0, 0, PAINT_W, PAINT_H, null, 0, PAINT_W);
+    }
+
+    private void savePaint()
+    {
+        int[] px = paint;
+        try {
+            paintFile().getParentFile().mkdirs();
+            if (px == null) { Files.deleteIfExists(paintFile().toPath()); return; }
+            java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(PAINT_W, PAINT_H, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            im.setRGB(0, 0, PAINT_W, PAINT_H, px, 0, PAINT_W);
+            javax.imageio.ImageIO.write(im, "png", paintFile());
+        } catch (IOException ignored) { }
+    }
+
+    private static int texX(double lon) { double l = (lon + Math.PI) / (2 * Math.PI); l -= Math.floor(l); return Math.min(PAINT_W - 1, (int)(l * PAINT_W)); }
+    private static int texY(double lat) { return Math.max(0, Math.min(PAINT_H - 1, (int)((Math.PI / 2 - lat) / Math.PI * PAINT_H))); }
+    private static double texLat(int y) { return Math.PI / 2 - (y + 0.5) / PAINT_H * Math.PI; }
+    private static double texLon(int x) { return (x + 0.5) / PAINT_W * 2 * Math.PI - Math.PI; }
+
+    /** The paint at a point on (or near) the CoreOrb, ARGB; 0 where there's none. For the renderer's threads. */
+    public int paintAt(float x, float y, float z)
+    {
+        int[] px = paint;
+        if (px == null) return 0;
+        float l = (float)Math.sqrt(x * x + y * y + z * z);
+        if (l < 1e-4f) return 0;
+        return px[texY(Math.asin(Math.max(-1f, Math.min(1f, y / l)))) * PAINT_W + texX(Math.atan2(x, z))];
+    }
+
+    private boolean paintDirty = false;
+    private long paintTouchedMs = 0L;
+    private int[] canvas() { loadPaint(); int[] px = paint; return px != null ? px : new int[PAINT_W * PAINT_H]; }
+    private void painted(int[] px) { paint = px; paintDirty = true; paintTouchedMs = System.currentTimeMillis(); }
+    /** Saves the paint once it's been left alone for a moment (a stroke is many dabs). */
+    public synchronized void savePaintIfIdle(long now) { if (paintDirty && now - paintTouchedMs > 1500L) { paintDirty = false; savePaint(); } }
+
+    private static int over(int dst, int src)
+    {
+        int sa = src >>> 24;
+        if (sa >= 255 || dst == 0) return src;
+        if (sa == 0) return dst;
+        int da = dst >>> 24, oa = sa + da * (255 - sa) / 255;
+        if (oa == 0) return 0;
+        int r = (((src >> 16) & 255) * sa + ((dst >> 16) & 255) * da * (255 - sa) / 255) / oa;
+        int g = (((src >> 8) & 255) * sa + ((dst >> 8) & 255) * da * (255 - sa) / 255) / oa;
+        int b = ((src & 255) * sa + (dst & 255) * da * (255 - sa) / 255) / oa;
+        return (oa << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    /** A round patch of colour (argb; 0 rubs the paint out) of a radius in feet, centred on a point of the CoreOrb. */
+    public synchronized void paintSpot(double lat, double lon, float radiusFt, int argb)
+    {
+        if (coreR <= 0.5f) return;
+        int[] px = canvas();
+        double ang = radiusFt / coreR;
+        int y0 = texY(Math.min(Math.PI / 2, lat + ang)), y1 = texY(Math.max(-Math.PI / 2, lat - ang));
+        double cl = Math.cos(lat), sl = Math.sin(lat);
+        for (int yy = y0; yy <= y1; yy++) {
+            double la = texLat(yy), c = Math.cos(la), s = Math.sin(la);
+            for (int xx = 0; xx < PAINT_W; xx++) {
+                double lo = texLon(xx);
+                double d = Math.acos(Math.max(-1, Math.min(1, sl * s + cl * c * Math.cos(lo - lon))));
+                if (d > ang) continue;
+                int i = yy * PAINT_W + xx;
+                px[i] = argb == 0 ? 0 : over(px[i], argb);
+            }
+        }
+        painted(px);
+    }
+
+    public synchronized void paintAll(int argb) { int[] px = new int[PAINT_W * PAINT_H]; if (argb != 0) Arrays.fill(px, argb); paint = argb == 0 ? null : px; paintDirty = false; savePaint(); }
+
+    /** An image wrapped round the whole CoreOrb (by latitude and longitude), seen the right way round from outside, or
+     *  from inside. */
+    public synchronized String paintImage(File f, boolean inside)
+    {
+        try {
+            java.awt.image.BufferedImage im = javax.imageio.ImageIO.read(f);
+            if (im == null) return "Not an image this can read: " + f.getName() + " (PNG, JPEG, GIF or BMP).";
+            int[] src = scaled(im, inside), px = canvas();
+            for (int i = 0; i < px.length; i++) px[i] = over(px[i], src[i]);
+            painted(px);
+            return "";
+        } catch (IOException e) { return "Couldn't read " + f.getName() + ": " + e.getMessage(); }
+    }
+
+    /** Words written on the CoreOrb where a point is, letters a height in feet tall, to be read from inside it. */
+    public synchronized void paintText(double lat, double lon, String text, int argb, float heightFt)
+    {
+        if (coreR <= 0.5f || text.isBlank()) return;
+        int fontPx = 64;
+        Font font = new Font("SansSerif", Font.BOLD, fontPx);
+        java.awt.image.BufferedImage probe = new java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        Graphics2D pg = probe.createGraphics(); pg.setFont(font);
+        FontMetrics fm = pg.getFontMetrics();
+        int tw = Math.max(1, fm.stringWidth(text)) + 8, th = fm.getAscent() + fm.getDescent() + 8;
+        pg.dispose();
+        java.awt.image.BufferedImage ti = new java.awt.image.BufferedImage(tw, th, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        Graphics2D tg = ti.createGraphics();
+        tg.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        tg.setFont(font); tg.setColor(new Color(argb, true)); tg.drawString(text, 4, 4 + fm.getAscent());
+        tg.dispose();
+        float ftPerPx = heightFt / th;                       // the letters' size on the CoreOrb
+        double halfW = tw * ftPerPx / 2.0, halfH = th * ftPerPx / 2.0;
+        double cl = Math.max(0.05, Math.cos(lat));
+        int[] px = canvas();
+        int y0 = texY(Math.min(Math.PI / 2, lat + halfH / coreR)), y1 = texY(Math.max(-Math.PI / 2, lat - halfH / coreR));
+        double lonHalf = Math.min(Math.PI, halfW / (coreR * cl));
+        int xs = (int)Math.ceil(lonHalf / (2 * Math.PI) * PAINT_W) + 1, xc = texX(lon);
+        for (int yy = y0; yy <= y1; yy++) {
+            double dy = (texLat(yy) - lat) * coreR;
+            int ty = (int)Math.floor(th / 2.0 - dy / ftPerPx);
+            if (ty < 0 || ty >= th) continue;
+            for (int k = -xs; k <= xs; k++) {
+                int xx = Math.floorMod(xc + k, PAINT_W);
+                double dl = texLon(xx) - lon;
+                dl -= Math.floor((dl + Math.PI) / (2 * Math.PI)) * 2 * Math.PI;
+                double dx = dl * coreR * cl;
+                int tx = (int)Math.floor(tw / 2.0 - dx / ftPerPx);   // east is to the left, seen from inside: read from inside
+                if (tx < 0 || tx >= tw) continue;
+                int c = ti.getRGB(tx, ty);
+                if ((c >>> 24) == 0) continue;
+                int i = yy * PAINT_W + xx;
+                px[i] = over(px[i], c);
+            }
+        }
+        painted(px);
+    }
+
+    public boolean painted() { loadPaint(); return paint != null; }
+
+    // ── saving ────────────────────────────────────────────────────────────────────────────────────────────────────────
+    public synchronized void save()
+    {
+        if (paintDirty) { paintDirty = false; savePaint(); }
+        try {
+            file.getParentFile().mkdirs();
+            if (ready()) toRecords();
+            StringBuilder b = new StringBuilder();
+            b.append("# The orb planet (AutoKernel): what changed over the CoreOrb, by where it is (radians); the rest is made from\n");
+            b.append("# the map data each time. b = broken (layer lat lon), t = turned to another type (layer lat lon type),\n");
+            b.append("# p = put down (lat lon height-over-the-CoreOrb size type word). Then what you carry and your Curiosity.\n");
+            b.append("core ").append(coreR).append('\n');
+            for (String[] r : recBroken) b.append("b ").append(String.join(" ", r)).append('\n');
+            for (String[] r : recRetyped) b.append("t ").append(String.join(" ", r)).append('\n');
+            for (String[] r : recPlaced) b.append("p ").append(String.join(" ", r)).append('\n');
+            bag.write(b);
+            File tmp = new File(file.getPath() + ".tmp");
+            Files.writeString(tmp.toPath(), b.toString(), StandardCharsets.UTF_8);
+            Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            dirty = false;
+        } catch (IOException ignored) { }
+    }
+
+    private void load()
+    {
+        if (!file.isFile()) return;
+        try {
+            for (String line : Files.readAllLines(file.toPath(), StandardCharsets.UTF_8)) {
+                String[] t = line.trim().split("\\s+");
+                if (t.length == 0 || t[0].isEmpty() || t[0].startsWith("#")) continue;
+                if (bag.read(t)) continue;
+                if (t[0].equals("b") && t.length >= 4) recBroken.add(new String[]{t[1], t[2], t[3]});
+                else if (t[0].equals("t") && t.length >= 5) recRetyped.add(new String[]{t[1], t[2], t[3], t[4]});
+                else if (t[0].equals("g") && t.length >= 4) recRetyped.add(new String[]{t[1], t[2], t[3], "grass"});   // (XNU-44)'s grass
+                else if (t[0].equals("p") && t.length >= 6) {
+                    String type = t[5].equals("0") ? "dirt" : t[5].equals("1") ? "grass" : t[5];   // (XNU-44) wrote 0 and 1
+                    recPlaced.add(new String[]{t[1], t[2], t[3], t[4], type, t.length > 6 ? t[6] : type});
+                } else if (t[0].equals("inv") && t.length >= 5) {   // (XNU-44)'s counts: so many dirt and grass orbs, words unknown
+                    try { for (int i = Integer.parseInt(t[2]); i > 0; i--) bag.add("dirt", "dirt"); for (int i = Integer.parseInt(t[4]); i > 0; i--) bag.add("grass", "grass"); } catch (NumberFormatException ignored) { }
+                }
+            }
+        } catch (IOException ignored) { }
+    }
+
+    /** A few lines about the orb planet, for /orbs. */
+    public synchronized String status()
+    {
+        WorldGen.World w = gen;
+        if (!mapSet || w == null) return "The orb planet is still being made from the map data.";
+        StringBuilder b = new StringBuilder();
+        b.append(String.format(Locale.ROOT, "Orb planet: %,d orbs from %,d words in the map data%s, on the CoreOrb (radius %.1f ft, unbreakable): "
+                + "%d whole layers, %d hills, %d mountains, %d paths, %d ore veins, %d pools; the tallest pile %d orbs.%n",
+                w.orbs, w.fileWords, w.toppedUp > 0 ? String.format(Locale.ROOT, " (and %,d built-in words where a material had too few)", w.toppedUp) : "",
+                coreR, L, w.hills, w.mountains, w.paths, w.veins, w.pools, w.maxStack));
+        b.append("Ground (deepest first): ");
+        for (int t : WorldGen.GROUND_DEEP_FIRST) b.append(types.get(t).name.replace(" Orb", "")).append(" (").append(w.fileOf.get(t)).append(") ");
+        b.append(String.format(Locale.ROOT, "| Water (%s) | Lava (%s) | %d ores, one for each other file.%n", w.fileOf.get(OrbTypes.WATER), w.fileOf.get(OrbTypes.LAVA), types.count() - OrbTypes.FIRST_ORE));
+        int puts = 0; for (List<Put> l : placed.values()) puts += l.size();
+        b.append(String.format(Locale.ROOT, "Changed: %,d broken, %,d put down, %,d turned to grass or dirt. Curiosity %d. You carry: ", broken.size(), puts, retyped.size(), bag.curiosity()));
+        List<String> kinds = bag.kinds();
+        if (kinds.isEmpty()) b.append("nothing");
+        for (int i = 0; i < kinds.size(); i++) b.append(i == 0 ? "" : ", ").append(bag.count(kinds.get(i))).append(' ').append(types.itemName(kinds.get(i)));
+        b.append(".\n");
+        b.append("Hold the left button to break an orb (half a second for dirt or grass, longer for stone, much longer for obsidian); pick an orb in"
+                + " the hotbar (1-9, or B for your bag) and click to put one down; right-click an orb to see what it is and what it's for.");
+        return b.toString();
+    }
+}
+AK40_JAVA_19O_EOF
+                ak40_seed_file 'modular/game/WorldGen.java' <<'AK40_JAVA_19W_EOF'
+package modular.game;
+
+// AutoKernel(XNU-44)-Claude, rewritten (XNU-45)-Claude: world generation for the orb planet. Derek: "the number of orbs
+// that are generated on CoreOrbs surface are the number of words in the map data files. when the number of entries
+// remaining for world generation are not enough to create another layer of surface orbs, the remaining orbs are used to
+// create hills on the surface" / "there can be a WorldGen.class for determining how extra orbs can form the hills." /
+// "each .txt file is going to be for a different orb type." / "things like Stone, Rock, Gravel, Sand, Clay, Dirt, and
+// Grass, that would be layered in order, consisting of the files that have the most content, then from the excess of each
+// of those, the terrain is modified to have hills, then the ores swap out in various places, sometimes at random sometimes
+// in hills, the resulting unplaced collection of orbs that results from the swap, are used to generate mountains, and paths
+// across the planets surface, and the arrangement of all generated orbs beyond that should follow the logical arrangement
+// of how the words in the text files meanings inter-relate, or correlate, etc. this is so that when the training model is
+// connected, it finds itself in a logically mappable somewhat familiar environment" / "the surface is primarily dirt and
+// grass, some other types appear on the surface as well, generation dependent ... dirt is one of the types, but its one of
+// the common types."
+//
+// 1. Every map file (session.noq/data/alphabet/*.txt) is read for its words (each run of characters between spaces with a
+//    letter in it: one orb each, holding that word, in the file's order).
+// 2. Which file is which: water is thought_continuity (a stream), lava is live_training (the live, hot part); of the rest,
+//    the seven with the most words are the ground, the biggest the most common: Stone, then Dirt, Rock, Clay, Sand, Gravel,
+//    Grass. Every other file is an ore named after it. A ground material, water or lava with too few words (a first run)
+//    is topped up from a small built-in vocabulary to a working minimum.
+// 3. Where each file lives: files that share vocabulary are put near each other on the planet (each file's "home"),
+//    the biggest first, each next one beside the file it shares the most words with.
+// 4. Layers, deepest first: Stone, Rock, Gravel, Sand, Clay, each in whole layers while its words last (one orb thick,
+//    each on its own grid of rings, words running round the rings in reading order); what's left of each, too few for
+//    another layer, is poured into hills near that material's home.
+// 5. Ores swap in: veins underground near their homes (a quarter anywhere), some in the hills; lava in the deepest third.
+//    Each orb an ore takes the place of is set aside.
+// 6. Most of what was set aside builds mountains near the ores' homes (steeper than hills, still climbable: about 1.6
+//    orbs a column; no more than 600 orbs each, so a small planet isn't buried).
+// 7. Dirt and Grass go on last, over everything (the surface is "primarily dirt and grass"): dirt in whole blankets one
+//    orb thick over every column while it lasts (leaving the highest peaks bare rock, and a few outcrops), the rest of it
+//    in hills; grass as a meadow round its home, the rest in hills of its own. Then water fills pools near its home (the
+//    top orbs there turn to water), and the rest of what the ores set aside lays paths: lines one orb high from each
+//    ore's home toward the two files it shares the most words with, so related topics are joined.
+// The same map data on the same CoreOrb always makes the same world.
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.*;
+
+public final class WorldGen
+{
+    private WorldGen() { }
+
+    public static final float SLOPE = 0.75f;          // hills: feet of fall per foot outward from the middle
+    public static final float MOUNTAIN_SLOPE = 1.6f;  // mountains: steeper, still within a step a column
+    public static final float ROUGH = 0.5f;           // how uneven, in orbs
+    public static final int HILL_MIN = 40, HILL_SPREAD = 900;
+    public static final String WATER_FILE = "thought_continuity", LAVA_FILE = "live_training";
+    static final int[] GROUND_BY_SIZE = {OrbTypes.STONE, OrbTypes.DIRT, OrbTypes.ROCK, OrbTypes.CLAY, OrbTypes.SAND, OrbTypes.GRAVEL, OrbTypes.GRASS};
+    static final int[] GROUND_DEEP_FIRST = {OrbTypes.STONE, OrbTypes.ROCK, OrbTypes.GRAVEL, OrbTypes.SAND, OrbTypes.CLAY, OrbTypes.DIRT, OrbTypes.GRASS};
+    static final int[] LAYERED = {OrbTypes.STONE, OrbTypes.ROCK, OrbTypes.GRAVEL, OrbTypes.SAND, OrbTypes.CLAY};
+    public static final int PEAK = 18, MOUNTAIN_MAX = 600;   // a column this tall stays bare; the most orbs one mountain takes
+
+    static int pack(int type, int word) { return (type << 24) | (word & 0xffffff); }
+    static int typeOf(int packed) { return packed >>> 24; }
+    static int wordOf(int packed) { return packed & 0xffffff; }
+
+    /** What was generated. */
+    public static final class World
+    {
+        public OrbPlanet.Grid[] grids;         // [0..L-1] the whole layers, [L] the grid the hills and mountains stand on
+        public int L;
+        public int[][] layers;                 // [layer][cell index]: packed type and word
+        public final Map<Long, int[]> stacks = new HashMap<>();   // top-grid column: packed orbs from the bottom up
+        public String[][] words;               // [type][word index]
+        public OrbTypes types = new OrbTypes();
+        public final Map<String, float[]> homes = new LinkedHashMap<>();   // file: unit direction
+        public final Map<Integer, String> fileOf = new HashMap<>();        // type: its file
+        public final List<String> notes = new ArrayList<>();
+        public long fileWords, orbs, toppedUp;
+        public int maxStack, mountains, hills, paths, veins, pools, blankets;
+    }
+
+    // ── reading the map data ─────────────────────────────────────────────────────────────────────────────────────────
+    /** The word an orb shows: tags and punctuation round it taken off ("<|system|>" shows "system"). */
+    static String clean(String tok)
+    {
+        String t = tok.replace("<|", "").replace("|>", "");
+        int a = 0, b = t.length();
+        while (a < b && !Character.isLetterOrDigit(t.charAt(a))) a++;
+        while (b > a && !Character.isLetterOrDigit(t.charAt(b - 1))) b--;
+        String c = t.substring(a, b);
+        if (c.length() > 40) c = c.substring(0, 40);
+        return c.isEmpty() ? tok : c;
+    }
+
+    static List<String> readWords(File f)
+    {
+        List<String> out = new ArrayList<>();
+        try {
+            String text = Files.readString(f.toPath(), StandardCharsets.UTF_8);
+            for (String tok : text.split("\\s+")) {
+                boolean letter = false;
+                for (int i = 0; i < tok.length() && !letter; i++) letter = Character.isLetter(tok.charAt(i));
+                if (letter) out.add(clean(tok));
+            }
+        } catch (IOException | UncheckedIOException ignored) { }
+        return out;
+    }
+
+    static Map<String, List<String>> readMapData(File dir)
+    {
+        Map<String, List<String>> files = new TreeMap<>();
+        if (dir == null || !dir.isDirectory()) return files;
+        Deque<File> todo = new ArrayDeque<>();
+        todo.add(dir);
+        while (!todo.isEmpty()) {
+            File[] list = todo.poll().listFiles();
+            if (list == null) continue;
+            Arrays.sort(list);
+            for (File f : list) {
+                if (f.isDirectory()) { todo.add(f); continue; }
+                if (!f.getName().endsWith(".txt")) continue;
+                String name = f.getName().substring(0, f.getName().length() - 4);
+                List<String> w = readWords(f);
+                if (!w.isEmpty()) files.put(name, w);
+            }
+        }
+        return files;
+    }
+
+    private static final Set<String> STOP = new HashSet<>(Arrays.asList(("system user assistant endoftext what that this with from"
+            + " have does when your they them their there which would could should about into than then also only each such more most"
+            + " other some been were will just like make made over under same very much many these those where while because before"
+            + " after through being itself it's isn't don't").split(" ")));
+
+    /** The words a file shares with others, for how related they are. */
+    static Set<String> vocabulary(List<String> words)
+    {
+        Set<String> v = new HashSet<>();
+        for (String w : words) {
+            String l = w.toLowerCase(Locale.ROOT);
+            if (l.length() >= 4 && !STOP.contains(l) && Character.isLetter(l.charAt(0))) v.add(l);
+        }
+        return v;
+    }
+
+    static double related(Set<String> a, Set<String> b)
+    {
+        if (a.isEmpty() || b.isEmpty()) return 0;
+        Set<String> small = a.size() < b.size() ? a : b, big = small == a ? b : a;
+        int shared = 0;
+        for (String w : small) if (big.contains(w)) shared++;
+        return shared / (double)(a.size() + b.size() - shared);
+    }
+
+    // ── geometry ─────────────────────────────────────────────────────────────────────────────────────────────────────
+    static float[] dir(double lat, double lon) { return new float[]{(float)(Math.cos(lat) * Math.sin(lon)), (float)Math.sin(lat), (float)(Math.cos(lat) * Math.cos(lon))}; }
+    static double angle(float[] a, float[] b) { return Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))); }
+    static double latOf(float[] u) { return Math.asin(Math.max(-1f, Math.min(1f, u[1]))); }
+    static double lonOf(float[] u) { return Math.atan2(u[0], u[2]); }
+    /** A point an angle away from a direction, toward an azimuth. */
+    static float[] away(float[] u, double ang, double az)
+    {
+        float[] t = Math.abs(u[1]) < 0.95f ? new float[]{0, 1, 0} : new float[]{1, 0, 0};
+        float[] e = norm(cross(t, u)), n = cross(u, e);
+        double c = Math.cos(ang), s = Math.sin(ang), ca = Math.cos(az), sa = Math.sin(az);
+        return norm(new float[]{(float)(u[0] * c + (e[0] * ca + n[0] * sa) * s), (float)(u[1] * c + (e[1] * ca + n[1] * sa) * s), (float)(u[2] * c + (e[2] * ca + n[2] * sa) * s)});
+    }
+    static float[] cross(float[] a, float[] b) { return new float[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }
+    static float[] norm(float[] a) { float l = (float)Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); return l < 1e-9f ? new float[]{0, 1, 0} : new float[]{a[0] / l, a[1] / l, a[2] / l}; }
+    /** Along the great circle from a to b, a fraction of the way. */
+    static float[] slerp(float[] a, float[] b, double t)
+    {
+        double w = angle(a, b);
+        if (w < 1e-6) return a.clone();
+        double s = Math.sin(w), ka = Math.sin((1 - t) * w) / s, kb = Math.sin(t * w) / s;
+        return norm(new float[]{(float)(a[0] * ka + b[0] * kb), (float)(a[1] * ka + b[1] * kb), (float)(a[2] * ka + b[2] * kb)});
+    }
+
+    // ── building the world ───────────────────────────────────────────────────────────────────────────────────────────
+    public static World build(File mapDir, float coreR) { return build(readMapData(mapDir), coreR); }
+
+    public static World build(Map<String, List<String>> files, float coreR)
+    {
+        World w = new World();
+        OrbTypes types = w.types;
+        Random r = new Random(0x5EED0A0BL ^ Float.floatToIntBits(coreR) ^ files.size() * 131L);
+        // 2. which file is which
+        Map<String, Integer> typeOfFile = new LinkedHashMap<>();
+        List<String> bySize = new ArrayList<>(files.keySet());
+        bySize.sort((x, y) -> files.get(y).size() != files.get(x).size() ? files.get(y).size() - files.get(x).size() : x.compareTo(y));
+        if (files.containsKey(WATER_FILE)) typeOfFile.put(WATER_FILE, OrbTypes.WATER);
+        if (files.containsKey(LAVA_FILE)) typeOfFile.put(LAVA_FILE, OrbTypes.LAVA);
+        int g = 0;
+        for (String f : bySize) {
+            if (typeOfFile.containsKey(f)) continue;
+            if (g < GROUND_BY_SIZE.length) typeOfFile.put(f, GROUND_BY_SIZE[g++]);
+            else typeOfFile.put(f, types.addOre(f).id);
+        }
+        List<List<String>> wordsByType = new ArrayList<>();
+        for (int t = 0; t < types.count(); t++) wordsByType.add(new ArrayList<>());
+        for (Map.Entry<String, Integer> e : typeOfFile.entrySet()) {
+            wordsByType.get(e.getValue()).addAll(files.get(e.getKey()));
+            w.fileOf.put(e.getValue(), e.getKey());
+            types.get(e.getValue()).file = e.getKey();
+            w.fileWords += files.get(e.getKey()).size();
+        }
+        String[] builtIn = OrbTypes.BUILT_IN_WORDS.split(" ");
+        for (int t = 0; t < OrbTypes.MINIMUM.length; t++) {
+            List<String> l = wordsByType.get(t);
+            int k = 0;
+            while (l.size() < OrbTypes.MINIMUM[t]) { l.add(builtIn[k++ % builtIn.length]); w.toppedUp++; }
+        }
+        w.words = new String[types.count()][];
+        for (int t = 0; t < types.count(); t++) w.words[t] = wordsByType.get(t).toArray(new String[0]);
+        // 3. homes: related files near each other
+        Map<String, Set<String>> vocab = new HashMap<>();
+        for (String f : bySize) vocab.put(f, vocabulary(files.get(f)));
+        double maxRel = 1e-9;
+        Map<String, double[]> rel = new HashMap<>();
+        for (String a : bySize) {
+            double[] row = new double[bySize.size()];
+            for (int j = 0; j < bySize.size(); j++) if (!a.equals(bySize.get(j))) { row[j] = related(vocab.get(a), vocab.get(bySize.get(j))); maxRel = Math.max(maxRel, row[j]); }
+            rel.put(a, row);
+        }
+        for (int i = 0; i < bySize.size(); i++) {
+            String f = bySize.get(i);
+            if (i == 0) { w.homes.put(f, dir(0.15, 0.4)); continue; }
+            int best = -1;
+            for (int j = 0; j < i; j++) if (best < 0 || rel.get(f)[j] > rel.get(f)[best]) best = j;
+            float[] near = w.homes.get(bySize.get(best));
+            double ang = 0.28 + 0.95 * (1 - rel.get(f)[best] / maxRel);
+            float[] pick = null; double pickScore = -1;
+            for (int k = 0; k < 24; k++) {
+                float[] c = away(near, ang, k * Math.PI / 12 + i * 0.37);
+                double minD = 9;
+                for (float[] h : w.homes.values()) minD = Math.min(minD, angle(c, h));
+                if (minD > pickScore) { pickScore = minD; pick = c; }
+            }
+            w.homes.put(f, pick);
+        }
+        for (int t = 0; t < OrbTypes.MINIMUM.length; t++) if (!w.fileOf.containsKey(t)) {   // built-in only: a home anyway
+            String key = "(built-in " + types.get(t).key + ")";
+            w.homes.put(key, dir(Math.asin(2 * r.nextDouble() - 1), r.nextDouble() * 2 * Math.PI));
+            w.fileOf.put(t, key);
+        }
+        // 4. layers, deepest first; the rest of each material poured into hills near its home
+        int[] used = new int[types.count()];
+        List<OrbPlanet.Grid> gl = new ArrayList<>();
+        List<int[]> layers = new ArrayList<>();
+        int n = 0;
+        for (int t : LAYERED) {
+            while (true) {
+                OrbPlanet.Grid grid = new OrbPlanet.Grid(coreR + n * OrbPlanet.D + OrbPlanet.D / 2f);
+                if (w.words[t].length - used[t] < grid.total || n >= 4000) break;
+                int[] cells = new int[(int)grid.total];
+                for (int c = 0; c < cells.length; c++) cells[c] = pack(t, used[t]++);
+                gl.add(grid); layers.add(cells); n++;
+            }
+        }
+        gl.add(new OrbPlanet.Grid(coreR + n * OrbPlanet.D + OrbPlanet.D / 2f));
+        w.grids = gl.toArray(new OrbPlanet.Grid[0]);
+        w.L = n;
+        w.layers = layers.toArray(new int[0][]);
+        OrbPlanet.Grid top = w.grids[w.L];
+        for (int t : LAYERED) {
+            int left = w.words[t].length - used[t];
+            float[] home = w.homes.get(w.fileOf.get(t));
+            while (left > 0) {
+                int size = Math.min(left, HILL_MIN + r.nextInt(HILL_SPREAD));
+                float[] at = away(home, r.nextDouble() * 0.7, r.nextDouble() * 2 * Math.PI);
+                int[] orbs = new int[size];
+                for (int k = 0; k < size; k++) orbs[k] = pack(t, used[t]++);
+                pour(w, top, at, orbs, SLOPE);
+                left -= size; w.hills++;
+            }
+        }
+        // 5. ores swap in
+        Map<Integer, List<Integer>> setAside = new LinkedHashMap<>();
+        List<Integer> oreTypes = new ArrayList<>();
+        oreTypes.add(OrbTypes.LAVA);
+        for (int t = OrbTypes.FIRST_ORE; t < types.count(); t++) oreTypes.add(t);
+        Set<Long> taken = new HashSet<>();   // layer cells and stack slots already swapped
+        for (int t : oreTypes) {
+            int total = w.words[t].length;
+            if (total == 0) continue;
+            List<Integer> aside = setAside.computeIfAbsent(t, k -> new ArrayList<>());
+            float[] home = w.homes.get(w.fileOf.get(t));
+            int wi = 0;
+            int inHills = t == OrbTypes.LAVA ? 0 : (int)(total * 0.35);
+            if (w.L == 0) inHills = total;
+            int done = 0;
+            if (inHills > 0) done = intoHills(w, top, home, t, 0, inHills, aside, taken, r);
+            wi = done;
+            int guard = 0;
+            while (wi < total && w.L > 0 && guard++ < 10000) {
+                int size = Math.min(total - wi, 20 + r.nextInt(180));
+                float[] at = r.nextDouble() < 0.25 ? dir(Math.asin(2 * r.nextDouble() - 1), r.nextDouble() * 2 * Math.PI)
+                        : away(home, r.nextDouble() * 0.5, r.nextDouble() * 2 * Math.PI);
+                int maxLayer = t == OrbTypes.LAVA ? Math.max(1, w.L / 3) : w.L;
+                int got = vein(w, at, r.nextInt(maxLayer), maxLayer, t, wi, size, aside, taken);
+                if (got > 0) w.veins++;
+                wi += got;
+            }
+            if (wi < total) {   // nowhere left to swap: these ore orbs make a hill of their own
+                int[] orbs = new int[total - wi];
+                for (int k = 0; k < orbs.length; k++) orbs[k] = pack(t, wi + k);
+                pour(w, top, home, orbs, SLOPE);
+                w.hills++;
+            }
+        }
+        // 6. most of what was set aside: mountains near the ores' homes (at most MOUNTAIN_MAX orbs each)
+        Map<Integer, int[]> forPaths = new LinkedHashMap<>();
+        for (Map.Entry<Integer, List<Integer>> e : setAside.entrySet()) {
+            List<Integer> aside = e.getValue();
+            if (aside.isEmpty()) continue;
+            float[] home = w.homes.get(w.fileOf.get(e.getKey()));
+            int pathN = (int)(aside.size() * 0.08);
+            int k = 0, end = aside.size() - pathN;
+            while (k < end) {
+                int size = Math.min(end - k, MOUNTAIN_MAX);
+                int[] m = new int[size];
+                for (int q = 0; q < size; q++) m[q] = aside.get(k + q);
+                pour(w, top, k == 0 ? home : away(home, 0.15 + r.nextDouble() * 0.35, r.nextDouble() * 2 * Math.PI), m, MOUNTAIN_SLOPE);
+                k += size; w.mountains++;
+            }
+            int[] p = new int[pathN];
+            for (int q = 0; q < pathN; q++) p[q] = aside.get(end + q);
+            forPaths.put(e.getKey(), p);
+        }
+        // 7. dirt over everything (whole blankets, then hills), grass as a meadow, water in pools, then the paths
+        long columns = top.total;
+        int dirtLeft = w.words[OrbTypes.DIRT].length;
+        while (dirtLeft >= columns && columns > 0) {
+            for (int i = 0; i < top.rings; i++) for (int j = 0; j < top.cells[i]; j++) {
+                long c = ((long)i << 22) | j;
+                if (height(w, c) >= PEAK || noise(c * 7 + used[OrbTypes.DIRT] / Math.max(1, columns)) < 0.04) { continue; }   // bare peaks, outcrops
+                push(w, c, pack(OrbTypes.DIRT, used[OrbTypes.DIRT]++));
+            }
+            dirtLeft = w.words[OrbTypes.DIRT].length - used[OrbTypes.DIRT];
+            w.blankets++;
+        }
+        if (dirtLeft >= columns / 10) {   // not enough for another whole blanket, but plenty: one more, round its home, as far as it goes
+            float[] home = w.homes.get(w.fileOf.get(OrbTypes.DIRT));
+            long c0 = top.cellAt(latOf(home), lonOf(home));
+            PriorityQueue<double[]> pq = new PriorityQueue<>(Comparator.comparingDouble(x -> x[0]));
+            Set<Long> seen = new HashSet<>();
+            pq.add(new double[]{0, c0}); seen.add(c0);
+            while (!pq.isEmpty() && dirtLeft > 0) {
+                long c = (long)pq.poll()[1];
+                if (height(w, c) < PEAK) { push(w, c, pack(OrbTypes.DIRT, used[OrbTypes.DIRT]++)); dirtLeft--; }
+                for (long nc : top.neighbours(c)) if (seen.add(nc)) pq.add(new double[]{angle(top.dirOf(nc), home) + noise(nc * 3) * 0.25, nc});
+            }
+            w.blankets++;
+        }
+        while (dirtLeft > 0) {
+            int size = Math.min(dirtLeft, HILL_MIN + r.nextInt(HILL_SPREAD));
+            int[] orbs = new int[size];
+            for (int q = 0; q < size; q++) orbs[q] = pack(OrbTypes.DIRT, used[OrbTypes.DIRT]++);
+            pour(w, top, away(w.homes.get(w.fileOf.get(OrbTypes.DIRT)), r.nextDouble() * 1.4, r.nextDouble() * 2 * Math.PI), orbs, SLOPE);
+            dirtLeft -= size; w.hills++;
+        }
+        {   // grass: a meadow round its home, one orb deep (the rest in hills)
+            int gl0 = w.words[OrbTypes.GRASS].length;
+            float[] home = w.homes.get(w.fileOf.get(OrbTypes.GRASS));
+            long c0 = top.cellAt(latOf(home), lonOf(home));
+            Deque<Long> todo = new ArrayDeque<>(); Set<Long> seen = new HashSet<>();
+            todo.add(c0); seen.add(c0);
+            int meadow = Math.min(gl0, (int)Math.min(Integer.MAX_VALUE, columns * 2 / 3));
+            while (!todo.isEmpty() && used[OrbTypes.GRASS] < meadow) {
+                long c = todo.poll();
+                if (height(w, c) < PEAK) push(w, c, pack(OrbTypes.GRASS, used[OrbTypes.GRASS]++));
+                for (long nc : top.neighbours(c)) if (seen.add(nc)) todo.add(nc);
+            }
+            int left = gl0 - used[OrbTypes.GRASS];
+            while (left > 0) {
+                int size = Math.min(left, HILL_MIN + r.nextInt(HILL_SPREAD));
+                int[] orbs = new int[size];
+                for (int q = 0; q < size; q++) orbs[q] = pack(OrbTypes.GRASS, used[OrbTypes.GRASS]++);
+                pour(w, top, away(home, 0.3 + r.nextDouble() * 0.8, r.nextDouble() * 2 * Math.PI), orbs, SLOPE);
+                left -= size; w.hills++;
+            }
+        }
+        {   // water: pools near its home (the top orbs there turn to water; what they were joins the paths)
+            List<Integer> aside = new ArrayList<>();
+            int total = w.words[OrbTypes.WATER].length, wi = 0, guard = 0;
+            float[] home = w.homes.get(w.fileOf.get(OrbTypes.WATER));
+            while (wi < total && guard++ < 200) {
+                int size = Math.min(total - wi, 30 + r.nextInt(270));
+                int got = pool(w, top, away(home, r.nextDouble() * 0.6, r.nextDouble() * 2 * Math.PI), OrbTypes.WATER, wi, size, aside, taken);
+                if (got > 0) w.pools++;
+                wi += got;
+            }
+            if (wi < total) {   // no room left for pools: the rest stands in a mound at its home
+                int[] m = new int[total - wi];
+                for (int q = 0; q < m.length; q++) m[q] = pack(OrbTypes.WATER, wi + q);
+                pour(w, top, home, m, SLOPE);
+            }
+            int[] p = new int[aside.size()];
+            for (int q = 0; q < p.length; q++) p[q] = aside.get(q);
+            forPaths.put(OrbTypes.WATER, p);
+        }
+        for (Map.Entry<Integer, int[]> e : forPaths.entrySet()) {   // paths toward the two files each relates to most
+            int[] p = e.getValue();
+            if (p.length == 0) continue;
+            String f = w.fileOf.get(e.getKey());
+            float[] home = w.homes.get(f);
+            if (!bySize.contains(f)) continue;
+            int idx = bySize.indexOf(f);
+            double[] row = rel.get(f);
+            Integer[] order = new Integer[bySize.size()];
+            for (int q = 0; q < order.length; q++) order[q] = q;
+            Arrays.sort(order, (x, y) -> Double.compare(row[y], row[x]));
+            List<Integer> orbs = new ArrayList<>();
+            for (int v : p) orbs.add(v);
+            int k = 0, made = 0;
+            for (int o = 0; o < order.length && k < orbs.size() && made < 2; o++) {
+                if (order[o] == idx) continue;
+                k = path(w, top, home, w.homes.get(bySize.get(order[o])), orbs, k);
+                made++; w.paths++;
+            }
+            if (k < orbs.size()) {   // what's left of it: a little mound at its home
+                int[] m = new int[orbs.size() - k];
+                for (int q = 0; q < m.length; q++) m[q] = orbs.get(k + q);
+                pour(w, top, home, m, MOUNTAIN_SLOPE);
+            }
+        }
+        // the end: counts
+        long orbs = 0;
+        for (int[] l : w.layers) orbs += l.length;
+        for (int[] s : w.stacks.values()) { orbs += s.length; w.maxStack = Math.max(w.maxStack, s.length); }
+        w.orbs = orbs;
+        return w;
+    }
+
+    /** Pours orbs into a round pile at a place: each goes where it would rest lowest (how high the pile is there, how far
+     *  from the middle, a little unevenness). */
+    static void pour(World w, OrbPlanet.Grid g, float[] at, int[] orbs, float slope)
+    {
+        if (orbs.length == 0) return;
+        long c0 = g.cellAt(latOf(at), lonOf(at));
+        float[] u0 = g.dirOf(c0);
+        PriorityQueue<double[]> pq = new PriorityQueue<>(Comparator.comparingDouble(a -> a[0]));
+        Set<Long> seen = new HashSet<>();
+        seen.add(c0);
+        pq.add(new double[]{rest(g, u0, c0, height(w, c0), slope), c0});
+        for (int orb : orbs) {
+            double[] e = pq.poll();
+            if (e == null) break;
+            long c = (long)e[1];
+            push(w, c, orb);
+            for (long nc : g.neighbours(c)) if (seen.add(nc)) pq.add(new double[]{rest(g, u0, nc, height(w, nc), slope), nc});
+            pq.add(new double[]{rest(g, u0, c, height(w, c), slope), c});
+        }
+    }
+
+    static int height(World w, long c) { int[] s = w.stacks.get(c); return s == null ? 0 : s.length; }
+    static void push(World w, long c, int orb)
+    {
+        int[] s = w.stacks.get(c);
+        int[] ns = s == null ? new int[1] : Arrays.copyOf(s, s.length + 1);
+        ns[ns.length - 1] = orb;
+        w.stacks.put(c, ns);
+    }
+
+    static double rest(OrbPlanet.Grid g, float[] u0, long c, int h, float slope)
+    {
+        double ang = angle(g.dirOf(c), u0);
+        return (h + 1) * OrbPlanet.D + ang * g.r * slope + noise(c) * ROUGH * OrbPlanet.D;
+    }
+
+    static double noise(long c)
+    {
+        long h = c * 0x9E3779B97F4A7C15L; h ^= h >>> 29; h *= 0xBF58476D1CE4E5B9L; h ^= h >>> 32;
+        return (h & 0xffffff) / (double)0x1000000;
+    }
+
+    /** A vein: from a cell of a layer outward through touching cells of that layer and the ones above and below it. */
+    static int vein(World w, float[] at, int layer, int maxLayer, int type, int firstWord, int size, List<Integer> aside, Set<Long> taken)
+    {
+        Deque<long[]> todo = new ArrayDeque<>();
+        Set<Long> seen = new HashSet<>();
+        long c0 = w.grids[layer].cellAt(latOf(at), lonOf(at));
+        todo.add(new long[]{layer, c0});
+        seen.add(OrbPlanet.id(layer, c0));
+        int got = 0, steps = 0;
+        while (!todo.isEmpty() && got < size && steps++ < size * 12) {
+            long[] e = todo.poll();
+            int n = (int)e[0];
+            long c = e[1];
+            long id = OrbPlanet.id(n, c);
+            OrbPlanet.Grid g = w.grids[n];
+            int idx = g.index(c);
+            int old = w.layers[n][idx];
+            if (!taken.contains(id) && typeOf(old) < OrbTypes.WATER) {
+                aside.add(old);
+                w.layers[n][idx] = pack(type, firstWord + got++);
+                taken.add(id);
+            }
+            long[] nb = g.neighbours(c);
+            for (long nc : nb) if (seen.add(OrbPlanet.id(n, nc))) todo.add(new long[]{n, nc});
+            for (int dn = -1; dn <= 1; dn += 2) {
+                int m = n + dn;
+                if (m < 0 || m >= maxLayer) continue;
+                long mc = w.grids[m].cellAt(g.latOf(c), g.lonOf(c));
+                if (seen.add(OrbPlanet.id(m, mc))) todo.add(new long[]{m, mc});
+            }
+        }
+        return got;
+    }
+
+    /** Ore swapped into the hills nearest its home: a few orbs into each column. */
+    static int intoHills(World w, OrbPlanet.Grid top, float[] home, int type, int firstWord, int count, List<Integer> aside, Set<Long> taken, Random r)
+    {
+        if (w.stacks.isEmpty()) return 0;
+        List<Long> cols = new ArrayList<>(w.stacks.keySet());
+        Collections.sort(cols);
+        cols.sort(Comparator.comparingDouble(c -> angle(top.dirOf(c), home)));
+        int got = 0;
+        for (long c : cols) {
+            if (got >= count) break;
+            int[] s = w.stacks.get(c);
+            int take = Math.min(count - got, 1 + r.nextInt(3));
+            for (int q = 0; q < take; q++) {
+                int i = r.nextInt(s.length);
+                long slot = (1L << 62) | (c << 8) | (i & 0xff);
+                if (i > 250 || taken.contains(slot) || typeOf(s[i]) >= OrbTypes.WATER) continue;
+                aside.add(s[i]);
+                s[i] = pack(type, firstWord + got++);
+                taken.add(slot);
+            }
+        }
+        return got;
+    }
+
+    /** A pool: the top orbs of a round patch of columns turn to water. */
+    static int pool(World w, OrbPlanet.Grid top, float[] at, int type, int firstWord, int size, List<Integer> aside, Set<Long> taken)
+    {
+        long c0 = top.cellAt(latOf(at), lonOf(at));
+        Deque<Long> todo = new ArrayDeque<>();
+        Set<Long> seen = new HashSet<>();
+        todo.add(c0); seen.add(c0);
+        int got = 0, steps = 0;
+        while (!todo.isEmpty() && got < size && steps++ < size * 8) {
+            long c = todo.poll();
+            int[] s = w.stacks.get(c);
+            if (s != null && s.length > 0) {
+                long slot = (1L << 62) | (c << 8) | ((s.length - 1) & 0xff);
+                if (!taken.contains(slot) && typeOf(s[s.length - 1]) < OrbTypes.WATER) { aside.add(s[s.length - 1]); s[s.length - 1] = pack(type, firstWord + got++); taken.add(slot); }
+            } else if (w.L > 0) {
+                OrbPlanet.Grid g = w.grids[w.L - 1];
+                long lc = g.cellAt(top.latOf(c), top.lonOf(c));
+                long id = OrbPlanet.id(w.L - 1, lc);
+                int idx = g.index(lc);
+                if (!taken.contains(id) && typeOf(w.layers[w.L - 1][idx]) < OrbTypes.WATER) { aside.add(w.layers[w.L - 1][idx]); w.layers[w.L - 1][idx] = pack(type, firstWord + got++); taken.add(id); }
+            } else { push(w, c, pack(type, firstWord + got++)); }
+            for (long nc : top.neighbours(c)) if (seen.add(nc)) todo.add(nc);
+        }
+        return got;
+    }
+
+    /** A path one orb high along the great circle from one place toward another, while there are orbs for it. */
+    static int path(World w, OrbPlanet.Grid top, float[] from, float[] to, List<Integer> orbs, int k)
+    {
+        double ang = angle(from, to);
+        int steps = (int)Math.ceil(ang * top.r / (OrbPlanet.D * 0.9));
+        long last = Long.MIN_VALUE;
+        for (int s = 1; s <= steps && k < orbs.size(); s++) {
+            float[] p = slerp(from, to, s / (double)steps);
+            long c = top.cellAt(latOf(p), lonOf(p));
+            if (c == last) continue;
+            last = c;
+            push(w, c, orbs.get(k++));
+        }
+        return k;
+    }
+}
+AK40_JAVA_19W_EOF
+                ak40_seed_file 'modular/game/OrbTypes.java' <<'AK40_JAVA_19T_EOF'
+package modular.game;
+
+// AutoKernel(XNU-45)-Claude: the orb types. Derek: "each .txt file is going to be for a different orb type." / "each orb
+// holds its word inside and is visible when looked at, its color and texture are different, and the hotbar name says what
+// it is, and right clicking it shows how it can be used".
+//
+// Built in: the seven ground materials (Stone, Rock, Gravel, Sand, Clay, Dirt, Grass), water and lava (from files too),
+// and fire and obsidian (made at a Desk). Every other map file is an ore named after it ("Create Image ore"). Each type
+// has its own colour and texture, how long it takes to break, and what it's for. Items that aren't orbs (grass seed,
+// tools) are named here too, so the hotbar and the bag can show them.
+
+import java.awt.*;
+import java.awt.geom.*;
+import java.util.*;
+import java.util.List;
+
+public final class OrbTypes
+{
+    public static final int DIRT = 0, GRASS = 1, STONE = 2, ROCK = 3, GRAVEL = 4, SAND = 5, CLAY = 6, WATER = 7, LAVA = 8,
+                            FIRE = 9, OBSIDIAN = 10, FIRST_ORE = 11, MAX_TYPES = 250;
+    public static final int TEX_PLAIN = 0, TEX_SPECKLE = 1, TEX_STRATA = 2, TEX_CRACKS = 3, TEX_PEBBLES = 4, TEX_GRAIN = 5,
+                            TEX_SMOOTH = 6, TEX_BLADES = 7, TEX_RIPPLE = 8, TEX_GLOW = 9, TEX_FLAME = 10, TEX_GLASS = 11, TEX_ORE = 12;
+
+    public static final class T
+    {
+        public final int id; public final String key, name; public String file = ""; public final Color colour, accent;
+        public final int texture; public final long breakMs; public final String about; public final boolean ore;
+        T(int id, String key, String name, Color colour, Color accent, int texture, long breakMs, boolean ore, String about)
+        { this.id = id; this.key = key; this.name = name; this.colour = colour; this.accent = accent; this.texture = texture; this.breakMs = breakMs; this.ore = ore; this.about = about; }
+    }
+
+    private final List<T> all = new ArrayList<>();
+    private final Map<String, T> byKey = new HashMap<>();
+
+    public OrbTypes()
+    {
+        add(DIRT, "dirt", "Dirt Orb", new Color(122, 86, 56), new Color(92, 62, 40), TEX_SPECKLE, 500, "Common ground. Grass grows over it in the light. At a Desk: a grass seed on it makes a grass orb.");
+        add(GRASS, "grass", "Grass Orb", new Color(92, 156, 64), new Color(70, 130, 48), TEX_BLADES, 500, "Living ground: spreads to touching dirt that's open to the sky and lit. At a Desk: splits into a dirt orb and a grass seed.");
+        add(STONE, "stone", "Stone Orb", new Color(128, 128, 132), new Color(96, 96, 102), TEX_CRACKS, 900, "The deep ground. Tools are made of it at a Desk (with Curiosity).");
+        add(ROCK, "rock", "Rock Orb", new Color(104, 92, 84), new Color(78, 68, 62), TEX_STRATA, 900, "Layered rock. A tool's handle at a Desk.");
+        add(GRAVEL, "gravel", "Gravel Orb", new Color(140, 132, 120), new Color(96, 90, 84), TEX_PEBBLES, 600, "Loose stones. Paths are often laid with it.");
+        add(SAND, "sand", "Sand Orb", new Color(214, 196, 140), new Color(186, 166, 112), TEX_GRAIN, 500, "Fine, loose ground for building and beaches.");
+        add(CLAY, "clay", "Clay Orb", new Color(168, 108, 82), new Color(140, 86, 64), TEX_SMOOTH, 600, "Smooth, firm ground for building.");
+        add(WATER, "water", "Water Orb", new Color(56, 112, 196), new Color(120, 170, 230), TEX_RIPPLE, 500, "At a Desk: water with fire makes lava; water with lava makes obsidian.");
+        add(LAVA, "lava", "Lava Orb", new Color(226, 88, 24), new Color(255, 196, 64), TEX_GLOW, 500, "Found deep down. At a Desk: splits into a fire orb and a water orb; with water, makes obsidian.");
+        add(FIRE, "fire", "Fire Orb", new Color(250, 140, 30), new Color(255, 230, 120), TEX_FLAME, 400, "Made from lava at a Desk. With water at a Desk: lava.");
+        add(OBSIDIAN, "obsidian", "Obsidian Orb", new Color(36, 26, 48), new Color(110, 80, 150), TEX_GLASS, 2500, "Lava and water made it, at a Desk. Hard: takes longer to break than stone. A strong tool's head.");
+    }
+
+    private void add(int id, String key, String name, Color c, Color a, int tex, long ms, String about)
+    {
+        T t = new T(id, key, name, c, a, tex, ms, false, about);
+        while (all.size() <= id) all.add(null);
+        all.set(id, t); byKey.put(key, t);
+    }
+
+    /** An ore for a map file that isn't one of the ground materials: its name, colour and look come from the file's name. */
+    public T addOre(String file)
+    {
+        String key = "ore:" + file;
+        if (byKey.containsKey(key)) return byKey.get(key);
+        int id = all.size();
+        if (id >= MAX_TYPES) return byKey.get("stone");
+        long h = file.hashCode() * 0x9E3779B97F4A7C15L;
+        float hue = ((h >>> 8) & 0xffff) / 65536f, sat = 0.55f + ((h >>> 24) & 0xff) / 255f * 0.4f;
+        Color fleck = Color.getHSBColor(hue, sat, 0.95f);
+        Color base = new Color(112 + (int)((h >>> 32) & 15), 110 + (int)((h >>> 36) & 15), 116 + (int)((h >>> 40) & 15));
+        T t = new T(id, key, pretty(file) + " Ore", base, fleck, TEX_ORE, 900, true,
+                "An ore of the AI's map of " + pretty(file).toLowerCase(Locale.ROOT) + " (" + file + ".txt): each orb holds one of its words."
+                + " Found in veins underground and in hills; build with it, and the AI may read what you build from its words.");
+        t.file = file;
+        all.add(t); byKey.put(key, t);
+        return t;
+    }
+
+    public static String pretty(String file)
+    {
+        StringBuilder b = new StringBuilder();
+        for (String w : file.replace('-', '_').split("_")) {
+            if (w.isEmpty()) continue;
+            if (b.length() > 0) b.append(' ');
+            String lw = w.toLowerCase(Locale.ROOT);
+            b.append(lw.equals("ai") || lw.equals("io") || lw.equals("ipc") || lw.equals("dga") ? lw.toUpperCase(Locale.ROOT)
+                    : lw.equals("autokernel") ? "AutoKernel" : lw.equals("goddessmatrix") ? "GoddessMatrix" : lw.equals("dgapi") ? "dgapi"
+                    : Character.toUpperCase(lw.charAt(0)) + lw.substring(1));
+        }
+        return b.toString();
+    }
+
+    public T get(int id) { return id >= 0 && id < all.size() && all.get(id) != null ? all.get(id) : all.get(DIRT); }
+    public T get(String key) { return byKey.get(key); }
+    public int count() { return all.size(); }
+    public List<T> list() { return Collections.unmodifiableList(all); }
+
+    // ── items that aren't orbs ───────────────────────────────────────────────────────────────────────────────────────
+    public static final String SEED = "grass-seed";
+    // AutoKernel(XNU-45)-Claude: the Cubular Game Block, a crafted droplet of water with a little cube swirling inside (Derek:
+    // "maybe calling it Cubular Game Block is best." / "cause its still a sphere, but contains a cubular block." / "it should
+    // look like a droplet of water containing a cube" / "the cube can swirl around within the water sphere."); put on the
+    // ground it lets the cube out: a small creature that wiggles, wanders slowly, and now and then says "square" and a word.
+    // The cube is this game's own design (a rounded cube of blue grass over dirt, with a face), not another game's block.
+    // AutoKernel(XNU-46)-Claude: and now a sphere, like the logo (Derek: "its Cube creature can undergo the same change as
+    // the logo.").
+    public static final String CHARM = "cubular-game-block";
+    public static final String[][] TOOLS = {   // key, name, curiosity needed, curiosity it costs, what it's good for
+        {"stone-pick", "Stone Pick", "5", "5", "Breaks stone, rock, ores and obsidian in half the time."},
+        {"stone-shovel", "Stone Shovel", "3", "3", "Breaks dirt, grass, sand, gravel and clay in half the time."},
+        {"obsidian-pick", "Obsidian Pick", "15", "10", "Breaks stone, rock and ores in a quarter of the time, obsidian in half."},
+    };
+    public static boolean isTool(String key) { for (String[] t : TOOLS) if (t[0].equals(key)) return true; return false; }
+    public static String[] tool(String key) { for (String[] t : TOOLS) if (t[0].equals(key)) return t; return null; }
+
+    /** The name the hotbar and bag show for anything you can carry. */
+    public String itemName(String key)
+    {
+        if (SEED.equals(key)) return "Grass Seed";
+        if (CHARM.equals(key)) return "Cubular Game Block";
+        String[] t = tool(key);
+        if (t != null) return t[1];
+        T o = byKey.get(key);
+        return o != null ? o.name : key;
+    }
+
+    /** How long an orb of a type takes to break, with a tool or not. */
+    public long breakMs(int type, String tool)
+    {
+        T t = get(type);
+        long ms = t.breakMs;
+        boolean hard = type == STONE || type == ROCK || t.ore;
+        boolean soft = type == DIRT || type == GRASS || type == SAND || type == GRAVEL || type == CLAY;
+        if ("stone-pick".equals(tool) && (hard || type == OBSIDIAN)) ms /= 2;
+        else if ("obsidian-pick".equals(tool)) ms = hard ? ms / 4 : type == OBSIDIAN ? ms / 2 : ms;
+        else if ("stone-shovel".equals(tool) && soft) ms /= 2;
+        return Math.max(120L, ms);
+    }
+
+    // ── drawing an orb of a type ────────────────────────────────────────────────────────────────────────────────────
+    private static int cl(float v) { return Math.max(0, Math.min(255, Math.round(v))); }
+    private static Color lit(Color c, float light, float warm, int alpha)
+    {
+        return new Color(cl(c.getRed() * light * (1f + 0.18f * warm)), cl(c.getGreen() * light), cl(c.getBlue() * light * (1f - 0.15f * warm)), alpha);
+    }
+
+    /** An orb of a type at a point on the screen, a radius in pixels, lit (0..1, warm 0..1). A seed (0..1) varies its
+     *  texture from orb to orb. */
+    public void draw(Graphics2D g, int type, float x, float y, float r, float light, float warm, int alpha, long seed)
+    {
+        T t = get(type);
+        boolean glows = t.texture == TEX_GLOW || t.texture == TEX_FLAME;
+        float L = glows ? Math.max(0.85f, light) : light;
+        Color base = lit(t.colour, L, warm, alpha), acc = lit(t.accent, glows ? 1f : L, warm, alpha);
+        g.setColor(base);
+        if (r < 2.2f) { int s = Math.max(1, Math.round(2 * r)); g.fillRect(Math.round(x - r), Math.round(y - r), s, s); return; }
+        g.fill(new Ellipse2D.Float(x - r, y - r, 2 * r, 2 * r));
+        if (r >= 3.5f) texture(g, t, x, y, r, base, acc, alpha, seed);
+        g.setColor(new Color(255, 255, 255, Math.min(alpha, glows ? 90 : 55)));
+        g.fill(new Ellipse2D.Float(x - r * 0.55f, y - r * 0.62f, r * 0.85f, r * 0.7f));
+        if (r > 4f) { g.setColor(new Color(0, 0, 0, Math.min(alpha, 60))); g.draw(new Ellipse2D.Float(x - r, y - r, 2 * r, 2 * r)); }
+    }
+
+    private static void texture(Graphics2D g, T t, float x, float y, float r, Color base, Color acc, int alpha, long seed)
+    {
+        Shape was = g.getClip();
+        g.clip(new Ellipse2D.Float(x - r, y - r, 2 * r, 2 * r));
+        Random rnd = new Random(seed * 31 + t.id);
+        Stroke st = g.getStroke();
+        switch (t.texture) {
+            case TEX_SPECKLE: case TEX_GRAIN: {
+                g.setColor(acc);
+                int n = t.texture == TEX_GRAIN ? 22 : 12;
+                for (int i = 0; i < n; i++) { float a = rnd.nextFloat() * 6.283f, d = (float)Math.sqrt(rnd.nextFloat()) * r, s = Math.max(1f, r * (t.texture == TEX_GRAIN ? 0.06f : 0.1f)); g.fill(new Ellipse2D.Float(x + (float)Math.cos(a) * d - s / 2, y + (float)Math.sin(a) * d - s / 2, s, s)); }
+                break; }
+            case TEX_STRATA: {
+                g.setColor(acc); g.setStroke(new BasicStroke(Math.max(1f, r * 0.12f)));
+                for (int i = -2; i <= 2; i++) { float yy = y + i * r * 0.38f + (rnd.nextFloat() - 0.5f) * r * 0.1f; g.draw(new Line2D.Float(x - r, yy, x + r, yy + r * 0.12f)); }
+                break; }
+            case TEX_CRACKS: {
+                g.setColor(acc); g.setStroke(new BasicStroke(Math.max(1f, r * 0.07f)));
+                for (int i = 0; i < 3; i++) { float a = rnd.nextFloat() * 6.283f; float x1 = x + (float)Math.cos(a) * r * 0.2f, y1 = y + (float)Math.sin(a) * r * 0.2f; float a2 = a + (rnd.nextFloat() - 0.5f); g.draw(new Line2D.Float(x1, y1, x + (float)Math.cos(a2) * r, y + (float)Math.sin(a2) * r)); }
+                break; }
+            case TEX_PEBBLES: {
+                for (int i = 0; i < 7; i++) { float a = rnd.nextFloat() * 6.283f, d = (float)Math.sqrt(rnd.nextFloat()) * r * 0.8f, s = r * (0.25f + rnd.nextFloat() * 0.2f); g.setColor(i % 2 == 0 ? acc : base.darker()); g.fill(new Ellipse2D.Float(x + (float)Math.cos(a) * d - s / 2, y + (float)Math.sin(a) * d - s / 2, s, s * 0.8f)); }
+                break; }
+            case TEX_SMOOTH: {
+                g.setColor(acc); g.setStroke(new BasicStroke(Math.max(1f, r * 0.06f)));
+                g.draw(new Arc2D.Float(x - r * 0.7f, y - r * 0.5f, r * 1.4f, r * 1.2f, 200, 120, Arc2D.OPEN));
+                break; }
+            case TEX_BLADES: {
+                g.setColor(acc); g.setStroke(new BasicStroke(Math.max(1f, r * 0.06f)));
+                for (int i = -3; i <= 3; i++) { float bx = x + i * r * 0.26f; g.draw(new Line2D.Float(bx, y - r * 0.2f + Math.abs(i) * r * 0.08f, bx + i * r * 0.05f, y - r)); }
+                break; }
+            case TEX_RIPPLE: {
+                g.setColor(acc); g.setStroke(new BasicStroke(Math.max(1f, r * 0.06f)));
+                for (int i = 1; i <= 3; i++) g.draw(new Ellipse2D.Float(x - r * 0.25f * i, y - r * 0.12f * i + r * 0.1f, r * 0.5f * i, r * 0.24f * i));
+                break; }
+            case TEX_GLOW: case TEX_FLAME: {
+                g.setPaint(new RadialGradientPaint(new Point2D.Float(x, y + r * 0.1f), Math.max(1f, r), new float[]{0f, 1f},
+                        new Color[]{new Color(acc.getRed(), acc.getGreen(), acc.getBlue(), Math.min(alpha, 230)), new Color(base.getRed(), base.getGreen(), base.getBlue(), 0)}));
+                g.fill(new Ellipse2D.Float(x - r, y - r, 2 * r, 2 * r));
+                if (t.texture == TEX_FLAME) { g.setColor(new Color(255, 250, 210, Math.min(alpha, 200))); Path2D f = new Path2D.Float(); f.moveTo(x - r * 0.3f, y + r * 0.4f); f.quadTo(x - r * 0.4f, y - r * 0.3f, x, y - r * 0.85f); f.quadTo(x + r * 0.4f, y - r * 0.3f, x + r * 0.3f, y + r * 0.4f); f.closePath(); g.fill(f); }
+                break; }
+            case TEX_GLASS: {
+                g.setColor(acc); g.setStroke(new BasicStroke(Math.max(1f, r * 0.05f)));
+                Path2D p = new Path2D.Float(); p.moveTo(x - r * 0.6f, y - r * 0.1f); p.lineTo(x - r * 0.1f, y - r * 0.6f); p.lineTo(x + r * 0.5f, y - r * 0.2f); p.lineTo(x + r * 0.2f, y + r * 0.5f); p.lineTo(x - r * 0.4f, y + r * 0.4f); p.closePath();
+                g.draw(p);
+                break; }
+            case TEX_ORE: {
+                for (int i = 0; i < 6; i++) { float a = rnd.nextFloat() * 6.283f, d = (float)Math.sqrt(rnd.nextFloat()) * r * 0.75f, s = r * (0.18f + rnd.nextFloat() * 0.16f);
+                    g.setColor(acc); Path2D p = new Path2D.Float(); float cx = x + (float)Math.cos(a) * d, cy = y + (float)Math.sin(a) * d;
+                    p.moveTo(cx, cy - s); p.lineTo(cx + s * 0.8f, cy); p.lineTo(cx, cy + s); p.lineTo(cx - s * 0.8f, cy); p.closePath(); g.fill(p); }
+                break; }
+            default: break;
+        }
+        g.setStroke(st);
+        g.setClip(was);
+    }
+
+    // ── words when a material has too few of its own (a first run) ──────────────────────────────────────────────────
+    // Derek: "some of the materials that must be present are made from files that include sufficient built in training
+    // data, so if the files grow there is more of that, but they start out with enough for the game to be
+    // usable/functional, even if the AI's first run was not long enough or interacted with enough to have much new
+    // material generated to work with."
+    public static final int[] MINIMUM = new int[11];
+    static {
+        MINIMUM[STONE] = 4000; MINIMUM[DIRT] = 3000; MINIMUM[GRASS] = 300; MINIMUM[ROCK] = 600; MINIMUM[GRAVEL] = 300;
+        MINIMUM[SAND] = 300; MINIMUM[CLAY] = 300; MINIMUM[WATER] = 200; MINIMUM[LAVA] = 120;
+    }
+    public static final String BUILT_IN_WORDS = "ground orb world map word light grass root seed stone rock sand clay water lava fire"
+            + " build make place path hill mountain layer core surface sky sun moon table bench desk book lantern read write"
+            + " learn play think know meaning shape pattern house wall door roof window floor stair bridge garden river lake"
+            + " home friend talk listen remember dream wake begin continue grow";
+}
+AK40_JAVA_19T_EOF
+                ak40_seed_file 'modular/game/OrbBag.java' <<'AK40_JAVA_19B_EOF'
+package modular.game;
+
+// AutoKernel(XNU-45)-Claude: what you carry, and Curiosity. Every orb keeps its word in your hands: a stack of words per
+// kind (an orb type's key, the grass seed, or a tool), put down last-in first-out. Derek: "things like tools cannot be made
+// at a Desk without a stat called Curiosity, that shows up above the hotbar as a number, the acting of discovering new
+// materials, and the act of building increases the curiosity stat. making tools decreases it." Curiosity: +3 the first
+// time you carry a kind (discovering it), +1 for every 10 orbs you put down (building); a tool costs what its recipe says.
+
+import java.util.*;
+
+public final class OrbBag
+{
+    public static final int DISCOVER = 3, BUILD_EVERY = 10;
+
+    private final LinkedHashMap<String, ArrayDeque<String>> items = new LinkedHashMap<>();
+    private final Set<String> discovered = new LinkedHashSet<>();
+    private int curiosity = 0, placedSince = 0;
+    private volatile String lastNote = null;   // "Discovered: Obsidian Orb (+3 Curiosity)", for the screen
+
+    /** Adds one of a kind, holding a word. True when it's the first time you've carried that kind. */
+    public synchronized boolean add(String key, String word)
+    {
+        items.computeIfAbsent(key, k -> new ArrayDeque<>()).push(word == null || word.isEmpty() ? key : word);
+        if (discovered.add(key)) { curiosity += DISCOVER; return true; }
+        return false;
+    }
+
+    /** Gives one of a kind without its counting as a discovery (what you start with). */
+    public synchronized void give(String key, String word) { items.computeIfAbsent(key, k -> new ArrayDeque<>()).push(word == null || word.isEmpty() ? key : word); discovered.add(key); }
+
+    /** Takes one of a kind (its word), or null when you have none. */
+    public synchronized String take(String key)
+    {
+        ArrayDeque<String> d = items.get(key);
+        if (d == null || d.isEmpty()) return null;
+        String w = d.pop();
+        if (d.isEmpty()) items.remove(key);
+        return w;
+    }
+
+    public synchronized String peek(String key) { ArrayDeque<String> d = items.get(key); return d == null ? null : d.peek(); }
+    public synchronized int count(String key) { ArrayDeque<String> d = items.get(key); return d == null ? 0 : d.size(); }
+    public synchronized List<String> kinds() { return new ArrayList<>(items.keySet()); }
+    public synchronized int curiosity() { return curiosity; }
+    public synchronized boolean knows(String key) { return discovered.contains(key); }
+    public synchronized void know(String key) { discovered.add(key); }
+
+    /** Building: every 10 orbs put down, +1 Curiosity. */
+    public synchronized void built() { if (++placedSince >= BUILD_EVERY) { placedSince = 0; curiosity++; } }
+
+    /** Spends Curiosity on a tool: false (and nothing spent) when there isn't enough. */
+    public synchronized boolean spend(int need, int cost) { if (curiosity < need) return false; curiosity = Math.max(0, curiosity - cost); return true; }
+
+    public void note(String s) { lastNote = s; }
+    public String takeNote() { String s = lastNote; lastNote = null; return s; }
+
+    // ── saving: lines in the orb planet's file ───────────────────────────────────────────────────────────────────────
+    public synchronized void write(StringBuilder b)
+    {
+        b.append("curiosity ").append(curiosity).append(' ').append(placedSince).append('\n');
+        b.append("known");
+        for (String k : discovered) b.append(' ').append(k);
+        b.append('\n');
+        for (Map.Entry<String, ArrayDeque<String>> e : items.entrySet()) {
+            b.append("carry ").append(e.getKey());
+            List<String> l = new ArrayList<>(e.getValue());
+            Collections.reverse(l);   // bottom first, so reading back restores the order
+            for (String w : l) b.append(' ').append(w.replaceAll("\\s+", "_"));
+            b.append('\n');
+        }
+    }
+
+    /** Reads one line; true when it was one of the bag's. */
+    public synchronized boolean read(String[] t)
+    {
+        if (t.length == 0) return false;
+        try {
+            if (t[0].equals("curiosity") && t.length >= 2) { curiosity = Math.max(0, Integer.parseInt(t[1])); if (t.length >= 3) placedSince = Integer.parseInt(t[2]); return true; }
+        } catch (NumberFormatException e) { return true; }
+        if (t[0].equals("known")) { discovered.addAll(Arrays.asList(t).subList(1, t.length)); return true; }
+        if (t[0].equals("carry") && t.length >= 2) {
+            ArrayDeque<String> d = items.computeIfAbsent(t[1], k -> new ArrayDeque<>());
+            for (int i = 2; i < t.length; i++) d.push(t[i]);
+            if (d.isEmpty()) items.remove(t[1]);
+            discovered.add(t[1]);
+            return true;
+        }
+        return false;
+    }
+
+    public synchronized boolean isEmpty() { return items.isEmpty() && discovered.isEmpty(); }
+}
+AK40_JAVA_19B_EOF
+                ak40_seed_file 'modular/game/OrbDesk.java' <<'AK40_JAVA_19D_EOF'
+package modular.game;
+
+// AutoKernel(XNU-45)-Claude: the Desk. Derek: "there can be an item called a Desk, which if the user right clicks it when it
+// is placed, they sit at a chair that appears connected to it, and they can place orbs in particular patterns on its
+// surface, and that can be used to craft in game items that are not generated items, that are built into the game, like
+// placing a grass block on the table allows the user to convert it into a dirt orb, and a grass seed, that can be used to
+// plant grass, or they can combine a grass seed and a dirt orb to make a grass orb. a lava orb makes fire orb and water orb,
+// fire and water combined make a lava orb, a lava orb and a water orb make obsidian. obsidian takes more time to break than
+// stone, things like tools cannot be made at a Desk without a stat called Curiosity".
+//
+// Derek: "the crafting grid must appear on the desk's surface, and be made with circles instead of squares, the left grid
+// should be 4 tall, by 3 wide, and the right grid should be as well". So the desk's top has two grids of circles, each 4
+// rows deep (away from you) by 3 across: the left one for what you put down, the right one for what it makes. Pick an orb
+// in the hotbar and click a left circle to put one there (from your bag, with its word); right-click a circle to take it
+// back. When the left grid matches a recipe, its result shows faintly in the right grid: click it to craft, and what's
+// made sits in the right grid until you click it into your bag. Conversions don't care where the orbs are; tools do (their
+// pattern, anywhere up or down the grid). Standing up puts everything still on the desk back in your bag.
+
+import java.awt.*;
+import java.awt.geom.*;
+import java.util.*;
+import java.util.List;
+
+// Derek: "there can be a desk inventory for storing items in a hotbar at the top of the desk, it can be 9 items wide, 1 item
+// tall." / "the desk inventory hotbar can be square shaped with rounded corners for those hotbar positions." Each Desk keeps
+// nine places along its far edge, rounded squares, each holding a stack of one kind: click one to put in one of what you
+// hold, right-click to take one back. They stay on the Desk when you stand up (Desks aren't kept between sessions yet,
+// so when the game closes what's stored goes back into your bag).
+public final class OrbDesk
+{
+    public static final int ROWS = 4, COLS = 3, CELLS = ROWS * COLS, STORE = 9;
+    private final Map<Integer, List<ArrayDeque<String[]>>> stores = new HashMap<>();   // desk id: nine stacks of {key, word}
+
+    public static final class Recipe
+    {
+        final String name, about; final String[] in, out; final String[] shape; final int need, cost;
+        Recipe(String name, String[] in, String[] out, String[] shape, int need, int cost, String about)
+        { this.name = name; this.in = in; this.out = out; this.shape = shape; this.need = need; this.cost = cost; this.about = about; }
+        boolean tool() { return shape != null; }
+    }
+
+    // a tool's shape: rows of three, row by row, "." empty (it may sit at any height in the 4-row grid)
+    public static final List<Recipe> RECIPES = List.of(
+        new Recipe("Grass into dirt and a seed", new String[]{"grass"}, new String[]{"dirt", OrbTypes.SEED}, null, 0, 0, "a grass orb alone"),
+        new Recipe("Seed and dirt into grass", new String[]{OrbTypes.SEED, "dirt"}, new String[]{"grass"}, null, 0, 0, "a grass seed and a dirt orb"),
+        new Recipe("Lava into fire and water", new String[]{"lava"}, new String[]{"fire", "water"}, null, 0, 0, "a lava orb alone"),
+        new Recipe("Fire and water into lava", new String[]{"fire", "water"}, new String[]{"lava"}, null, 0, 0, "a fire orb and a water orb"),
+        new Recipe("Lava and water into obsidian", new String[]{"lava", "water"}, new String[]{"obsidian"}, null, 0, 0, "a lava orb and a water orb"),
+        new Recipe("Stone Pick", null, new String[]{"stone-pick"}, new String[]{"stone", "stone", "stone", ".", "rock", ".", ".", "rock", "."}, 5, 5, "three stone across a row, two rock down the middle below"),
+        new Recipe("Stone Shovel", null, new String[]{"stone-shovel"}, new String[]{".", "stone", ".", ".", "rock", ".", ".", "rock", "."}, 3, 3, "a stone in the middle, two rock below it"),
+        new Recipe("Cubular Game Block", null, new String[]{OrbTypes.CHARM}, new String[]{".", "grass", ".", ".", "dirt", ".", ".", OrbTypes.SEED, "."}, 0, 0, "a grass orb over a dirt orb over a grass seed, down the middle"),
+        new Recipe("Obsidian Pick", null, new String[]{"obsidian-pick"}, new String[]{"obsidian", "obsidian", "obsidian", ".", "rock", ".", ".", "rock", "."}, 15, 10, "three obsidian across a row, two rock down the middle below"));
+
+    private final String[] inKey = new String[CELLS], inWord = new String[CELLS], outKey = new String[CELLS], outWord = new String[CELLS];
+    public volatile boolean seated = false;
+    public volatile WorldState.Prop desk = null;
+    // where the circles are on the screen (the desk drawing sets them each frame): [left 0..11, right 12..23] {x, y, r}
+    private final float[][] screen = new float[2 * CELLS + STORE][];
+
+    public void sit(WorldState.Prop d) { desk = d; seated = true; Arrays.fill(screen, null); }
+
+    /** Standing up: what's on the desk goes back in the bag. */
+    public synchronized void stand(OrbBag bag)
+    {
+        for (int i = 0; i < CELLS; i++) {
+            if (inKey[i] != null) { bag.add(inKey[i], inWord[i]); inKey[i] = null; inWord[i] = null; }
+            if (outKey[i] != null) { bag.add(outKey[i], outWord[i]); outKey[i] = null; outWord[i] = null; }
+        }
+        seated = false; desk = null;
+    }
+
+    /** What's on a circle (left grid 0..11, right grid 12..23), for drawing: {key, faint ("" or "faint")}, or null. */
+    public synchronized String[] at(int i)
+    {
+        if (i < CELLS) return inKey[i] == null ? null : new String[]{inKey[i], ""};
+        int o = i - CELLS;
+        if (outKey[o] != null) return new String[]{outKey[o], ""};
+        Recipe r = match();
+        if (r != null && rightEmpty() && o < r.out.length) return new String[]{r.out[o], "faint"};
+        return null;
+    }
+    public void setScreen(int i, float x, float y, float r) { screen[i] = new float[]{x, y, r}; }
+
+    private List<ArrayDeque<String[]>> store()
+    {
+        WorldState.Prop d = desk;
+        if (d == null) return null;
+        return stores.computeIfAbsent(d.id, k -> { List<ArrayDeque<String[]>> l = new ArrayList<>(); for (int i = 0; i < STORE; i++) l.add(new ArrayDeque<>()); return l; });
+    }
+
+    /** What's in one of the Desk's nine places: {key, count}, or null. */
+    public synchronized String[] stored(int i)
+    {
+        List<ArrayDeque<String[]>> st = store();
+        if (st == null || st.get(i).isEmpty()) return null;
+        return new String[]{st.get(i).peek()[0], String.valueOf(st.get(i).size())};
+    }
+
+    /** Everything stored on every Desk back into the bag (when the game closes). */
+    public synchronized void returnAll(OrbBag bag)
+    {
+        for (List<ArrayDeque<String[]>> st : stores.values()) for (ArrayDeque<String[]> d : st) while (!d.isEmpty()) { String[] e = d.pop(); bag.add(e[0], e[1]); }
+    }
+
+    private boolean rightEmpty() { for (String k : outKey) if (k != null) return false; return true; }
+
+    synchronized Recipe match()
+    {
+        List<String> on = new ArrayList<>();
+        for (String k : inKey) if (k != null) on.add(k);
+        if (on.isEmpty()) return null;
+        for (Recipe r : RECIPES) {
+            if (r.tool()) {
+                int rows = r.shape.length / COLS;
+                for (int off = 0; off + rows <= ROWS; off++) {
+                    boolean ok = true;
+                    for (int i = 0; i < CELLS && ok; i++) {
+                        int row = i / COLS - off;
+                        String want = row >= 0 && row < rows ? r.shape[row * COLS + i % COLS] : ".";
+                        ok = want.equals(".") ? inKey[i] == null : want.equals(inKey[i]);
+                    }
+                    if (ok) return r;
+                }
+            } else {
+                List<String> want = new ArrayList<>(Arrays.asList(r.in)), have = new ArrayList<>(on);
+                Collections.sort(want); Collections.sort(have);
+                if (want.equals(have)) return r;
+            }
+        }
+        return null;
+    }
+
+    /** Makes what's on the left grid into the recipe's result, on the right grid. */
+    synchronized String craft(OrbBag bag, OrbTypes types)
+    {
+        Recipe r = match();
+        if (r == null) return "Nothing on the desk makes anything yet (right-click the desk's hint for the recipes).";
+        int free = 0;
+        for (String k : outKey) if (k == null) free++;
+        if (free < r.out.length) return "Take what's on the right first: click it into your bag.";
+        if (r.tool() && !bag.spend(r.need, r.cost))
+            return r.name + " needs Curiosity " + r.need + " (you have " + bag.curiosity() + "): discover new materials and build to raise it.";
+        String w0 = null;
+        for (int i = 0; i < CELLS; i++) if (inKey[i] != null) { if (w0 == null) w0 = inWord[i]; inKey[i] = null; inWord[i] = null; }
+        int k = 0;
+        for (String o : r.out) {
+            while (outKey[k] != null) k++;
+            outKey[k] = o; outWord[k] = r.tool() ? types.itemName(o) : w0;
+        }
+        return "Made: " + String.join(" and ", Arrays.stream(r.out).map(types::itemName).toArray(String[]::new))
+                + (r.tool() && r.cost > 0 ? " (Curiosity -" + r.cost + ")" : "") + ". Click it on the right to take it.";
+    }
+
+    /** What a kind of thing is for at a Desk (for right-clicking it). */
+    public static List<String> usesOf(String k, OrbTypes types)
+    {
+        List<String> out = new ArrayList<>();
+        for (Recipe r : RECIPES) {
+            boolean uses = r.tool() ? Arrays.asList(r.shape).contains(k) : Arrays.asList(r.in).contains(k);
+            boolean makes = Arrays.asList(r.out).contains(k);
+            if (uses) out.add("At a Desk: " + r.about + " \u2192 " + String.join(" + ", Arrays.stream(r.out).map(types::itemName).toArray(String[]::new))
+                    + (r.need > 0 ? "  (needs Curiosity " + r.need + ", costs " + r.cost + ")" : ""));
+            else if (makes) out.add("Made at a Desk from " + r.about + (r.need > 0 ? "  (needs Curiosity " + r.need + ", costs " + r.cost + ")" : ""));
+        }
+        return out;
+    }
+
+    /** A click while sitting: on a circle of the desk's top. Returns what to say ("" when nothing to say), or null when
+     *  the click wasn't on a circle. */
+    public synchronized String click(int mx, int my, boolean right, String selectedKey, OrbBag bag, OrbTypes types)
+    {
+        if (!seated) return null;
+        int hit = -1; float best = Float.MAX_VALUE;
+        for (int i = 0; i < screen.length; i++) {
+            float[] c = screen[i];
+            if (c == null) continue;
+            float dx = mx - c[0], dy = my - c[1], d2 = dx * dx + dy * dy, rr = Math.max(8f, c[2] * 1.15f);
+            if (d2 <= rr * rr && d2 < best) { best = d2; hit = i; }
+        }
+        if (hit < 0) return null;
+        if (hit >= 2 * CELLS) {   // the Desk's storage: put in one of what you hold, or take one back
+            ArrayDeque<String[]> st = store().get(hit - 2 * CELLS);
+            if (right || selectedKey == null) {
+                if (st.isEmpty()) return "That place is empty: pick something in the hotbar and click to store one.";
+                String[] e = st.pop(); bag.add(e[0], e[1]); return "Took a " + types.itemName(e[0]) + " from the desk.";
+            }
+            if (!st.isEmpty() && !st.peek()[0].equals(selectedKey)) return "That place holds " + types.itemName(st.peek()[0]) + "s: right-click to take them back, or use another place.";
+            String w = bag.take(selectedKey);
+            if (w == null) return "You have no " + types.itemName(selectedKey).toLowerCase(Locale.ROOT) + "s left.";
+            st.push(new String[]{selectedKey, w});
+            return "Stored a " + types.itemName(selectedKey) + " on the desk (" + st.size() + " there).";
+        }
+        if (hit >= CELLS) {   // the right grid: take what's made, or make what's shown
+            int o = hit - CELLS;
+            if (outKey[o] != null) { bag.add(outKey[o], outWord[o]); String n = types.itemName(outKey[o]); outKey[o] = null; outWord[o] = null; return "Took the " + n + "."; }
+            return match() == null ? "Put orbs on the left: when they make something, it shows here." : craft(bag, types);
+        }
+        if (right || (inKey[hit] != null && selectedKey == null)) {
+            if (inKey[hit] != null) { bag.add(inKey[hit], inWord[hit]); inKey[hit] = null; inWord[hit] = null; }
+            return "";
+        }
+        if (inKey[hit] != null) return "That circle has something on it: right-click it to take it back.";
+        if (selectedKey == null) return "Pick an orb in the hotbar first (1-9, or B for your bag).";
+        if (OrbTypes.isTool(selectedKey)) return "Tools don't go on the desk: they're for breaking orbs.";
+        String w = bag.take(selectedKey);
+        if (w == null) return "You have no " + types.itemName(selectedKey).toLowerCase(Locale.ROOT) + "s left.";
+        inKey[hit] = selectedKey; inWord[hit] = w;
+        Recipe r = match();
+        return r == null ? "" : "That makes " + String.join(" and ", Arrays.stream(r.out).map(types::itemName).toArray(String[]::new)) + ": click it on the right.";
+    }
+
+    // Derek: "the text describing how to use the grid can be shown above the desk, then descriptions about what is being
+    // made and functionality the output might have can be shown on the desk above the grid."
+    /** How to use the grid: shown above the desk. */
+    public List<String> howTo(OrbTypes types, OrbBag bag, String selectedKey)
+    {
+        return List.of("Pick an orb (1-9, B: bag), click a left circle to put it there; right-click takes it back.",
+                "The squares along the far edge store things on this desk: click to store one of what you hold, right-click to take one.",
+                "What it makes shows on the right: click it to craft, then click it again to take it.  Esc stands up.",
+                "In hand: " + (selectedKey == null ? "nothing" : types.itemName(selectedKey) + " (" + bag.count(selectedKey) + ")")
+                        + "   \u2022   Curiosity " + bag.curiosity());
+    }
+
+    /** What's being made and what it's for: shown on the desk, above the grid. */
+    public synchronized List<String> making(OrbTypes types, OrbBag bag)
+    {
+        List<String> out = new ArrayList<>();
+        List<String> made = new ArrayList<>();
+        for (String k : outKey) if (k != null) made.add(k);
+        if (!made.isEmpty()) {
+            out.add("Made: " + String.join(", ", made.stream().map(types::itemName).toArray(String[]::new)) + "  (click it to take it)");
+            for (String k : new LinkedHashSet<>(made)) out.add(purpose(k, types));
+            return out;
+        }
+        Recipe r = match();
+        if (r == null) {
+            boolean any = false;
+            for (String k : inKey) if (k != null) any = true;
+            out.add(any ? "These don't make anything yet: see the recipes." : "Put orbs on the left circles to make something.");
+            return out;
+        }
+        out.add("Makes: " + String.join(" and ", Arrays.stream(r.out).map(types::itemName).toArray(String[]::new))
+                + (r.need > 0 ? "  (needs Curiosity " + r.need + ", costs " + r.cost + "; you have " + bag.curiosity() + ")" : ""));
+        for (String k : new LinkedHashSet<>(Arrays.asList(r.out))) out.add(purpose(k, types));
+        return out;
+    }
+
+    private static String purpose(String k, OrbTypes types)
+    {
+        if (OrbTypes.SEED.equals(k)) return "Grass Seed: plant it on a dirt orb (pick it, click the dirt) and grass grows there and spreads in the light.";
+        if (OrbTypes.CHARM.equals(k)) return "Cubular Game Block: pick it and click the ground to let one out, a little round creature that wiggles, wanders and says \"square\" and a made-up word.";
+        String[] t = OrbTypes.tool(k);
+        if (t != null) return t[1] + ": " + t[4] + " Hold it (pick it in the hotbar) while you break orbs.";
+        OrbTypes.T ty = types.get(k);
+        return ty == null ? k : ty.name + ": " + ty.about;
+    }
+
+    /** While sitting: the recipes, small in the corner (how to use the desk shows above it, in the game). */
+    public void renderHints(Graphics2D g0, int W, int H, OrbTypes types, OrbBag bag, String selectedKey)
+    {
+        if (!seated) return;
+        Graphics2D g = (Graphics2D)g0.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        int cw = 300, x = 14, cy = H - 120 - RECIPES.size() * 26;
+        g.setColor(new Color(40, 26, 14, 200)); g.fillRoundRect(x, cy, cw, RECIPES.size() * 26 + 22, 12, 12);
+        g.setFont(new Font("SansSerif", Font.BOLD, 11)); g.setColor(new Color(255, 230, 170)); g.drawString("Recipes", x + 10, cy + 15);
+        g.setFont(new Font("SansSerif", Font.PLAIN, 10));
+        int ly = cy + 30;
+        for (Recipe r : RECIPES) {
+            g.setColor(!r.tool() || bag.curiosity() >= r.need ? new Color(245, 235, 215) : new Color(190, 160, 130));
+            for (String part : wrap(r.name + ": " + r.about + (r.need > 0 ? " (Curiosity " + r.need + ")" : ""), 54)) { g.drawString(part, x + 10, ly); ly += 12; }
+            ly += 2;
+        }
+        g.dispose();
+    }
+
+    /** Draws anything you can carry: an orb, a seed or a tool. */
+    public static void drawItem(Graphics2D g, OrbTypes types, String k, float x, float y, float r, long seed) { drawItem(g, types, k, x, y, r, seed, 255); }
+    public static void drawItem(Graphics2D g, OrbTypes types, String k, float x, float y, float r, long seed, int alpha)
+    {
+        if (OrbTypes.SEED.equals(k)) {
+            g.setColor(new Color(120, 84, 40, alpha)); g.fill(new Ellipse2D.Float(x - r * 0.45f, y - r * 0.7f, r * 0.9f, r * 1.4f));
+            g.setColor(new Color(110, 180, 70, alpha)); g.setStroke(new BasicStroke(Math.max(1f, r * 0.12f)));
+            g.draw(new QuadCurve2D.Float(x, y - r * 0.6f, x + r * 0.5f, y - r * 1.1f, x + r * 0.7f, y - r * 0.8f));
+            return;
+        }
+        if (OrbTypes.CHARM.equals(k)) { drawCharm(g, x, y, r, alpha); return; }
+        String[] t = OrbTypes.tool(k);
+        if (t != null) {
+            boolean obs = k.startsWith("obsidian"), shovel = k.endsWith("shovel");
+            g.setStroke(new BasicStroke(Math.max(2f, r * 0.2f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(new Color(104, 72, 50, alpha)); g.draw(new Line2D.Float(x - r * 0.6f, y + r * 0.7f, x + r * 0.4f, y - r * 0.4f));
+            g.setColor(obs ? new Color(60, 40, 80, alpha) : new Color(150, 150, 156, alpha));
+            if (shovel) g.fill(new Ellipse2D.Float(x + r * 0.15f, y - r * 0.95f, r * 0.7f, r * 0.8f));
+            else g.draw(new Arc2D.Float(x - r * 0.4f, y - r * 1.0f, r * 1.4f, r * 1.0f, 20, 140, Arc2D.OPEN));
+            return;
+        }
+        OrbTypes.T ty = types.get(k);
+        if (ty != null) types.draw(g, ty.id, x, y, r, 1f, 0f, alpha, seed);
+    }
+
+    /** The Cubular Game Block as carried: a droplet of water with its little creature swirling round inside (Derek: "it
+     *  should look like a droplet of water containing a cube" / "the cube can swirl around within the water sphere."; a
+     *  sphere like the logo since (XNU-46)). */
+    public static void drawCharm(Graphics2D g0, float x, float y, float r, int alpha)
+    {
+        Graphics2D g = (Graphics2D)g0.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        Path2D drop = new Path2D.Float();   // a droplet: round below, drawn to a point above
+        float cy = y + r * 0.18f, rr = r * 0.82f;
+        drop.moveTo(x, y - r);
+        drop.curveTo(x + rr * 0.35f, cy - rr * 0.95f, x + rr, cy - rr * 0.45f, x + rr, cy);
+        drop.curveTo(x + rr, cy + rr * 0.56f, x + rr * 0.56f, cy + rr, x, cy + rr);
+        drop.curveTo(x - rr * 0.56f, cy + rr, x - rr, cy + rr * 0.56f, x - rr, cy);
+        drop.curveTo(x - rr, cy - rr * 0.45f, x - rr * 0.35f, cy - rr * 0.95f, x, y - r);
+        drop.closePath();
+        g.setPaint(new RadialGradientPaint(new Point2D.Float(x - rr * 0.3f, cy - rr * 0.3f), Math.max(1f, rr * 1.3f), new float[]{0f, 1f},
+                new Color[]{new Color(170, 215, 255, Math.min(alpha, 150)), new Color(40, 110, 200, Math.min(alpha, 120))}));
+        g.fill(drop);
+        double t = System.currentTimeMillis() / 900.0;   // the creature swirls round inside
+        float ox = (float)Math.cos(t) * rr * 0.22f, oy = (float)Math.sin(t) * rr * 0.16f;
+        Shape was = g.getClip(); g.clip(drop);
+        drawCubular(g, x + ox, cy + oy, rr * 0.42f, (float)Math.toDegrees(t * 0.6) % 360f, alpha, false);
+        g.setClip(was);
+        g.setColor(new Color(255, 255, 255, Math.min(alpha, 120)));   // the droplet's shine, over the creature
+        g.fill(new Ellipse2D.Float(x - rr * 0.6f, cy - rr * 0.62f, rr * 0.5f, rr * 0.32f));
+        g.setColor(new Color(200, 230, 255, Math.min(alpha, 210))); g.setStroke(new BasicStroke(Math.max(1f, r * 0.07f)));
+        g.draw(drop);
+        g.dispose();
+    }
+
+    /** A Cubular Game Block's body: a sphere like AutoKernel's logo (the cube's two Y-shaped edges meeting its rim), blue
+     *  grass on top, dirt below, two eyes; tilted by a wiggle. AutoKernel(XNU-46)-Claude: Derek: "its Cube creature can
+     *  undergo the same change as the logo." */
+    public static void drawCubular(Graphics2D g0, float x, float y, float h, float tiltDeg, int alpha, boolean blink)
+    {
+        Graphics2D g = (Graphics2D)g0.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.rotate(Math.toRadians(tiltDeg), x, y);
+        Ellipse2D body = new Ellipse2D.Float(x - h, y - h, 2 * h, 2 * h);
+        g.setColor(new Color(132, 92, 58, alpha)); g.fill(body);
+        Shape was = g.getClip(); g.clip(body);
+        g.setColor(new Color(84, 140, 222, alpha)); g.fill(new Rectangle2D.Float(x - h, y - h, 2 * h, h * 0.75f));   // its grass is blue (Derek: "the grass can be blue")
+        g.setColor(new Color(56, 108, 190, alpha)); g.setStroke(new BasicStroke(Math.max(1f, h * 0.08f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        Path2D edge = new Path2D.Float(); edge.moveTo(x - h, y - h * 0.25f);   // the grass's soft, wavy edge
+        for (int i = 1; i <= 8; i++) edge.quadTo(x - h + (i - 0.5f) * h / 4, y - h * (i % 2 == 0 ? 0.1f : 0.4f), x - h + i * h / 4, y - h * 0.25f);
+        g.draw(edge);
+        // AutoKernel(XNU-46)-Claude (30): Derek: "the faces of the orbular cube can each have different contrasts like how a
+        // cube does its like a circular gemstone with 3 faces carved into each of the opposing sides." Between the front Y's
+        // arms: a lighter top face, a darker right face, the front as it is; between the far Y's arms, fainter faces.
+        float[][] faces = {{0.35f, -0.35f, -180f, -45f, 255, 48}, {0.35f, -0.35f, -45f, 90f, 0, 62},
+                           {-0.35f, 0.35f, -90f, 0f, 255, 16}, {-0.35f, 0.35f, 0f, 135f, 0, 20}};   // centre, from, to (degrees, screen), shade, alpha
+        for (float[] f : faces) {
+            Path2D w = new Path2D.Float();
+            float fcx = x + f[0] * h, fcy = y + f[1] * h;
+            w.moveTo(fcx, fcy);
+            for (int q = 0; q <= 12; q++) { double an = Math.toRadians(f[2] + (f[3] - f[2]) * q / 12.0); w.lineTo(fcx + (float)Math.cos(an) * h * 3f, fcy + (float)Math.sin(an) * h * 3f); }
+            w.closePath();
+            g.setColor(new Color((int)f[4], (int)f[4], (int)f[4], Math.min(alpha, (int)f[5])));
+            g.fill(w);
+        }
+        float[][] centres = {{0.35f, -0.35f}, {-0.35f, 0.35f}};   // the two Y's: the front one, and the one behind
+        float[][][] ways = {{{-1f, 0f}, {1f, -1f}, {0f, 1f}}, {{0f, -1f}, {1f, 0f}, {-1f, 1f}}};
+        for (int k = 0; k < 2; k++) {
+            float cx = x + centres[k][0] * h, cy = y + centres[k][1] * h;
+            g.setColor(new Color(40, 28, 18, Math.min(alpha, k == 0 ? 200 : 90)));
+            g.setStroke(new BasicStroke(Math.max(1f, h * (k == 0 ? 0.06f : 0.035f)), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            for (float[] w : ways[k]) {
+                float l = (float)Math.hypot(w[0], w[1]), dx = w[0] / l, dy = w[1] / l;
+                float fx = cx - x, fy = cy - y, b = fx * dx + fy * dy, c = fx * fx + fy * fy - h * h;
+                float t = -b + (float)Math.sqrt(Math.max(0f, b * b - c));   // out to the rim
+                Path2D wl = new Path2D.Float();   // (31) Derek: "the lines within the bubble can have subtle high frequency sine wave curvatures to them."
+                int steps = Math.max(8, (int)(t / Math.max(0.5f, h * 0.02f)));
+                for (int q = 0; q <= steps; q++) {
+                    float sd = t * q / steps, env = Math.min(1f, Math.min(sd, t - sd) / (h * 0.06f));
+                    float o = h * 0.022f * env * (float)Math.sin(2 * Math.PI * sd / (h * 0.14f));
+                    float px = cx + dx * sd - dy * o, py = cy + dy * sd + dx * o;
+                    if (q == 0) wl.moveTo(px, py); else wl.lineTo(px, py);
+                }
+                g.draw(wl);
+            }
+        }
+        g.setColor(new Color(255, 255, 255, Math.min(alpha, 70)));   // a soft shine
+        g.fill(new Ellipse2D.Float(x - h * 0.7f, y - h * 0.78f, h * 0.7f, h * 0.4f));
+        g.setClip(was);
+        g.setColor(new Color(60, 40, 24, alpha)); g.setStroke(new BasicStroke(Math.max(1f, h * 0.07f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        {   // (31) the rim with the same quick, subtle wave, a whole number of them round
+            int waves = Math.max(6, Math.round((float)(2 * Math.PI) / 0.14f)), n = waves * 8;
+            Path2D rim = new Path2D.Float();
+            for (int q = 0; q <= n; q++) {
+                double th = 2 * Math.PI * q / n;
+                float rr = h * (1f + 0.022f * (float)Math.sin(waves * th));
+                float px = x + rr * (float)Math.cos(th), py = y + rr * (float)Math.sin(th);
+                if (q == 0) rim.moveTo(px, py); else rim.lineTo(px, py);
+            }
+            g.draw(rim);
+            if (h >= 24f) {   // the dots in its outer valleys, dirt and grass in turn (the placeable orbs)
+                float dr = Math.max(0.8f, h * 0.012f);
+                for (int k = 0; k < waves; k++) {
+                    double th = 2 * Math.PI * (k + 0.75) / waves;
+                    float rr = h * 1.022f + dr * 1.2f;
+                    g.setColor(k % 2 == 0 ? new Color(122, 86, 56, alpha) : new Color(92, 156, 64, alpha));
+                    g.fill(new Ellipse2D.Float(x + rr * (float)Math.cos(th) - dr, y + rr * (float)Math.sin(th) - dr, 2 * dr, 2 * dr));
+                }
+                g.setColor(new Color(60, 40, 24, alpha));
+            }
+        }
+        g.setColor(new Color(30, 20, 12, alpha));
+        float ey = y + h * 0.15f, es = Math.max(1.5f, h * 0.16f);
+        if (blink) { g.draw(new Line2D.Float(x - h * 0.45f, ey, x - h * 0.2f, ey)); g.draw(new Line2D.Float(x + h * 0.2f, ey, x + h * 0.45f, ey)); }
+        else { g.fill(new Ellipse2D.Float(x - h * 0.4f - es / 2, ey - es / 2, es, es)); g.fill(new Ellipse2D.Float(x + h * 0.4f - es / 2, ey - es / 2, es, es)); }
+        g.draw(new Arc2D.Float(x - h * 0.18f, y + h * 0.28f, h * 0.36f, h * 0.22f, 200, 140, Arc2D.OPEN));
+        g.dispose();
+    }
+
+    private static List<String> wrap(String s, int width)
+    {
+        List<String> out = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String w : s.split(" ")) {
+            if (line.length() + w.length() + 1 > width && line.length() > 0) { out.add(line.toString()); line.setLength(0); }
+            if (line.length() > 0) line.append(' ');
+            line.append(w);
+        }
+        if (line.length() > 0) out.add(line.toString());
+        return out;
+    }
+}
+AK40_JAVA_19D_EOF
                 ak40_seed_file 'modular/game/GameInteractionMenu.java' <<'AK40_JAVA_19M_EOF'
 package modular.game;
 
@@ -86156,6 +95340,7 @@ public class SphereRenderer
 
     public void render(Graphics2D g, WorldState world, int panelW, int panelH)
     {
+        if (world.insideCore) { g.setColor(new Color(30, 20, 16)); g.fillRect(0, 0, panelW, panelH); }   // AutoKernel(XNU-44)-Claude: no sky inside the CoreOrb
         // Allocate or reallocate buffer at half resolution
         int bW = Math.max(1, panelW / 2);
         int bH = Math.max(1, panelH / 2);
@@ -86180,6 +95365,10 @@ public class SphereRenderer
             float len = (float) Math.sqrt(lx*lx + ly*ly + lz*lz);
             if (len > 0.001f) { lightX = lx/len; lightY = ly/len; lightZ = lz/len; }
             if (world.skyValid) { lightX = world.sunDir[0]; lightY = world.sunDir[1]; lightZ = world.sunDir[2]; }   // AutoKernel(XNU-40)-Claude
+            if (world.insideCore) {   // AutoKernel(XNU-44)-Claude: inside the CoreOrb the light is the MoltenOrb's, from its middle
+                float pl = (float)Math.sqrt(world.playerPos[0] * world.playerPos[0] + world.playerPos[1] * world.playerPos[1] + world.playerPos[2] * world.playerPos[2]);
+                if (pl > 1e-3f) { lightX = -world.playerPos[0] / pl; lightY = -world.playerPos[1] / pl; lightZ = -world.playerPos[2] / pl; }
+            }
         }
 
         // Build camera basis from camPos/camTarget
@@ -86408,7 +95597,7 @@ public class SphereRenderer
                                 py / Math.max(1e-4f, (float) Math.sqrt(px * px + py * py + pz * pz)),
                                 pz / Math.max(1e-4f, (float) Math.sqrt(px * px + py * py + pz * pz)), lightX, lightY, lightZ, 1.0);
                     }
-                    color = latLonTint(color, px, py, pz);
+                    color = latLonTint(corePaint(color, (int) hit[4], px, py, pz), px, py, pz);   // AutoKernel(XNU-44)-Claude: the CoreOrb's paint
                     buf[n++] = sx; buf[n++] = sy;
                     // never touching its neighbours (under half the spacing), and smaller the further off, in every style
                     buf[n++] = step * 0.48f * Math.max(0.25f, Math.min(1f, nearDepth / Math.max(0.01f, hit[3])));
@@ -86644,11 +95833,17 @@ public class SphereRenderer
                              float[] right, float[] up, float tanFOV, float aspect, int panelW, int panelH, Graphics2D g)
     {
         float R = world.placeFloorRadius + 0.01f;
+        // AutoKernel(XNU-44)-Claude: on the orb planet the marks stay on the CoreOrb: seen down a hole dug to it, or (all
+        // round) from inside it
+        OrbPlanet op = orbs;
+        boolean onCore = op != null && op.ready();
+        if (onCore) R = op.coreRadius() + 0.01f;
         if (R < 0.2f) return;
         float camR = (float) Math.sqrt(cam[0] * cam[0] + cam[1] * cam[1] + cam[2] * cam[2]);
         // how far round the planet the view reaches: the horizon from the camera, plus a margin
         float reachDeg = camR > R ? (float) Math.toDegrees(Math.acos(Math.min(1f, R / camR))) + 4f : 8f;
         reachDeg = Math.min(90f, Math.max(4f, reachDeg));
+        if (world.insideCore) reachDeg = 180f;   // AutoKernel(XNU-44)-Claude: inside, every part of it can be seen
         float camLat = (float) Math.toDegrees(Math.asin(Math.max(-1f, Math.min(1f, cam[1] / Math.max(1e-4f, camR)))));
         float camLon = (float) Math.toDegrees(Math.atan2(cam[0], cam[2]));
         int latLo = (int) Math.floor(Math.max(-90f, camLat - reachDeg)), latHi = (int) Math.ceil(Math.min(90f, camLat + reachDeg));
@@ -86666,7 +95861,8 @@ public class SphereRenderer
                 double rl = Math.toRadians(la), rn = Math.toRadians(lo);
                 float nx = (float)(clat * Math.sin(rn)), ny = (float) Math.sin(rl), nz = (float)(clat * Math.cos(rn));
                 float px = nx * R, py = ny * R, pz = nz * R;
-                if (nx * (cam[0] - px) + ny * (cam[1] - py) + nz * (cam[2] - pz) <= 0f) continue;   // the far side
+                if (!world.insideCore && nx * (cam[0] - px) + ny * (cam[1] - py) + nz * (cam[2] - pz) <= 0f) continue;   // the far side
+                if (onCore && !world.insideCore && !op.coreOpen(px, py, pz)) continue;   // AutoKernel(XNU-44)-Claude: under the orbs
                 float vx = px - cam[0], vy = py - cam[1], vz = pz - cam[2];
                 float depth = vx * fwd[0] + vy * fwd[1] + vz * fwd[2];
                 if (depth < 0.3f) continue;
@@ -86688,7 +95884,7 @@ public class SphereRenderer
                         g.fill(new java.awt.geom.Ellipse2D.Float(fsx - frad * 1.8f, fsy - frad * 1.8f, frad * 3.6f, frad * 3.6f));
                     }));
                     float dist = (float) Math.sqrt(vx * vx + vy * vy + vz * vz);
-                    if (dist < world.playerHeightFeet * 4f) {
+                    if (dist < world.playerHeightFeet * (world.insideCore ? 0.9f : 4f)) {   // AutoKernel(XNU-44)-Claude: inside the CoreOrb, only the nearest
                         String text = Math.floorMod(la, 360) + "\u00B0, " + Math.floorMod(lo, 360) + "\u00B0";
                         labels.add(new Part(depth, () -> {
                             g.setFont(new Font("SansSerif", Font.PLAIN, 10));
@@ -86751,7 +95947,7 @@ public class SphereRenderer
                         g.fill(new java.awt.geom.Ellipse2D.Float(fsx - frad * 1.8f, fsy - frad * 1.8f, frad * 3.6f, frad * 3.6f));
                     }));
                     float dist = (float) Math.sqrt(vx * vx + vy * vy + vz * vz);
-                    if (dist < world.playerHeightFeet * 4f) {
+                    if (dist < world.playerHeightFeet * (world.insideCore ? 0.9f : 4f)) {   // AutoKernel(XNU-44)-Claude: inside the CoreOrb, only the nearest
                         String text = Math.floorMod(la, 360) + "\u00B0, " + Math.floorMod(lo, 360) + "\u00B0";
                         labels.add(new Part(depth, () -> {
                             g.setFont(new Font("SansSerif", Font.PLAIN, 10));
@@ -86847,6 +96043,21 @@ public class SphereRenderer
     private static final float[][] LAT_BANDS = {   // |latitude| 0..1 -> colour
         {0.00f, 200, 172, 112}, {0.25f, 112, 160, 92}, {0.50f, 84, 138, 120}, {0.70f, 86, 118, 160}, {0.86f, 196, 212, 232}, {1.00f, 246, 249, 255}};
 
+    // AutoKernel(XNU-44)-Claude: the CoreOrb's paint over its own colour, lit as the CoreOrb is lit there
+    private int corePaint(int rgb, int mat, float x, float y, float z)
+    {
+        OrbPlanet op = orbs;
+        if (op == null || mat != WorldState.MAT_BEDROCK) return rgb;
+        int pc = op.paintAt(x, y, z);
+        int a = pc >>> 24;
+        if (a == 0) return rgb;
+        float lum = (((rgb >> 16) & 255) + ((rgb >> 8) & 255) + (rgb & 255)) / 3f;
+        float k = Math.max(0.22f, Math.min(1.25f, lum / 30f * 0.6f));
+        int r = Math.min(255, (int)(((pc >> 16) & 255) * k)), gg = Math.min(255, (int)(((pc >> 8) & 255) * k)), b = Math.min(255, (int)((pc & 255) * k));
+        r = (r * a + ((rgb >> 16) & 255) * (255 - a)) / 255; gg = (gg * a + ((rgb >> 8) & 255) * (255 - a)) / 255; b = (b * a + (rgb & 255) * (255 - a)) / 255;
+        return (rgb & 0xff000000) | (r << 16) | (gg << 8) | b;
+    }
+
     static int latLonTint(int rgb, float x, float y, float z)
     {
         float r = (float) Math.sqrt(x * x + y * y + z * z);
@@ -86921,7 +96132,7 @@ public class SphereRenderer
             if (d < SURF_DIST)
             {
                 // Hit — calculate normal and shade
-                return latLonTint(shade(px, py, pz, res.materialType, world), px, py, pz);
+                return latLonTint(corePaint(shade(px, py, pz, res.materialType, world), res.materialType, px, py, pz), px, py, pz);   // AutoKernel(XNU-44)-Claude: the CoreOrb's paint
             }
 
             t += d;
@@ -86959,11 +96170,26 @@ public class SphereRenderer
 
         // ── BEDROCK CORE ──────────────────────────────────────────────────────
         float coreDist = sphereSDF(px, py, pz, 0f, 0f, 0f, planet.coreRadius);
+        if (world.insideCore) {   // AutoKernel(XNU-44)-Claude: inside the CoreOrb: its inner surface, and the MoltenOrb at its middle
+            coreDist = -coreDist;
+            float molten = sphereSDF(px, py, pz, 0f, 0f, 0f, planet.coreRadius * MOLTEN_FRACTION);
+            if (molten < minDist) { minDist = molten; minMat = WorldState.MAT_AVATAR_GLOW; minHard = WorldState.HARD_VOID; }
+        }
         if (coreDist < minDist)
         {
             minDist = coreDist;
             minMat  = WorldState.MAT_BEDROCK;
             minHard = WorldState.HARD_STRUCTURAL;
+        }
+        // AutoKernel(XNU-44)-Claude: the orb planet's far surface, a ball halfway up its top whole layer (the orbs near you
+        // are drawn over it), cut away down every hole dug through the orbs, so the CoreOrb and its latitude and longitude
+        // marks show at the bottom
+        float gb = groundRadius;
+        if (!world.insideCore && gb > planet.coreRadius + 0.01f) {
+            float gd = sphereSDF(px, py, pz, 0f, 0f, 0f, gb);
+            OrbPlanet op = orbs;
+            if (op != null && gd < 3f) gd = Math.max(gd, -op.holeSDF(px, py, pz));
+            if (gd < minDist) { minDist = gd; minMat = WorldState.MAT_SOIL; minHard = WorldState.HARD_STRUCTURAL; }
         }
 
         // ── PLAYER POSITION MARKER ────────────────────────────────────────────
@@ -87954,6 +97180,7 @@ public class SphereRenderer
     private int figureShoes = -1;
     private float figureTalk = 0f;          // AutoKernel(XNU-40)-Claude: >0 the mouth is moving (the phase)
     private boolean figureThinking = false; // AutoKernel(XNU-40)-Claude: working out what to say
+    private boolean figureBrow = false;     // AutoKernel(XNU-43)-Claude: one brow up (a gesture)
     private int figureSeed = 0;             // AutoKernel(XNU-40)-Claude: which face (the thinking glance's side)
     private boolean figureBlink = false;    // AutoKernel(XNU-40)-Claude: eyes shut this frame
     // AutoKernel(XNU-40)-Claude: the model skin the figure being drawn wears (null: its jointed body and clothes)
@@ -87977,6 +97204,13 @@ public class SphereRenderer
     private int speechLift = 0;             // AutoKernel(XNU-40)-Claude: pixels a bubble rises to clear a model's tag
     private WorldState.Pose figurePose = null;   // AutoKernel(XNU-40)-Claude: the next figure's pose and look
     public volatile java.util.function.Function<Graphics2D, java.util.List<Object[]>> sceneExtras = null;   // {depth, draw}
+    // AutoKernel(XNU-44)-Claude: the orb planet: its far surface's radius, and the holes dug in it; the MoltenOrb's size
+    // (a fraction of the CoreOrb's); which way the companion last faced
+    public volatile float groundRadius = 0f;
+    public volatile OrbPlanet orbs = null;
+    public static final float MOLTEN_FRACTION = 0.14f;
+    private float[] lastCompFacing = null;
+    public float[] lightDir() { return new float[]{lightX, lightY, lightZ}; }
     private WorldState.Look figureLook = null;
     private float[] figureLookAt = null;         // where "look at me" looks
     private int figureSkin = -1, figureEyes = -1;
@@ -88024,6 +97258,24 @@ public class SphereRenderer
         float k = dot(toYou, compOut);
         float[] compFacing = normalize(new float[]{toYou[0] - compOut[0] * k, toYou[1] - compOut[1] * k, toYou[2] - compOut[2] * k});
         if (Math.abs(dot(compFacing, compOut)) > 0.9f) compFacing = new float[]{-youFacing[0], -youFacing[1], -youFacing[2]};
+        // AutoKernel(XNU-44)-Claude: Derek: "if the player types watch me it always turns to face the player, if they type
+        // stop watching, then it stops turning to face the player, and if connected to a model can face whatever direction
+        // the model indicates is its area of interest." Not watching, it turns (gently) toward what its model is interested
+        // in, or the way it's walking, and otherwise keeps facing the way it faced.
+        if (!world.companionWatches && lastCompFacing != null) {
+            float[] at = world.companionInterestAt, gl = world.companionGoal;
+            float[] want = at != null ? sub(at, comp) : gl != null ? sub(gl, comp) : lastCompFacing;
+            float kk = dot(want, compOut);
+            float[] flatWant = {want[0] - compOut[0] * kk, want[1] - compOut[1] * kk, want[2] - compOut[2] * kk};
+            float kl = dot(lastCompFacing, compOut);
+            float[] flatLast = normalize(new float[]{lastCompFacing[0] - compOut[0] * kl, lastCompFacing[1] - compOut[1] * kl, lastCompFacing[2] - compOut[2] * kl});
+            if (dot(flatWant, flatWant) > 1e-8f) {
+                float[] fw = normalize(flatWant);
+                float[] mix = add(scale(flatLast, 0.85f), scale(fw, 0.15f));
+                compFacing = dot(mix, mix) > 1e-6f ? normalize(mix) : fw;
+            } else compFacing = flatLast;
+        }
+        lastCompFacing = compFacing;
 
         // AutoKernel(XNU-40)-Claude: your heart follows the CPU, the companion's the GPU (or what /pulse chose): the
         // busier, the faster (about 50 to 160 a minute) and brighter it beats, flickering when the reading jumps
@@ -88032,7 +97284,7 @@ public class SphereRenderer
 
         figureFade = spawnFade(since, SPAWN_PLAYER);
         figureShoes = 0x5A3A26;   // AutoKernel(XNU-40)-Claude: you wear shoes
-        figureTalk = 0f; figureThinking = false; figureSeed = 1;
+        figureTalk = 0f; figureThinking = false; figureSeed = 1; figureBrow = false;
         figureMark = ""; figureCloud = false;   // AutoKernel(XNU-40)-Claude: you're a player: no mark
         figurePose = world.playerPose; figureLook = world.playerLook; figureLookAt = null;   // AutoKernel(XNU-40)-Claude
         figureModel = modelOf("player"); figureArmour = world.armoured.contains("player"); figureKey = "player";   // AutoKernel(XNU-40)-Claude
@@ -88053,6 +97305,7 @@ public class SphereRenderer
         else   // AutoKernel(XNU-40)-Claude: not drawn (first person), but posed, so your hands touch and your cloth moves
             addFigure(new java.util.ArrayList<>(), you, youOut, youFacing, world.playerHeightFeet, 0xD8A989, world.hairColorRGB, 0x2F6F8F, 0x2B2F3A,
                     yourHeart, SidePanels.COL_HYB, world.skeletonMode, new java.util.ArrayList<>(), cam, fwd, right, up, tanFOV, aspect, panelW, panelH, g);
+        final int keepParts = parts.size(), keepBones = bones.size();   // AutoKernel(XNU-44)-Claude: you, for inside the CoreOrb
         figureShoes = -1;
         figureSeed = 2;   // AutoKernel(XNU-40)-Claude: the companion is the AI's body: it talks and thinks
         figureMark = world.companionMark; figureWord = world.tattooWord(figureMark, "", true);
@@ -88061,6 +97314,7 @@ public class SphereRenderer
         figureModel = modelOf("companion"); figureArmour = world.armoured.contains("companion"); figureKey = "companion";   // AutoKernel(XNU-40)-Claude
         figureLookAt = new float[]{you[0] + youOut[0] * world.playerHeightFeet * 0.93f, you[1] + youOut[1] * world.playerHeightFeet * 0.93f, you[2] + youOut[2] * world.playerHeightFeet * 0.93f};
         figureThinking = world.aiThinking;
+        figureBrow = now() < world.companionPose.browUntil;   // AutoKernel(XNU-43)-Claude
         figureTalk = now() < world.aiTalkUntilMs ? (float)(now() % 100000L) / 1000f : 0f;
         figureBlink = blinking("companion", comp, compOut, world.avatarHeightFeet,
                 figureThinking ? add(compFacing, scale(compOut, 0.35f)) : compFacing, world, blinkTargets);
@@ -88116,6 +97370,7 @@ public class SphereRenderer
                 float hh = world.playerHeightFeet * b.size;
                 if (cameraInside(cam, b.pos, bo, hh)) continue;
                 figureSeed = 3 + world.beings.indexOf(b); figureThinking = joinedId != null && world.modelThinking.contains(joinedId);   // AutoKernel(XNU-40)-Claude
+                figureBrow = now < b.pose.browUntil;   // AutoKernel(XNU-43)-Claude
                 figureMark = b.mark; figureWord = world.tattooWord(b.mark, b.role, false);
                 figureCloud = "brain".equals(b.role) && WorldState.isCloudModel(world.brainModelLabel);
                 figurePose = b.pose; figureLook = b.look;   // AutoKernel(XNU-40)-Claude
@@ -88201,7 +97456,7 @@ public class SphereRenderer
             }
             if (cameraInside(cam, pp, po, ph)) continue;
             String id = e.label != null && e.label.startsWith("Peer-") ? e.label.substring(5) : String.valueOf(e.label);
-            figureFade = 1f; figureMark = ""; figureCloud = false; figureTalk = 0f; figureThinking = false; figureShoes = 0x3A3A44;
+            figureFade = 1f; figureMark = ""; figureCloud = false; figureTalk = 0f; figureThinking = false; figureShoes = 0x3A3A44; figureBrow = false;
             figurePose = peerPoses.computeIfAbsent(e.label, k0 -> new WorldState.Pose()); figureLook = null; figureLookAt = null; figureModel = modelOf("peer:" + id); figureArmour = false; figureKey = "peer:" + id;   // AutoKernel(XNU-40)-Claude
             figureBlink = blinking("peer:" + e.label, pp, po, ph, pf, world, blinkTargets);
             addFigure(parts, pp, po, pf, ph, 0xC99A78, 0x2A2420, 0x3F6F4F, 0x2B2F3A, 0.4f, new Color(80, 200, 140),
@@ -88233,6 +97488,11 @@ public class SphereRenderer
             if (hb != null && ha != null) wave(bones, hb, ha, thread, amp, 0.0, cam, fwd, right, up, tanFOV, aspect, panelW, panelH, g);
             if (hb != null && hbb != null) wave(bones, hb, hbb, thread, amp, 0.33, cam, fwd, right, up, tanFOV, aspect, panelW, panelH, g);
             if (ha != null && hbb != null) wave(bones, ha, hbb, thread, amp, 0.66, cam, fwd, right, up, tanFOV, aspect, panelW, panelH, g);
+        }
+        if (world.insideCore) {   // AutoKernel(XNU-44)-Claude: inside the CoreOrb nothing outside it can be seen (it isn't see-through)
+            parts.subList(keepParts, parts.size()).clear(); bones.subList(keepBones, bones.size()).clear();
+            labels.clear(); labels0.clear();
+            addGridOrbs(parts, labels0, world, cam, fwd, right, up, tanFOV, aspect, panelW, panelH, g);
         }
         if (sceneExtras != null) {   // AutoKernel(XNU-40)-Claude: the hotbar's things, in depth with the figures
             try { for (Object[] e : sceneExtras.apply(g)) parts.add(new Part((Float) e[0], (Runnable) e[1])); } catch (Exception ignored) { }
@@ -88354,7 +97614,7 @@ public class SphereRenderer
         if (held != null) {
             float hd = Math.max(0.3f, dot(sub(HA[figurePose.heldSide == 0 ? 0 : 1], cam), fwd));
             float gap = 2f * (2f * hd * tanFOV / panelH);                     // two pixels, where the hand is
-            float handSkin = mesh != null ? mesh.handR * h : dia[3] * 0.5f, r = held.kind.equals("dirt-orb") ? 0.3625f * held.scale : 0.2f * held.scale;
+            float handSkin = mesh != null ? mesh.handR * h : dia[3] * 0.5f, r = (held.kind.equals("dirt-orb") || held.kind.equals("grass-orb")) ? 0.3625f * held.scale : 0.2f * held.scale;
             int hs = figurePose.heldSide == 0 ? 0 : 1;   // whichever hand holds it
             float[] palm = pa.at(SEG_HAND, hs, new float[]{0.42f, hs == 1 ? 0.165f : -0.165f, 0.02f});
             float[] c = vadd(palm, vscale(out, handSkin + gap + r));
@@ -89318,7 +98578,7 @@ public class SphereRenderer
         float[] pL = sp.apply(new float[]{0.94f + lookUp, -0.026f + lookSide, 0.07f}), pR = sp.apply(new float[]{0.94f + lookUp, 0.026f + lookSide, 0.07f});
         float[] nTop = sp.apply(new float[]{0.932f, 0f, 0.072f}), nTip = sp.apply(new float[]{0.912f, 0f, 0.081f}), nL = sp.apply(new float[]{0.908f, -0.009f, 0.074f}), nR = sp.apply(new float[]{0.908f, 0.009f, 0.074f});
         float[] mC = sp.apply(new float[]{0.888f, thinking ? 0.006f : 0f, 0.07f}), mL = sp.apply(new float[]{0.89f, -0.019f, 0.066f}), mR = sp.apply(new float[]{0.89f, 0.019f, 0.066f});
-        float[] bL = sp.apply(new float[]{0.958f, -0.026f, 0.066f}), bR = sp.apply(new float[]{0.958f + (thinking ? 0.008f : 0f), 0.026f, 0.066f});
+        float[] bL = sp.apply(new float[]{0.958f, -0.026f, 0.066f}), bR = sp.apply(new float[]{0.958f + (thinking || figureBrow ? 0.008f : 0f), 0.026f, 0.066f});
         float[] dots = sp.apply(new float[]{1.05f, 0.09f, 0.02f});
         if (eL == null || eR == null || pL == null || pR == null || nTop == null || nTip == null || nL == null || nR == null || mC == null || mL == null || mR == null) return;
         final float alpha = Math.min(1f, (facing - 0.15f) / 0.25f) * figureFade;
@@ -91034,6 +100294,15 @@ public class WorldState
     public float avatarLatDeg   = 0.0f;
     public float avatarAngleDeg = 15.0f;
     public float[] avatarPos = {1f, 0f, 0f};
+    // AutoKernel(XNU-44)-Claude: the companion (the assistant) follows you only after "follow me" (until "stop following"),
+    // and turns to face you only after "watch me" (until "stop watching"); otherwise it stays where it is, and with a model
+    // connected it wanders and faces what its model is interested in (companionInterest, from [FACE: ...] or what it talks
+    // about; companionInterestAt is where that is now)
+    public volatile boolean companionFollows = false, companionWatches = false, companionPlaced = false;
+    public volatile float[] companionGoal = null, companionInterestAt = null;
+    public volatile String companionInterest = "";
+    public volatile boolean insideCore = false;   // AutoKernel(XNU-44)-Claude: fallen into the CoreOrb (13 seconds)
+    public volatile long insideCoreUntilMs = 0L;
 
     public float AGABHeadYaw = 0f;
     public float AGABHeadPitch = 0f;
@@ -91235,6 +100504,11 @@ public class WorldState
         public final float[] twist = new float[2], twistT = new float[2];   // AutoKernel(XNU-40)-Claude: the wrist's turn about the forearm
         public volatile int heldSide = 1;                                  // AutoKernel(XNU-40)-Claude: which hand holds (1 right, 0 left)   // AutoKernel(XNU-40)-Claude: in a theatre seat with popcorn (pretending to watch a fight)
         public volatile Prop held = null;
+        // AutoKernel(XNU-43)-Claude: a gesture in play (smile, nod, wave...), when it began and ends, and the targets it
+        // borrowed (put back when it ends); browUntil lifts one brow, as thinking does
+        public volatile String gesture = "";
+        public volatile long gestureFrom = 0L, gestureUntil = 0L, browUntil = 0L;
+        public float[] gestureSaved = null;
         public void rest() {
             headYawT = headPitchT = crouchT = sitT = 0f; lookAtPlayer = false; faceTo = null; seatFacing = null;
             for (int i = 0; i < 2; i++) { armPitchT[i] = armOutT[i] = elbowT[i] = wristT[i] = reachAmtT[i] = 0f; }
@@ -91275,7 +100549,7 @@ public class WorldState
             float[] c = p.where(coreR), n = p.upDir();
             float[] d = {at[0] - c[0], at[1] - c[1], at[2] - c[2]};
             float lvl = d[0] * n[0] + d[1] * n[1] + d[2] * n[2];
-            boolean orb = p.kind.equals("dirt-orb"), table = p.kind.equals("reference-table");
+            boolean orb = p.kind.equals("dirt-orb") || p.kind.equals("grass-orb"), table = p.kind.equals("reference-table");
             float top = orb ? 0.725f * s : table ? 1.71f * s : 3f * s;
             if (lvl < -1.5f || lvl > top) continue;   // above it or below it: no meeting
             d = new float[]{d[0] - n[0] * lvl, d[1] - n[1] * lvl, d[2] - n[2] * lvl};
@@ -91489,7 +100763,8 @@ public class WorldState
         float ql = (float)Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]);
         return new float[]{q[0] / ql * r, q[1] / ql * r, q[2] / ql * r};
     }
-    public volatile String bumpedInto = null;   // who you last met and couldn't move
+    public volatile String bumpedInto = null;
+    public volatile long madeMs = 0L;   // AutoKernel(XNU-43)-Claude: when /make last made something (figures react)   // who you last met and couldn't move
     /** You (on the ground) against the other bodies: stopped where your skin, plus two pixels, meets theirs; a player who
      *  lets themselves be moved is moved instead. Returns where you end up, or null if nothing's in the way. */
     public float[] blockBodies(float[] me, float[] was, float myR)
@@ -96454,27 +105729,38 @@ public class ImageViewer
         return new File(configured).getAbsoluteFile();
     }
 
-    private File imageIntakeDirectory(boolean currentTopicViewer)
+    private File externalAitechDgapiDirectory()
     {
-        // Default: Current Topic is external and Training Data is internal.
-        boolean external = currentTopicViewer != state.swapImageIntakeRoutes;
-        if (external)
-            return new File(externalAitechDirectory(), "session.noq/dgapi/input/images");
+        String configured = System.getenv("AITECH_EXT_DGAPI_DIR");
+        if (configured == null || configured.isBlank())
+            configured = new File(externalAitechDirectory(), "dgapi").getPath();
+        return new File(configured).getAbsoluteFile();
+    }
 
+    private File internalAitechDgapiDirectory()
+    {
         File sessionDir = state.sessionDirectories.get(state.currentSession);
         if (sessionDir == null) sessionDir = state.aiHomeDirectory;
-        return new File(sessionDir, "dgapi/input/images");
+        return new File(sessionDir, "dgapi");
+    }
+
+    private File imageIntakeDirectory(boolean currentTopicViewer)
+    {
+        // AutoKernel's current AItech topology uses <external>/dgapi/images
+        // and <session.noq>/dgapi/images; do not recreate the superseded
+        // nested input-images layout here.
+        boolean external = currentTopicViewer != state.swapImageIntakeRoutes;
+        if (external)
+            return new File(externalAitechDgapiDirectory(), "images");
+        return new File(internalAitechDgapiDirectory(), "images");
     }
 
     private File imageIntakeRequestDirectory(boolean currentTopicViewer)
     {
         boolean external = currentTopicViewer != state.swapImageIntakeRoutes;
         if (external)
-            return new File(externalAitechDirectory(), "session.noq/dgapi/intake");
-
-        File sessionDir = state.sessionDirectories.get(state.currentSession);
-        if (sessionDir == null) sessionDir = state.aiHomeDirectory;
-        return new File(sessionDir, "dgapi/intake");
+            return new File(externalAitechDgapiDirectory(), "intake");
+        return new File(internalAitechDgapiDirectory(), "intake");
     }
 
     private void acceptDroppedImage(File source, boolean currentTopicViewer)throws IOException
@@ -96482,11 +105768,15 @@ public class ImageViewer
         File inputDir=imageIntakeDirectory(currentTopicViewer);inputDir.mkdirs();
         File dest=new File(inputDir,source.getName());if(dest.exists())dest=new File(inputDir,System.currentTimeMillis()+"-"+source.getName());
         Files.copy(source.toPath(),dest.toPath());renderStoredImage(dest.getAbsolutePath());
-        File reqDir=imageIntakeRequestDirectory(currentTopicViewer);reqDir.mkdirs();File req=new File(reqDir,"image_reverse_translate.request");
-        String body="SOURCE=USER_DROP\nIMAGE="+dest.getAbsolutePath()+"\nREQUEST=reverse_translate_image_to_text\nRETURN_ROUTE=ORCHESTRATOR\n";
-        Files.writeString(req.toPath(),body,java.nio.charset.StandardCharsets.UTF_8);
-        String route = currentTopicViewer != state.swapImageIntakeRoutes ? "EXTERNAL_CURRENT_TOPIC" : "INTERNAL_TRAINING";
-        if(state.chatHistory!=null)state.chatHistory.appendSystem("IMAGE_INPUT ["+route+"]: displayed + copied to "+dest.getAbsolutePath()+"; intake request queued.");
+        boolean external = currentTopicViewer != state.swapImageIntakeRoutes;
+        if (external) {
+            File reqDir=imageIntakeRequestDirectory(true);reqDir.mkdirs();
+            File req=new File(reqDir,"image_reverse_translate.request");
+            String body="SOURCE=USER_DROP\nIMAGE="+dest.getAbsolutePath()+"\nREQUEST=reverse_translate_image_to_text\nRETURN_ROUTE=ORCHESTRATOR\n";
+            Files.writeString(req.toPath(),body,java.nio.charset.StandardCharsets.UTF_8);
+        }
+        String route = external ? "EXTERNAL_CURRENT_TOPIC" : "INTERNAL_TRAINING_AS_IS";
+        if(state.chatHistory!=null)state.chatHistory.appendSystem("IMAGE_INPUT ["+route+"]: displayed + copied to "+dest.getAbsolutePath()+ (external ? "; reverse-translation request queued." : "; direct training intake recorded."));
     }
     private void pollGeneratedMedia()
     {
@@ -97367,8 +106657,16 @@ public class ImageViewer
         String action   = state.avatarAction != null
                 ? state.avatarAction.toUpperCase() : "IDLE";
         if ("IDLE".equals(action)) action = deriveRuntimeAvatarAction();
+        // AutoKernel(XNU-43)-Claude: a gesture ([ACTION] SMILE, WAVE, NOD...) is a moment: after a few seconds the figure
+        // goes back to what the AI is doing. image.xtx can still map any action to any pose; a gesture's own name is
+        // its pose when it doesn't.
+        if (!action.equals(gestureAction)) { gestureAction = action; gestureSince = System.currentTimeMillis(); }
+        if (GESTURE_POSES.contains(action.toLowerCase()) && System.currentTimeMillis() - gestureSince > 4500L) {
+            state.avatarAction = "IDLE";
+            action = deriveRuntimeAvatarAction();
+        }
         String actionKey = "ACTION_" + action;
-        String pose     = xtxString(actionKey, "stand");
+        String pose     = xtxString(actionKey, GESTURE_POSES.contains(action.toLowerCase()) ? action.toLowerCase() : "stand");
 
         // ── STATUS LABEL (top) ────────────────────────────────────────────────
         g.setFont(new Font("Monospaced", Font.BOLD, 9));
@@ -97447,6 +106745,121 @@ public class ImageViewer
                 g.drawLine(cx + headR + legLen / 2, seatY, cx + headR + legLen / 2, footY);
                 g.drawLine(cx, elbowY, cx - armLen, elbowY + 14);
                 g.drawLine(cx, elbowY, cx + armLen, elbowY + 14);
+                break;
+            }
+            // AutoKernel(XNU-43)-Claude: the built-in gestures (a story seed adds its own words for them)
+            case "smile": case "nod": case "shake_head": case "raise_eyebrow": case "glare": case "stare": case "think":
+            {
+                boolean lean = pose.equals("glare") || pose.equals("stare");
+                g.drawLine(cx, hipY, cx - (int)(legLen * (lean ? 0.25f : 0.12f)), footY);
+                g.drawLine(cx, hipY, cx + (int)(legLen * (lean ? 0.25f : 0.12f)), footY);
+                if (pose.equals("think")) {
+                    g.drawLine(cx, elbowY, cx + (int)(armLen * 0.7f), neckY + headR);
+                    g.drawLine(cx, elbowY, cx - armLen, elbowY + 12);
+                } else {
+                    g.drawLine(cx, elbowY, cx - armLen, elbowY + (lean ? 4 : 16));
+                    g.drawLine(cx, elbowY, cx + armLen, elbowY + (lean ? 4 : 16));
+                }
+                float t = (float)(System.currentTimeMillis() % 100000L) / 1000f;
+                if (pose.equals("smile") || pose.equals("nod"))
+                    g.drawArc(cx - headR / 3, headCY + headR / 6, headR * 2 / 3, headR / 3, 180, 180);
+                if (pose.equals("nod")) {   // motion marks above the head
+                    int dy = (int)(Math.abs(Math.sin(t * 7)) * 4);
+                    g.drawLine(cx - 3, top - 4 - dy, cx - 3, top - 9 - dy);
+                    g.drawLine(cx + 3, top - 4 - dy, cx + 3, top - 9 - dy);
+                }
+                if (pose.equals("shake_head")) {
+                    int dx = (int)(Math.sin(t * 9) * 3);
+                    g.drawArc(cx - headR - 8 + dx, headCY - 5, 6, 10, 90, 180);
+                    g.drawArc(cx + headR + 2 + dx, headCY - 5, 6, 10, -90, 180);
+                }
+                int bx = headR / 3, by = headCY - headR / 4 - 5;
+                if (pose.equals("raise_eyebrow") || pose.equals("think")) {
+                    g.drawLine(cx - bx - 3, by, cx - bx + 3, by);
+                    g.drawLine(cx + bx - 3, by - 4, cx + bx + 3, by - 6);
+                }
+                if (pose.equals("glare")) {
+                    g.drawLine(cx - bx - 3, by - 2, cx - bx + 3, by + 1);
+                    g.drawLine(cx + bx - 3, by + 1, cx + bx + 3, by - 2);
+                }
+                break;
+            }
+            case "laugh": case "wave": case "salute": case "shrug": case "point": case "sigh": case "jump": case "pat": case "hug":
+            {
+                float t = (float)(System.currentTimeMillis() % 100000L) / 1000f;
+                if (pose.equals("jump")) {   // knees bent, ready to spring
+                    int knee = hipY + (int)(legLen * 0.45f);
+                    g.drawLine(cx, hipY, cx - (int)(legLen * 0.3f), knee);
+                    g.drawLine(cx - (int)(legLen * 0.3f), knee, cx - (int)(legLen * 0.12f), footY - (int)(legLen * 0.1f));
+                    g.drawLine(cx, hipY, cx + (int)(legLen * 0.3f), knee);
+                    g.drawLine(cx + (int)(legLen * 0.3f), knee, cx + (int)(legLen * 0.12f), footY - (int)(legLen * 0.1f));
+                } else {
+                    g.drawLine(cx, hipY, cx - (int)(legLen * 0.12f), footY);
+                    g.drawLine(cx, hipY, cx + (int)(legLen * 0.12f), footY);
+                }
+                switch (pose) {
+                    case "laugh": {
+                        int bob = (int)(Math.sin(t * 14) * 3);
+                        g.drawLine(cx, elbowY, cx - (int)(armLen * 0.8f), elbowY - (int)(armLen * 0.2f) + bob);
+                        g.drawLine(cx, elbowY, cx + (int)(armLen * 0.8f), elbowY - (int)(armLen * 0.2f) + bob);
+                        g.fillOval(cx - headR / 5, headCY + headR / 4, headR * 2 / 5, headR / 3);
+                        break;
+                    }
+                    case "wave": {
+                        int ex = cx + (int)(armLen * 0.5f), ey = neckY - (int)(armLen * 0.2f);
+                        g.drawLine(cx, elbowY, ex, ey);
+                        g.drawLine(ex, ey, ex + (int)(Math.sin(t * 8) * armLen * 0.3f), ey - (int)(armLen * 0.45f));
+                        g.drawLine(cx, elbowY, cx - armLen, elbowY + 16);
+                        g.drawArc(cx - headR / 3, headCY + headR / 6, headR * 2 / 3, headR / 3, 180, 180);
+                        break;
+                    }
+                    case "salute": {
+                        int ex = cx + (int)(armLen * 0.6f), ey = neckY;
+                        g.drawLine(cx, elbowY, ex, ey);
+                        g.drawLine(ex, ey, cx + headR / 2, headCY - headR / 2);
+                        g.drawLine(cx, elbowY, cx - armLen, elbowY + 16);
+                        break;
+                    }
+                    case "shrug": {
+                        for (int sgn = -1; sgn <= 1; sgn += 2) {
+                            int ex = cx + sgn * (int)(armLen * 0.5f), ey = elbowY + 6;
+                            g.drawLine(cx, elbowY, ex, ey);
+                            g.drawLine(ex, ey, cx + sgn * (int)(armLen * 0.8f), elbowY - (int)(armLen * 0.35f));
+                        }
+                        g.drawLine(cx - headR / 4, headCY + headR / 3, cx + headR / 4, headCY + headR / 3);
+                        break;
+                    }
+                    case "point": {
+                        g.drawLine(cx, elbowY, cx + (int)(armLen * 1.15f), elbowY - 4);
+                        g.drawLine(cx + (int)(armLen * 1.15f), elbowY - 4, cx + (int)(armLen * 1.15f) + 5, elbowY - 6);
+                        g.drawLine(cx, elbowY, cx - armLen, elbowY + 16);
+                        break;
+                    }
+                    case "sigh": {   // arms hanging, a breath going out
+                        g.drawLine(cx, elbowY, cx - (int)(armLen * 0.35f), elbowY + (int)(armLen * 0.95f));
+                        g.drawLine(cx, elbowY, cx + (int)(armLen * 0.35f), elbowY + (int)(armLen * 0.95f));
+                        int px = cx + headR + 3 + (int)((t * 6) % 6);
+                        g.drawArc(px, headCY + headR / 4, 6, 4, 0, 180);
+                        break;
+                    }
+                    case "jump": {
+                        g.drawLine(cx, elbowY, cx - (int)(armLen * 0.7f), neckY - (int)(armLen * 0.5f));
+                        g.drawLine(cx, elbowY, cx + (int)(armLen * 0.7f), neckY - (int)(armLen * 0.5f));
+                        break;
+                    }
+                    case "pat": {
+                        int hx = cx + (int)(armLen * 0.95f), hy = elbowY - (int)(Math.abs(Math.sin(t * 9)) * 4);
+                        g.drawLine(cx, elbowY, hx, hy);
+                        g.drawLine(hx - 3, hy, hx + 5, hy);
+                        g.drawLine(cx, elbowY, cx - armLen, elbowY + 16);
+                        break;
+                    }
+                    default: {   // hug: both arms forward, around
+                        g.drawArc(cx - armLen, elbowY - armLen / 3, armLen * 2, armLen, 200, 140);
+                        g.drawArc(cx - headR / 3, headCY + headR / 6, headR * 2 / 3, headR / 3, 180, 180);
+                        break;
+                    }
+                }
                 break;
             }
             default: // stand
@@ -97665,6 +107078,13 @@ public class ImageViewer
         }
         return s;
     }
+
+    // AutoKernel(XNU-43)-Claude: the gestures the figure knows itself (no image.xtx entry needed), and the moment one began
+    private static final java.util.Set<String> GESTURE_POSES = java.util.Set.of(
+            "smile", "laugh", "wave", "nod", "shake_head", "raise_eyebrow", "salute", "shrug", "point",
+            "glare", "stare", "sigh", "jump", "pat", "hug", "think");
+    private String gestureAction = "";
+    private long gestureSince = 0L;
 
     // ── IMAGE.XTX DIRECTIVES ──────────────────────────────────────────────────
     // Hot-reload: re-parses on modification time change.
