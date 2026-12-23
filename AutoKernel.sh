@@ -104,6 +104,47 @@ exit /b 1
 # AUTOKERNEL CHANGELOG
 # ============================================================================
 #
+# AutoKernel-v0.2.01(34)-Claude
+#   Talked with Claude at Derek's request; 1 main topic: option 40's home question. Linux only; macOS and Windows keep
+#   (XNU-40)'s question.
+#   1) (XNU-48) [GODDESSMATRIX HOME] Derek: "in GoddessMatrix Developer Portal, it should be asking about GoddessMatrix
+#   home, rather than AutoKernel home." Option 40 > 1 asked for the AI workspace. It now asks for the folder
+#   GoddessMatrix.java and the build live in (goddessmatrix_root), keeps the answer even before the sources are there, and
+#   offers to generate them. The answer is saved in the AI
+#   workspace's settings and in AutoKernel's own: AItech's GoddessMatrix map reads the second, so with two different
+#   folders the map used to be empty (NOT_MATERIALIZED). Under sudo, a GoddessMatrix home inside the user's home folder
+#   belongs to the user, like AutoKernel's own folders in (XNU-47). Not run: a Mac.
+#   2) (XNU-49) [AI TOOLS AND MODELS FOLDER IN AITECH] The folder option 40 > 1 used to change. Derek: it "can instead be
+#   added to the AItech menu under option 5". AItech's option 5 on Linux is a short menu: 1 (or Enter) the drag & drop
+#   assistant, 2 the folder. It is kept as goddessmatrix_home in AutoKernel's settings; option 39 offers it as the
+#   default, option 40 uses it as soon as AItech closes, and the GoddessMatrix home goes along unchanged. Files already in
+#   the old folder aren't moved. AITECH_VERSION/REVISION left for the maintainer.
+#
+# AutoKernel-v0.2.01(33)-Claude
+#   Talked with Claude at Derek's request; 1 main topic: Linux runs from the folder it was set up in again. Linux only;
+#   macOS and Windows code is unchanged.
+#   1) (XNU-47) [LINUX FOLDER, OWNERSHIP, CHROOT STEPS] Derek: "without effecting macOS functionality, it needs to not
+#   use the root folder as default, and use the folder that was set at first run", and "the way this version [v0.2.01(00)]
+#   determines the folder to run from is correct for linux operation". Causes: the first-start move (XNU-40) went to
+#   $HOME/AI, which is /root/AI under sudo; and any "sudo bash AutoKernel.sh" could count as a double click, because sudo
+#   itself starts at the same moment as AutoKernel. On Linux AutoKernel no longer moves itself: its folder is the one
+#   AutoKernel.sh is in (links followed; read-only media still asks). A sudo start is judged by the shell it was typed in.
+#   $PATH, the GoddessMatrix menu entry and "~" in Relocate/Clone use the real user's home under sudo.
+#   Derek: "the last time I ran AutoKernel it set all the files and folders it generated to root owned": under sudo, what
+#   it makes in its own folders is given back to the user at start, at each main menu and on exit (never Linux roots,
+#   OSDev, mounts or set-uid files; only when the folder is inside the user's home).
+#   Derek: "scan for any other features that went missing which this version had ... add them back in for the linux side":
+#   18: any folder (its parents are made), making the root by hand in a root shell, hosts and resolv.conf copied in.
+#   19: resolv.conf in the chroot, extra mounts (/boot, /boot/efi ...), a root shell, and entering the chroot at the end.
+#   27 and 29: any folder can be typed, with the configured root as the default. 29 releases the extra mounts too and
+#   refuses the system's own /. Menu row 18-20 lines up again. NOT restored: 18's /etc/fstab entries (removed on purpose;
+#   its lines weren't valid fstab entries).
+#   From reading what depends on these parts: the give-back leaves alone the same marked roots the AI's training and maps
+#   skip; 29 keeps its record until every mount is released, which -u relies on; Relocate/Clone refuse while mounts are
+#   active inside AutoKernel's folder (they could have moved files out of the real /dev). The three mount checks now
+#   also work for folders with a space in the name (awk -v turned the mount list's \040 back into a space).
+#   Not run: a Mac, or a real chroot on hardware.
+#
 # AutoKernel-v0.2.01(32)-Claude
 #   Talked with Claude at Derek's request; 1 main topic, continuing (31): the back wall.
 #   1) (XNU-46) [A GRAY BACK WALL] Derek: "the back square wall behind the AIbox text can be colored with a gray hue.
@@ -3464,7 +3505,8 @@ AK_GM_LAUNCHER_CS
 # AutoKernel(XNU-40)-Claude: Linux, option 32: AutoKernel on the PATH (a link in /bin or /sbin, or its folder added to
 # $PATH in the shell's start-up files), and the GoddessMatrix GUI in the system menu.
 ak_linux_add_to_path() {
-    local choice target rc line added=0
+    local choice target rc line added=0 home
+    home="$(ak_user_home_of)"   # AutoKernel(XNU-47)-Claude: the user's home, also under sudo
     echo ""
     echo "1) Link it into /bin as 'autokernel' (sudo asks for your password)"
     echo "2) Link it into /sbin as 'autokernel' (sudo asks for your password)"
@@ -3478,10 +3520,11 @@ ak_linux_add_to_path() {
             ;;
         3)
             line="export PATH=\"\$PATH:$AUTOKERNEL_DIR\"   # AutoKernel(XNU-40): AutoKernel on the PATH"
-            for rc in "$HOME/.bashrc" "$HOME/.profile" ${ZSH_VERSION:+"$HOME/.zshrc"}; do
-                [[ -f "$rc" || "$rc" == "$HOME/.profile" ]] || continue
+            for rc in "$home/.bashrc" "$home/.profile" ${ZSH_VERSION:+"$home/.zshrc"}; do
+                [[ -f "$rc" || "$rc" == "$home/.profile" ]] || continue
                 grep -Fq "$AUTOKERNEL_DIR\"   # AutoKernel(XNU-40)" "$rc" 2>/dev/null && continue
                 printf '\n%s\n' "$line" >> "$rc" && echo "Added to $rc" && added=1
+                ak_under_sudo && chown "$SUDO_USER": "$rc" 2>/dev/null
             done
             (( added )) && echo "Open a new terminal, then run $(basename "$AUTOKERNEL_PATH") from anywhere." || echo "It's already on the PATH."
             ;;
@@ -3490,7 +3533,9 @@ ak_linux_add_to_path() {
 }
 ak_linux_install_gui_menu() {
     local launcher="$AUTOKERNEL_DIR/AutoDev/GoddessMatrix" apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications" desk
-    mkdir -p "$AUTOKERNEL_DIR/AutoDev" "$apps" || return 1
+    ak_under_sudo && apps="$(ak_user_home_of)/.local/share/applications"   # AutoKernel(XNU-47)-Claude
+    mkdir -p "$AUTOKERNEL_DIR/AutoDev" || return 1
+    ak_run_as_user mkdir -p "$apps" || return 1
     ak_gui_launcher_script "$(basename "$AUTOKERNEL_PATH")" | ak_write_if_changed "$launcher" 755
     desk="$apps/GoddessMatrix.desktop"
     cat > "$desk" <<AK_GM_DESKTOP
@@ -3504,7 +3549,8 @@ Terminal=false
 Categories=Development;Game;
 AK_GM_DESKTOP
     chmod +x "$desk" 2>/dev/null || true
-    command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$apps" >/dev/null 2>&1 || true
+    ak_under_sudo && chown "$SUDO_USER": "$desk" "$launcher" 2>/dev/null
+    command -v update-desktop-database >/dev/null 2>&1 && ak_run_as_user update-desktop-database "$apps" >/dev/null 2>&1 || true
     echo "GoddessMatrix is in the system menu ($desk)."
     [[ -f "$(ak_built_jar)" ]] || echo "Until its jar is built (option 40 > 4 or 6), it opens AutoKernel at option 40."
 }
@@ -4273,19 +4319,28 @@ ak_etime_secs() {   # PID -> how many seconds it has been running
     echo $(( 10#$d * 86400 + 10#$h * 3600 + 10#$m * 60 + 10#$s ))
 }
 ak_started_by_double_click() {
-    local pcomm page mine
+    local pcomm page mine from="$PPID" me="$$" hop
     [[ "${AUTOKERNEL_DESKTOP_LAUNCH:-0}" == 1 ]] && return 0
     [[ "${AUTOKERNEL_IN_TERMINAL:-0}" == 1 || -n "${AK_RESTARTED_AFTER_GUI_EXIT:-}${AK_GUI_EXIT_NOTICE:-}" ]] && return 1
     [[ -n "${GODDESS_MATRIX_EMBEDDED_TERMINAL:-}" && "${GODDESS_MATRIX_EMBEDDED_TERMINAL}" != 0 ]] && return 1
     [[ -n "${SSH_CONNECTION:-}${SSH_TTY:-}" ]] && return 1
     [[ -t 0 && -t 1 ]] || return 1
-    pcomm="$(ps -o comm= -p "$PPID" 2>/dev/null)"; pcomm="${pcomm##*/}"; pcomm="${pcomm#-}"
+    # AutoKernel(XNU-47)-Claude: Linux: sudo starts together with AutoKernel, so look past it to the shell it was typed in.
+    if [[ "$(uname -s 2>/dev/null)" == Linux ]]; then
+        for hop in 1 2 3 4; do
+            pcomm="$(ps -o comm= -p "$from" 2>/dev/null)"
+            [[ "${pcomm##*/}" == sudo || "${pcomm##*/}" == doas ]] || break
+            me="$from"; from="$(ps -o ppid= -p "$from" 2>/dev/null | tr -d ' ')"
+            [[ -n "$from" ]] || return 1
+        done
+    fi
+    pcomm="$(ps -o comm= -p "$from" 2>/dev/null)"; pcomm="${pcomm##*/}"; pcomm="${pcomm#-}"
     case "$pcomm" in   # started by the terminal emulator or file manager itself
         gnome-terminal*|konsole|xfce4-terminal|x-terminal-emul*|xterm|kitty|alacritty|tilix|terminator|lxterminal|\
         mate-terminal|qterminal|wezterm*|foot|nautilus|nemo|dolphin|thunar|caja|pcmanfm*) return 0 ;;
     esac
-    page="$(ak_etime_secs "$PPID")" || return 1
-    mine="$(ak_etime_secs "$$")" || return 1
+    page="$(ak_etime_secs "$from")" || return 1
+    mine="$(ak_etime_secs "$me")" || return 1
     (( page - mine <= 3 ))   # the shell running AutoKernel started with it: a terminal opened for this run
 }
 # AutoKernel(XNU-40)-Claude: on Windows AutoKernel is AutoKernel.bat (cmd.exe runs its batch block, which hands the rest
@@ -4331,6 +4386,7 @@ unset AUTOKERNEL_DESKTOP_LAUNCH
 ak_standard_folder() {   # DIR
     local d="${1%/}" h="${HOME%/}" x n
     [[ -n "$d" ]] || return 0
+    if [[ "$(uname -s 2>/dev/null)" == Linux ]]; then h="$(ak_user_home_of)"; h="${h%/}"; fi   # AutoKernel(XNU-47)-Claude: not /root under sudo
     case "$d" in
         "$h"|/|/Applications|/Users|/Users/Shared|/home|/tmp|/private/tmp|/var/tmp|/opt|/usr|/usr/*|/bin|/sbin|/etc|/var|        /Volumes|/mnt|/media|/c|/c/Users|/c/Windows|/c/Windows/*|"/c/Program Files"|"/c/Program Files/"*|"/c/Program Files (x86)"*) return 0 ;;
     esac
@@ -4348,6 +4404,9 @@ ak_standard_folder() {   # DIR
 
 ak_first_double_click_home() {
     local home_ai="${HOME:-}/AI" name dest stamp answer standard=0
+    # AutoKernel(XNU-47)-Claude: not on Linux. There AutoKernel's folder is the one AutoKernel.sh is in, as in v0.2.01(00);
+    # under sudo this moved it to /root/AI.
+    [[ "$(uname -s 2>/dev/null)" == Linux ]] && return 0
     [[ -n "${HOME:-}" ]] || return 0
     [[ -n "${GODDESS_MATRIX_EMBEDDED_TERMINAL:-}" && "${GODDESS_MATRIX_EMBEDDED_TERMINAL}" != 0 ]] && return 0
     [[ -w "$AUTOKERNEL_DIR" ]] || return 0   # read-only places (a disk image, a system folder) have their own handling
@@ -19241,9 +19300,53 @@ _autokernel_classify() {
     if [[ -f "$desk" ]] && grep -qF "Exec=$dir/" "$desk"; then AK_OUTSIDE+=("$desk"); fi
 }
 
+# AutoKernel(XNU-47)-Claude: Linux under sudo: what AutoKernel made as root in its own folders belongs to the user again. Only
+# when the workspace is inside the user's home. Left alone: Linux roots (debootstrap, mounted installations), OSDev,
+# other filesystems mounted inside, and set-uid/set-gid files.
+ak_linux_give_back() {
+    local ws="${1%/}" home d p
+    local -a dirs=() prune=()
+    [[ "$(uname -s 2>/dev/null)" == Linux ]] && ak_under_sudo || return 0
+    home="$(ak_user_home_of)"; home="${home%/}"
+    [[ -n "$ws" && -n "$home" && "$home" != /root && "$ws" == "$home"/?* ]] || return 0
+    for d in AutoDev AIDev LockDev session.noq GoddessMatrix dgapi Scrpt; do
+        [[ -d "$ws/$d" && ! -L "$ws/$d" ]] && dirs+=("$ws/$d")
+    done
+    for p in "$ws" "$ws/aicon.png" "${AUTOKERNEL_PATH:-}"; do
+        [[ -n "$p" && ! -L "$p" && -O "$p" ]] && [[ "$p" == "$ws" || "$p" == "$ws"/* ]] && chown "$SUDO_USER": "$p" 2>/dev/null
+    done
+    # AutoKernel(XNU-49)-Claude: an AI tools and models folder elsewhere in the user's home folder: the same folders in it
+    p="$(sed -n 's/^goddessmatrix_home=//p' "$ws/session.noq/config/subsystems.conf" 2>/dev/null | tail -n1)"
+    if [[ "$p" == "$home"/?* && "$p" != "$ws" && "$p" != *..* && ! -L "$p" ]]; then
+        for d in AutoDev AIDev LockDev session.noq dgapi; do
+            [[ -d "$p/$d" && ! -L "$p/$d" ]] && dirs+=("$p/$d")
+        done
+    fi
+    # AutoKernel(XNU-48)-Claude: a GoddessMatrix home elsewhere in the user's home folder too
+    p="$(sed -n 's/^goddessmatrix_root=//p' "$ws/session.noq/config/subsystems.conf" 2>/dev/null | tail -n1)"
+    [[ "$p" == "$home"/?* && "$p" != "$ws" && "$p" != "$ws"/* && "$p" != *..* && -f "$p/GoddessMatrix.java" && ! -L "$p" ]] && dirs+=("$p")
+    (( ${#dirs[@]} )) || return 0
+    prune=( -iname OSDev )
+    while IFS= read -r p; do   # anything mounted inside
+        p="$(printf '%b' "$p")"; [[ "$p" == "$ws"/?* ]] || continue
+        p="${p//\\/\\\\}"; p="${p//\*/\\*}"; p="${p//\?/\\?}"; p="${p//\[/\\[}"
+        prune+=( -o -path "$p" )
+    done < <(awk '{print $2}' /proc/self/mounts 2>/dev/null)
+    # a folder holding usr beside etc is a Linux root; so is one with the marker the AI's scans go by
+    while IFS= read -r -d '' p; do
+        if [[ "$p" == */usr ]]; then p="${p%/usr}"; [[ -e "$p/etc" ]] || continue; else p="${p%/*}"; fi
+        p="${p//\\/\\\\}"; p="${p//\*/\\*}"; p="${p//\?/\\?}"; p="${p//\[/\\[}"   # find -path takes a pattern
+        prune+=( -o -path "$p" )
+    done < <(find "${dirs[@]}" -xdev -maxdepth 6 \( -name usr -o -name .autokernel-debootstrap -o -name .autokernel-osdev-platform \) -print0 2>/dev/null)
+    find "${dirs[@]}" -xdev -type d \( "${prune[@]}" \) -prune -o -user 0 ! -perm /6000 \
+        -exec chown -h "$SUDO_USER": {} + 2>/dev/null || true
+    return 0
+}
+
 # Rewrites this folder's block in ~/.tmp/.autokernel-trashlist.
 autokernel_refresh_trashlist() {
     local dir="$1" e tmp
+    ak_linux_give_back "$dir"   # AutoKernel(XNU-47)-Claude
     _autokernel_state_file_init "$AK_TRASHLIST" \
         "AutoKernel trash list: what 'AutoKernel -u' would move to $AUTOKERNEL_TRASH_NAME right now (refreshed at boot, at every main menu and on exit)." || return 0
     autokernel_track_created "$dir"
@@ -19273,7 +19376,7 @@ autokernel_self_trash() {
     # AutoKernel(XNU-22)-Claude: with the host-side development target, /dev, /proc and /sys
     # can be bind-mounted inside this folder; never move live mounts into the trash.
     if [[ -f "$dir/.autokernel-mounts" ]] || { [[ -r /proc/self/mounts ]] &&
-         awk -v d="${dir// /\\040}/" 'index($2, d) == 1 { found = 1 } END { exit !found }' /proc/self/mounts; }; then
+         AK_MP="${dir// /\\040}/" awk 'index($2, ENVIRON["AK_MP"]) == 1 { found = 1 } END { exit !found }' /proc/self/mounts; }; then
         echo "[AutoKernel] Mounts are active inside $dir (for example a chroot's /dev, /proc and /sys)."
         echo "[AutoKernel] Release them first (Linux option 29), then run -u again."
         return 1
@@ -19744,7 +19847,7 @@ show_menu() {
     echo "| 9) Make Modules                 10) Modules Install              11) Install Kernel                |"
     echo "|12) Clean-up                     13) Automate Full Sequence       14) Do su cmd / enter root shell  |"
     echo "|15) Exit                         16) Show Build Directory         17) Bootloaders/GRUB/Multiboot    |"
-    echo "|18) Create/Configure Debootstrap  19) Activate Chroot or Mount      20) Search for and Select Packages|"
+    echo "|18) Create/Configure Debootstrap 19) Activate Chroot or Mount     20) Search for and Select Packages|"
     echo "|21) Distro Setup Utility         22) Search For and select Driver 23) Install Driver                |"
     echo "|24) Uninstall driver             25) Reboot Computer              26) reveal error messagee         |"
     echo "|27) Enter a Chroot               28) Clone partition to/from .img 29) Unmount Full Chroot(?er?cmn)  |"
@@ -19820,6 +19923,84 @@ ak_linux_target_menu() {
     esac
 }
 
+# AutoKernel(XNU-47)-Claude: a new root gets the host's name lookup files (option 18 copied both before).
+ak_linux_seed_network_files() {
+    local root="$1"
+    [[ -d "$root/etc" ]] || return 0
+    [[ -s "$root/etc/hosts" ]] || ak_priv cp /etc/hosts "$root/etc/hosts" 2>/dev/null
+    [[ -L "$root/etc/resolv.conf" || -s "$root/etc/resolv.conf" ]] || ak_priv cp -L /etc/resolv.conf "$root/etc/resolv.conf" 2>/dev/null
+    return 0
+}
+
+# AutoKernel(XNU-47)-Claude: mounts beyond dev, sys and proc are recorded in the root's marker, so option 29 releases
+# exactly those and nothing else.
+ak_linux_record_mount() { printf 'bind=%s\n' "$2" | ak_priv tee -a "$1/.autokernel-mounts" >/dev/null; }
+
+# The folder PATH names inside ROOT, with links followed as the chroot will see them; fails when it leaves ROOT.
+ak_linux_path_in_root() {
+    local root="$1" p="$2" link hop
+    for hop in 1 2 3 4 5 6 7 8; do
+        p="$(realpath -ms -- "$p")" || return 1
+        [[ -L "$root$p" ]] || break
+        link="$(readlink "$root$p")" || return 1
+        if [[ "$link" == /* ]]; then p="$link"; else p="$(dirname "$p")/$link"; fi
+    done
+    [[ -L "$root$p" ]] && return 1
+    link="$(realpath -m -- "$root$p")" || return 1
+    [[ "$link" == "$root"/?* ]] && printf '%s\n' "$link"
+}
+
+# Name lookup inside the chroot: the host's resolv.conf is bound over the root's (option 19 did this before).
+ak_linux_bind_resolv() {
+    local root="$1" target
+    [[ -d "$root/etc" && -e /etc/resolv.conf ]] || return 0
+    target="$(ak_linux_path_in_root "$root" /etc/resolv.conf)" || { echo "  resolv.conf in $root wasn't usable; names may not resolve in the chroot."; return 0; }
+    ak_linux_is_mounted "$target" && return 0
+    if [[ ! -e "$target" ]]; then
+        ak_priv mkdir -p "$(dirname "$target")" && ak_priv touch "$target" || return 0
+    fi
+    if ak_priv mount --bind "$(readlink -f /etc/resolv.conf)" "$target"; then
+        ak_linux_record_mount "$root" "$target"
+    else
+        echo "  Couldn't bind resolv.conf; names may not resolve in the chroot."
+    fi
+}
+
+# /boot, /boot/efi and other partitions of an installation (option 19 opened a root shell for these before).
+ak_linux_extra_mounts() {
+    local root="$1" device where target
+    echo ""
+    echo "Extra mounts for $root, such as /boot or /boot/efi."
+    while :; do
+        read -r -p "Device to mount (for example /dev/sda1; s = root shell; Enter = done): " device || return 0
+        case "$device" in
+            "") return 0 ;;
+            s|S) echo "Root shell in $root (outside the chroot). Unmount what you mount here yourself. Type 'exit' to go on."
+                 ( cd "$root" && ak_priv bash ); continue ;;
+        esac
+        [[ -b "$device" ]] || { echo "Not a block device: $device"; continue; }
+        read -r -p "Where inside the root [/boot/efi]: " where
+        where="/${where#/}"; [[ "$where" == / ]] && where=/boot/efi
+        target="$(ak_linux_path_in_root "$root" "$where")" || { echo "That isn't a folder inside $root."; continue; }
+        if ak_linux_is_mounted "$target"; then echo "$target is already mounted."; continue; fi
+        ak_priv mkdir -p "$target" || continue
+        ak_priv mount "$device" "$target" && ak_linux_record_mount "$root" "$target" && echo "Mounted $device at $target."
+    done
+}
+
+# The folder options 27 and 29 work on: typed, or the configured development root.
+ak_linux_ask_root() {
+    local configured root
+    configured="$(ak_linux_target_root 2>/dev/null || true)"
+    read -r -p "$1${configured:+ [$configured]}: " root
+    root="${root:-$configured}"
+    [[ -n "$root" ]] || { echo "No folder given, and no development root is configured (option 1 or 18)." >&2; return 1; }
+    [[ -d "$root" ]] || { echo "Directory not found: $root" >&2; return 1; }
+    root="$(cd "$root" && pwd -P)" || return 1
+    [[ "$root" != / ]] || { echo "The system's own / can't be used here." >&2; return 1; }
+    printf '%s\n' "$root"
+}
+
 ak_linux_create_debootstrap() {
     local root suite arch mirror extra choice variant default_root
     local -a include_args
@@ -19831,10 +20012,27 @@ ak_linux_create_debootstrap() {
     default_root="${DEV_KERNEL}/debootstrap"
     read -r -p "Debootstrap directory [$default_root]: " root
     root="${root:-$default_root}"
+    mkdir -p "$(dirname "$root")" || return 1   # AutoKernel(XNU-47)-Claude: any folder, as before; its parents are made
     root="$(cd "$(dirname "$root")" 2>/dev/null && printf '%s/%s' "$PWD" "$(basename "$root")")" || return 1
     [[ "$root" != "/" && "$root" != "$DEV_KERNEL" ]] || { echo "Choose a dedicated directory below the AutoKernel workspace."; return 1; }
     if [[ -e "$root" && -n "$(find "$root" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]]; then
         echo "Refusing to initialize a non-empty directory: $root"; return 1
+    fi
+    # AutoKernel(XNU-47)-Claude: making the root by hand, as option 18 did before
+    read -r -p "g) guided setup, or m) make it by hand in a root shell [g]: " choice
+    if [[ "$choice" =~ ^[Mm]$ ]]; then
+        mkdir -p "$root" || return 1
+        echo "Root shell in $(dirname "$root"). For example: debootstrap stable $(printf '%q' "$root")"
+        echo "Type 'exit' when the root is ready."
+        ( cd "$(dirname "$root")" && ak_priv bash )
+        if [[ ! -x "$root/bin/bash" && ! -x "$root/usr/bin/bash" ]]; then
+            echo "No Linux root with bash in $root yet; the development target wasn't changed."; return 1
+        fi
+        ak_linux_seed_network_files "$root"
+        ak_linux_write_target "$root" "debootstrap" "manual"
+        printf 'suite=manual\n' | ak_priv tee "$root/.autokernel-debootstrap" >/dev/null
+        echo "$root is now the development target (19 mounts it, 27 enters it, 29 unmounts it)."
+        return 0
     fi
     read -r -p "Debian/Ubuntu release [stable]: " suite
     suite="${suite:-stable}"
@@ -19860,7 +20058,8 @@ ak_linux_create_debootstrap() {
     ak_linux_write_target "$root" "debootstrap" "$mirror"
     {
         printf 'suite=%s\narch=%s\nmirror=%s\nextra_packages=%s\n' "$suite" "$arch" "$mirror" "$extra"
-    } > "$root/.autokernel-debootstrap"
+    } | ak_priv tee "$root/.autokernel-debootstrap" >/dev/null
+    ak_linux_seed_network_files "$root"   # AutoKernel(XNU-47)-Claude
     echo "Debootstrap is ready and is now the development target."
     echo "Use option 19 to activate mounts, option 27 to enter it, and option 29 to unmount it."
 }
@@ -19869,7 +20068,7 @@ ak_linux_create_debootstrap() {
 # writes spaces as \040).
 ak_linux_is_mounted() {
     local enc="${1// /\\040}"
-    awk -v p="$enc" '$2 == p { found = 1 } END { exit !found }' /proc/self/mounts 2>/dev/null
+    AK_MP="$enc" awk '$2 == ENVIRON["AK_MP"] { found = 1 } END { exit !found }' /proc/self/mounts 2>/dev/null
 }
 
 # AutoKernel(XNU-22)-Claude: the development target is the host side when it was chosen as
@@ -19901,7 +20100,7 @@ ak_linux_confirm_host_target() {
 }
 
 ak_linux_chroot_mount() {
-    local root="$1" marker="$1/.autokernel-mounts" fs
+    local root="$1" marker="$1/.autokernel-mounts" fs extra
     [[ -d "$root" ]] || { echo "Chroot root not found: $root"; return 1; }
     [[ "$(cd "$root" && pwd -P)" != "/" ]] || { echo "The system's own / can't be a chroot target."; return 1; }
     if ak_linux_target_is_host "$root"; then ak_linux_confirm_host_target "$root" || return 1; fi
@@ -19915,12 +20114,17 @@ ak_linux_chroot_mount() {
         ak_priv mount --rbind "/$fs" "$root/$fs" || return 1
         ak_priv mount --make-rslave "$root/$fs" || return 1
     done
-    printf 'root=%s\nmounted_at=%s\n' "$root" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" | ak_priv tee "$marker" >/dev/null
+    # AutoKernel(XNU-47)-Claude: extra mounts already recorded there are kept
+    extra="$(grep '^bind=' "$marker" 2>/dev/null)"
+    printf 'root=%s\nmounted_at=%s\n%s' "$root" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${extra:+$extra
+}" | ak_priv tee "$marker" >/dev/null
+    ak_linux_bind_resolv "$root"
     echo "Chroot mounts are active for $root. The host fstab was not changed."
 }
 
 ak_linux_enter_chroot() {
-    local root="${1:-$(ak_linux_target_root 2>/dev/null || true)}"
+    local root="${1:-}"
+    [[ -n "$root" ]] || root="$(ak_linux_ask_root "Folder to enter")" || return 1   # AutoKernel(XNU-47)-Claude
     [[ -n "$root" && -d "$root" ]] || { echo "Choose a development root first (option 1 or 18)."; return 1; }
     [[ -x "$root/bin/bash" || -x "$root/usr/bin/bash" ]] || { echo "No bash found in chroot root: $root"; return 1; }
     ak_linux_chroot_mount "$root" || return 1
@@ -19937,24 +20141,41 @@ ak_linux_activate_chroot() {
     read -r -p "Choice [1]: " choice
     case "${choice:-1}" in
         1) [[ -n "$configured" ]] || { echo "No target is configured; create one with option 18 or select one in option 1."; return 1; }
-           ak_linux_chroot_mount "$configured" ;;
+           root="$(cd "$configured" && pwd -P)" && ak_linux_chroot_mount "$root" || return 1 ;;
         2) command -v lsblk >/dev/null 2>&1 && lsblk -f
            read -r -p "Root device to mount (for example /dev/sda2): " device
            read -r -p "Mount directory [${AUTOKERNEL_WORKSPACE}/mounted-root]: " root
            root="${root:-${AUTOKERNEL_WORKSPACE}/mounted-root}"
            mkdir -p "$root" || return 1
+           root="$(cd "$root" && pwd -P)" || return 1
            [[ -z "$(find "$root" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]] || { echo "Mount directory must be empty: $root"; return 1; }
            ak_priv mount "$device" "$root" || return 1
            ak_linux_write_target "$root" "mounted-existing" "$device"
-           ak_linux_chroot_mount "$root" ;;
+           ak_linux_chroot_mount "$root" || return 1 ;;
         *) echo "Invalid choice."; return 1 ;;
     esac
+    # AutoKernel(XNU-47)-Claude: extra mounts, then into the chroot, as option 19 did before
+    ak_linux_extra_mounts "$root"
+    read -r -p "Enter the chroot now? [Y/n]: " choice
+    [[ "$choice" =~ ^[Nn] ]] && { echo "Option 27 enters it later; option 29 unmounts it."; return 0; }
+    ak_linux_enter_chroot "$root"
 }
 
 ak_linux_unmount_chroot() {
-    local root="${1:-$(ak_linux_target_root 2>/dev/null || true)}" kind
-    [[ -n "$root" ]] || { echo "No development root is configured."; return 1; }
-    kind="$(ak_linux_target_value kind 2>/dev/null || true)"
+    local root="${1:-}" kind="" extra answer
+    # AutoKernel(XNU-47)-Claude: any folder can be typed; the system's own / is refused
+    [[ -n "$root" ]] || root="$(ak_linux_ask_root "Folder to unmount")" || return 1
+    root="$(cd "$root" 2>/dev/null && pwd -P)" && [[ "$root" != / ]] || { echo "Not a chroot folder."; return 1; }
+    if [[ "$root" -ef "$(ak_linux_target_root 2>/dev/null || true)" ]]; then
+        kind="$(ak_linux_target_value kind 2>/dev/null || true)"
+    elif ak_linux_is_mounted "$root"; then
+        read -r -p "Also unmount the filesystem mounted at $root? [Y/n]: " answer
+        [[ "$answer" =~ ^[Nn] ]] || kind=mounted-existing
+    fi
+    while IFS= read -r extra; do   # the recorded extra mounts, last one first
+        [[ "$extra" == "$root"/?* ]] && ak_linux_is_mounted "$extra" || continue
+        ak_priv umount "$extra" || echo "Still mounted (in use?): $extra"
+    done < <(sed -n 's/^bind=//p' "$root/.autokernel-mounts" 2>/dev/null | tac)
     # AutoKernel(XNU-22)-Claude: unmount until nothing is left, so mounts stacked by earlier
     # versions (or by mounting twice) are released too.
     local mount_point busy
@@ -19971,10 +20192,16 @@ ak_linux_unmount_chroot() {
     for mount_point in "$root/proc" "$root/sys" "$root/dev"; do
         ak_linux_is_mounted "$mount_point" && echo "Still mounted (in use?): $mount_point"
     done
+    # AutoKernel(XNU-47)-Claude: while a recorded mount is still in use its record stays, so option 29 can finish later
+    while IFS= read -r extra; do
+        ak_linux_is_mounted "$extra" || continue
+        echo "Not finished: close whatever uses $extra, then run option 29 again."
+        return 1
+    done < <(sed -n 's/^bind=//p' "$root/.autokernel-mounts" 2>/dev/null)
+    rm -f "$root/.autokernel-mounts" 2>/dev/null || ak_priv rm -f "$root/.autokernel-mounts"   # before the root itself goes
     if [[ "$kind" == "mounted-existing" ]]; then
         ak_priv umount "$root" 2>/dev/null || echo "The filesystem mount at $root may still be in use."
     fi
-    rm -f "$root/.autokernel-mounts" 2>/dev/null || ak_priv rm -f "$root/.autokernel-mounts"
     echo "Chroot mounts released for $root."
 }
 
@@ -26271,9 +26498,14 @@ run_option_39_aitech() {
             ai_dir="$AUTOKERNEL_AITECH_DIR"
             echo "Using AI tools and models directory: $ai_dir"
         else
-            echo -n "Specify the directory for your AI tools and models (e.g., $DEV_AI): "
+            local ai_default="$DEV_AI" ai_saved=""
+            if [[ "$(uname -s 2>/dev/null)" == Linux ]]; then   # AutoKernel(XNU-49)-Claude: the saved folder is the default
+                ai_saved="$(sed -n 's/^goddessmatrix_home=//p' "$DEV_AI/session.noq/config/subsystems.conf" 2>/dev/null | tail -n1)"
+                [[ -n "$ai_saved" && -d "$ai_saved" ]] && ai_default="$ai_saved"
+            fi
+            echo -n "Specify the directory for your AI tools and models (e.g., $ai_default): "
             read -r ai_dir
-            ai_dir="${ai_dir:-$DEV_AI}"
+            ai_dir="${ai_dir:-$ai_default}"
         fi
 
         # Create and enter the directory
@@ -67944,6 +68176,53 @@ LEGACY_MODELS_DIR="$LEGACY_SET_DIR/models"
 LEGACY_ARCHIVE_DIR="$LEGACY_SET_DIR/training/archive"
 LEGACY_SRC_DIR="$LEGACY_SET_DIR/training/src"
 
+# AutoKernel(XNU-49)-Claude: option 5 > 2 (Linux): the folder for AI tools and models. AutoKernel keeps it as
+# goddessmatrix_home in its own settings, where options 39 and 40 read it; the GoddessMatrix home goes along.
+fn_change_ai_folder() {
+     local ak_conf="${AUTOKERNEL_WORKSPACE:+$AUTOKERNEL_WORKSPACE/session.noq/config/subsystems.conf}"
+     local own_conf="$SET_DIR/session.noq/config/subsystems.conf" new user_home key value conf new_conf
+     if [ -z "$ak_conf" ]; then
+         echo "[!] AItech was started without AutoKernel, so it uses the folder it is in: $SET_DIR"
+         echo "    Start it from AutoKernel (option 39) to change the folder."
+         return 1
+     fi
+     user_home="$HOME"
+     if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+         user_home="$(getent passwd "$SUDO_USER" 2>/dev/null | cut -d: -f6)"; user_home="${user_home:-$HOME}"
+     fi
+     echo "AI tools and models folder: $SET_DIR"
+     read -r -p "New folder (Enter keeps it): " new
+     [ -n "$new" ] || { echo "Kept."; return 0; }
+     [[ "$new" == "~" || "$new" == "~/"* ]] && new="$user_home${new:1}"
+     [[ "$new" == /* ]] || new="$SET_DIR/$new"
+     new="$(realpath -m -- "$new")" || return 1
+     if [ "$new" = / ] || [ "$new" -ef "$user_home" ]; then
+         echo -e "${RED}[!] Choose a folder of its own, for example ${new%/}/AI. Nothing was changed.${NC}"; return 1
+     fi
+     if [ "$new" -ef "$SET_DIR" ]; then echo "That is the current folder."; return 0; fi
+     if [[ "$new" == "$user_home"/* && "$(id -u)" = 0 && -n "${SUDO_USER:-}" && "$SUDO_USER" != root ]]; then
+         sudo -u "$SUDO_USER" mkdir -p "$new" 2>/dev/null
+     fi
+     new_conf="$new/session.noq/config/subsystems.conf"
+     if ! mkdir -p "$(dirname "$new_conf")" "$(dirname "$ak_conf")" 2>/dev/null || ! touch "$new_conf" 2>/dev/null; then
+         echo -e "${RED}[!] Couldn't use $new. Nothing was changed.${NC}"; return 1
+     fi
+     for key in goddessmatrix_root goddessmatrix_chosen; do   # the GoddessMatrix home stays the same
+         grep -q "^$key=" "$new_conf" && continue
+         value=""
+         for conf in "$own_conf" "$ak_conf"; do
+             value="$(sed -n "s/^$key=//p" "$conf" 2>/dev/null | tail -n 1)"
+             [ -n "$value" ] && break
+         done
+         [ -n "$value" ] && printf '%s=%s\n' "$key" "$value" >> "$new_conf"
+     done
+     { grep -v '^goddessmatrix_home=' "$ak_conf" 2>/dev/null; printf 'goddessmatrix_home=%s\n' "$new"; } > "$ak_conf.tmp.$$" \
+         && mv "$ak_conf.tmp.$$" "$ak_conf" || { echo -e "${RED}[!] Couldn't save it in $ak_conf.${NC}"; return 1; }
+     echo -e "${GREEN}[✓] Saved: $new${NC}"
+     echo "This session goes on in $SET_DIR. AItech is set up in the new folder the next time option 39 or 40 starts."
+     echo "Models and training data already in $SET_DIR stay there; nothing was moved."
+}
+
 # ==========================================================================================
 # 13) Unified Main Menu
 # ==========================================================================================
@@ -68005,7 +68284,11 @@ while true; do
      echo " 4) interaction"
      echo ""
      echo -e "${YELLOW}(3)--- FILE OPERATIONS / SCRIPT CALLING / SCRIPT MANAGEMENT ---${NC}"
+     if [ "$(uname -s 2>/dev/null)" = Linux ]; then   # AutoKernel(XNU-49)-Claude
+     echo " 5) Drag & drop new training data / AI tools and models folder"
+     else
      echo " 5) Drag & drop new training data assistant"
+     fi
      echo " 6) Expand gguf assistant"
      echo " 7) Create .llm file"
      echo " 8) Exit"
@@ -68099,7 +68382,18 @@ while true; do
                      *) echo -e "${GREEN}Exiting interaction menu.${NC}"; break ;;
                  esac 
             done ;;
-         5) fn_legacy_drag_and_drop_assistant; read -p "Press Enter to continue..." ;;
+         5) choice5=1
+            if [ "$(uname -s 2>/dev/null)" = Linux ]; then   # AutoKernel(XNU-49)-Claude
+                echo "  - 1) Drag & drop new training data assistant"
+                echo "  - 2) Change the AI tools and models folder ($SET_DIR)"
+                echo "  - 3) return to menu"
+                read -r -p " Select an option [1-3, Enter = 1]: " choice5
+            fi
+            case "${choice5:-1}" in
+                1) fn_legacy_drag_and_drop_assistant; read -p "Press Enter to continue..." ;;
+                2) fn_change_ai_folder; read -p "Press Enter to continue..." ;;
+                *) ;;
+            esac ;;
          6) fn_expand_gguf_assistant; read -p "Press Enter to continue..." ;;
          7) fn_legacy_create_llm_file; read -p "Press Enter to continue..." ;;
          # Script Management
@@ -68187,6 +68481,13 @@ ak_move_tree() {   # relocate|clone SOURCE
     AK_MT_ABORT=0
     src="$(cd "$src" 2>/dev/null && pwd -P)" || { echo "AutoKernel's folder wasn't found."; return 1; }
     [[ -n "$src" && "$src" != / ]] || { echo "AutoKernel's folder wasn't found."; return 1; }
+    # AutoKernel(XNU-47)-Claude: Linux: never move or copy live mounts (a chroot's /dev, /proc, /sys), as with -u
+    if [[ "$(uname -s 2>/dev/null)" == Linux && -r /proc/self/mounts ]] \
+       && AK_MP="${src// /\\040}/" awk 'index($2, ENVIRON["AK_MP"]) == 1 { found = 1 } END { exit !found }' /proc/self/mounts; then
+        echo "Mounts are active inside $src (for example a chroot's /dev, /proc and /sys)."
+        echo "Release them first (option 29), then try again. Nothing done."
+        return 1
+    fi
     echo ""
     if [[ "$mode" == relocate ]]; then
         echo "Relocate moves AutoKernel and every file in $src to a new folder, one file at a time."
@@ -68197,6 +68498,7 @@ ak_move_tree() {   # relocate|clone SOURCE
     echo "Close GoddessMatrix and stop AI runs first, so nothing writes into the folder meanwhile."
     read -r -p "New folder (new or empty; e.g. /Volumes/USB/AI): " dest
     [[ -n "$dest" ]] || { echo "Nothing done."; return 0; }
+    if [[ "$dest" == "~"* && "$(uname -s 2>/dev/null)" == Linux ]]; then dest="$(ak_user_home_of)${dest:1}"; fi   # AutoKernel(XNU-47)-Claude
     [[ "$dest" == "~"* ]] && dest="$HOME${dest:1}"
     [[ "$dest" == /* ]] || dest="$PWD/$dest"
     if [[ -e "$dest" && ! -d "$dest" ]]; then echo "$dest is a file, not a folder. Nothing done."; return 1; fi
@@ -68678,6 +68980,10 @@ while true; do
 
         echo -e "${YELLOW}COMPLETE PHASE HIERARCHY:${NC}"
         echo ""
+        echo "DETERMINATION (-3--5)  - Idea Discussion, Planning, Testing, Creation, and Automation"
+        echo "  ↓"
+        echo "MODIFICATION (-1--2)   - Manual File Editing, Modification, Testing, and Creation"
+        echo "  ↓"
         echo "STORAGE (1-4)          - File organization, persistence, introspection"
         echo "  ↓"
         echo "BROWSING (5-8)         - Network data arrival and retrieval"
@@ -70786,31 +71092,120 @@ EOF_AK_LANG_REF
             ai_client_pause
         }
 
-        run_ai_gemini() {
-            local os="$(detect_os)"
-            clear
-            echo "======================================================================="
-            echo "                     LLM & AI - Gemini                                "
-            echo "======================================================================="
-            echo "Installs or updates Google's official Gemini CLI."
-            echo "It can be used for language tasks or launched inside the AutoKernel"
-            echo "workspace for source-aware development assistance."
-            echo ""
-            ai_client_platform_summary
-            echo ""
+		run_ai_gemini() {
+		    clear
+			echo "======================================================================="
+			echo "                     LLM & AI - Gemini"
+			echo "======================================================================="
+			echo "Installs or updates Google's official Gemini CLI."
+			echo "It can be used for language tasks or launched inside the AutoKernel"
+			echo "workspace for source-aware development assistance."
 
-            ai_client_ensure_node || {
-                echo "Node.js/npm is still unavailable. If it was just installed, restart this shell and select -2 again."
-                ai_client_pause; return
-            }
-            ai_client_npm_install_latest '@google/gemini-cli' gemini || {
-                echo "Gemini CLI installation/update failed; the existing installation, if any, was left in place."
-                ai_client_pause; return
-            }
-            command -v gemini >/dev/null 2>&1 && gemini --version 2>/dev/null || true
-            ai_client_project_hint gemini
-            ai_client_pause
-        }
+		    ai_client_platform_summary
+		    echo
+
+		    # 1. Refresh Bash's command hash table and include common Linux user npm bin dirs
+		    hash -r 2>/dev/null || true
+		    local npm_bin
+		    for npm_bin in "$HOME/.npm-global/bin" "$HOME/.local/bin" "/usr/local/bin"; do
+		        if [[ -d "$npm_bin" && ":$PATH:" != *":$npm_bin:"* ]]; then
+		            export PATH="$npm_bin:$PATH"
+		        fi
+		    done
+
+		    # 2. Check for Node.js >= 20 and npm; install prerequisites & compile from source if missing/old
+		    local node_major=0
+		    if command -v node >/dev/null 2>&1; then
+		        node_major="$(node -v | sed -E 's/^v([0-9]+).*/\1/')"
+		    fi
+
+		    if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1 || (( node_major < 20 )); then
+		        if ! ai_client_ensure_node; then
+		            echo "Node.js v20+ / npm not found. Installing system build dependencies..."
+		            if command -v apt >/dev/null 2>&1; then
+		                sudo apt update && sudo apt install -y \
+		                    build-essential gcc g++ make python3 python3-pip \
+		                    git curl wget ca-certificates pkg-config \
+		                    libssl-dev zlib1g-dev xz-utils || {
+		                    echo "Error: Failed to install system build dependencies." >&2
+		                    ai_client_pause
+		                    return 1
+		                }
+		            else
+		                echo "Error: 'apt' not found. Install build dependencies (gcc, g++, make, python3, curl, libssl-dev, zlib1g-dev, xz-utils) manually." >&2
+		                ai_client_pause
+		                return 1
+		            fi
+
+		            local node_ver="v26.15.1"
+		            local build_dir="/tmp/node-${node_ver}"
+		            echo "Downloading and compiling Node.js ${node_ver} from source (this may take 15-45 minutes)..."
+		            (
+		                set -e
+		                cd /tmp
+		                curl -LO "https://nodejs.org/dist/${node_ver}/node-${node_ver}.tar.xz"
+		                rm -rf "$build_dir"
+		                tar -xf "node-${node_ver}.tar.xz"
+		                cd "$build_dir"
+		                ./configure --prefix=/usr/local
+		                make -j"$(nproc)"
+		                sudo make install
+		                rm -rf "$build_dir" "/tmp/node-${node_ver}.tar.xz"
+		            ) || {
+		                echo "Error: Node.js source build failed." >&2
+		                ai_client_pause
+		                return 1
+		            }
+
+		            hash -r 2>/dev/null || true
+		            if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+		                echo "Error: Node.js/npm is still unavailable. Run 'hash -r' or restart your shell and select -2 again." >&2
+		                ai_client_pause
+		                return 1
+		            fi
+		        fi
+		    fi
+
+		    # 3. Configure user-local global prefix for npm to avoid requiring sudo
+		    mkdir -p "$HOME/.npm-global"
+		    if [[ "$(npm config get prefix 2>/dev/null)" != "$HOME/.npm-global" ]]; then
+		        npm config set prefix "$HOME/.npm-global"
+		    fi
+		    if [[ ":$PATH:" != *":$HOME/.npm-global/bin:"* ]]; then
+		        export PATH="$HOME/.npm-global/bin:$PATH"
+		    fi
+		    if [[ -f "$HOME/.bashrc" ]] && ! grep -q '\.npm-global/bin' "$HOME/.bashrc"; then
+		        echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> "$HOME/.bashrc"
+		    fi
+
+		    # 4. Install or update the Gemini CLI package
+		    if ! ai_client_npm_install_latest '@google/gemini-cli' gemini; then
+		        echo "Error: Gemini CLI installation/update failed; any existing installation was left in place." >&2
+		        ai_client_pause
+		        return 1
+		    fi
+
+		    # 5. Re-hash and verify installed version
+		    hash -r 2>/dev/null || true
+		    if command -v gemini >/dev/null 2>&1; then
+		        printf 'Installed version: %s\n' "$(gemini --version 2>/dev/null || echo 'unknown')"
+		    else
+		        echo "Warning: 'gemini' is not in PATH. Check your npm global prefix ('npm config get prefix')." >&2
+		    fi
+
+		    ai_client_project_hint gemini
+		    echo ""
+		    echo "# -----------------------------------------------------------------------                                              "
+			echo "# Manual Uninstall Commands (run manually if you want to remove Gemini CLI):                                            "
+			echo "#   npm uninstall -g @google/gemini-cli && hash -r                                                                       "
+			echo "#                                                                                                                         "
+			echo "# Optional cleanup to also remove the user-local npm prefix & Node.js source build:                                        "
+			echo "#   rm -rf "$HOME/.npm-global"                                                                                              "
+			echo "#   sudo rm -rf /usr/local/bin/node /usr/local/bin/npm /usr/local/bin/npx /usr/local/lib/node_modules /usr/local/include/node"
+			echo "# -----------------------------------------------------------------------                                                     "
+			ls
+			ai_client_pause
+		}
 
         run_ai_claude() {
             local os="$(detect_os)"
@@ -70834,7 +71229,28 @@ EOF_AK_LANG_REF
                 ai_client_pause; return
             fi
             case "$os" in
-                linux|macos)
+                linux)
+                		echo "Website Link to Anthropic's Install Guide:"
+                		echo "https://code.claude.com/docs/en/desktop-linux"
+                		echo "Installing apt Prerequisits..."
+                		sudo apt install curl gnupg
+                		echo "Installing Repo Signing Keys..."
+						sudo curl -fsSLo /usr/share/keyrings/claude-desktop-archive-keyring.asc https://downloads.claude.ai/claude-desktop/key.asc
+						
+						gpg --show-keys /usr/share/keyrings/claude-desktop-archive-keyring.asc
+						echo "'gpg prints should be 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE'"
+
+						echo "Installing Repo..."
+						echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" | sudo tee /etc/apt/sources.list.d/claude-desktop.list
+
+						echo "Installing Claude-desktop..."
+						sudo apt update && sudo apt install claude-desktop
+
+						echo "Install Script Complete..."
+						echo "A successful install means you should be able to Launch Claude from your application launcher, or run claude-desktop from a terminal, and sign in with your Anthropic account."
+						echo "Note: to uninstall: sudo apt remove claude-desktop"
+                	;;
+                macos)
                     if ! command -v curl >/dev/null 2>&1; then
                         echo "curl is required by Anthropic's recommended standalone installer."
                     else
@@ -71116,11 +71532,11 @@ EOF_AK_LANG_REF
         echo ""
 
         echo -e "${GREEN}▼▼▼ LLM & AI (External AI Clients) ▼▼▼${NC}"
-        echo -e "${YELLOW}-1)${NC} ChatGPT             ${YELLOW}-2)${NC} Gemini              ${YELLOW}-3)${NC} Claude"
+        echo -e "${YELLOW}-3)${NC} ChatGPT             ${YELLOW}-4)${NC} Gemini              ${YELLOW}-5)${NC} Claude"
         echo ""
 
         echo -e "${CYAN}▼▼▼ TEXT EDITORS (Cross-Platform Graphical Editors) ▼▼▼${NC}"
-        echo -e "${YELLOW}-4)${NC} Sublime Text        ${YELLOW}-5)${NC} Visual Studio Code"
+        echo -e "${YELLOW}-1)${NC} Sublime Text        ${YELLOW}-2)${NC} Visual Studio Code"
         echo ""
 
         echo -e "${MAGENTA}▼▼▼ STORAGE (File Organization & Persistence) ▼▼▼${NC}"
@@ -71176,11 +71592,11 @@ EOF_AK_LANG_REF
         read -p "Choose left-to-right tool (-5 to -1), language/system entry (1-43), or 0 to return: " choice
 
         case $choice in
-            -1) run_ai_chatgpt ;;
-            -2) run_ai_gemini ;;
-            -3) run_ai_claude ;;
-            -4) run_editor_sublime ;;
-            -5) run_editor_vscode ;;
+            -3) run_ai_chatgpt ;;
+            -4) run_ai_gemini ;;
+            -5) run_ai_claude ;;
+            -1) run_editor_sublime ;;
+            -2) run_editor_vscode ;;
             1) run_documentation ;;
             2) run_manpages ;;
             3) run_filesystems ;;
@@ -72411,7 +72827,11 @@ CUSTOM_EOF
         fi
         if [[ -n "$ak40_saved_home" && -d "$ak40_saved_home" && -f "$ak40_saved_root/.autokernel-build/GoddessMatrix.jar" ]]; then
             ai_dir="$ak40_saved_home"
+            if [[ "$(uname -s 2>/dev/null)" == Linux ]]; then   # AutoKernel(XNU-48)-Claude
+                echo "AI tools and models: $ai_dir (saved). To change it, choose 5 in the AItech menu."
+            else
             echo "Home: $ai_dir (saved; a GoddessMatrix jar is built there). To change it, choose 1 in the next menu."
+            fi
         else
             echo -n "Specify the directory for your AI tools and models (e.g., ${ak40_saved_home:-$DEV_AI}): "
             read -r ai_dir
@@ -72429,6 +72849,14 @@ CUSTOM_EOF
         run_option_39_aitech "$ai_dir" "option40"
         aitech_setup_rc=$?
         unset AUTOKERNEL_AITECH_DIR
+        if [[ "$(uname -s 2>/dev/null)" == Linux ]]; then   # AutoKernel(XNU-49)-Claude: changed in AItech's option 5
+            ak40_saved_home="$(grep -E '^goddessmatrix_home=' "$ak40_home_conf" 2>/dev/null | tail -n1 | cut -d= -f2-)"
+            if [[ -n "$ak40_saved_home" && -d "$ak40_saved_home" && ! "$ak40_saved_home" -ef "$ai_dir" ]]; then
+                ai_dir="$ak40_saved_home"
+                echo "AI tools and models folder: $ai_dir (AItech is set up there the next time option 39 or 40 starts)."
+                cd "$ai_dir" || true
+            fi
+        fi
         if [[ "$aitech_setup_rc" -ne 0 ]]; then
             echo "[!] AItech returned status $aitech_setup_rc; GoddessMatrix setup will remain available."
             read -r -p "Press enter to continue to GoddessMatrix setup..." dummy
@@ -72466,12 +72894,51 @@ CUSTOM_EOF
                 local saved d
                 saved="$(ak40_get_conf goddessmatrix_root)"
                 if [[ -n "$saved" && -f "$saved/GoddessMatrix.java" ]]; then echo "$saved"; return; fi
+                # AutoKernel(XNU-48)-Claude: Linux: a home the user chose stays, also before its sources are generated
+                if [[ "$(uname -s 2>/dev/null)" == Linux && -n "$saved" && -d "$saved" \
+                      && "$(ak40_get_conf goddessmatrix_chosen)" == "$saved" ]]; then echo "$saved"; return; fi
                 local gm_aidev=""
                 ak_aidev_everything 2>/dev/null && gm_aidev="$(ak_aidev_base)/AIDev/GoddessMatrix"
                 for d in "$PWD" ${gm_aidev:+"$gm_aidev"} "$base_dir/GoddessMatrix" /Dev/GoddessMatrix $DEV_AI/GoddessMatrix; do
                     [[ -f "$d/GoddessMatrix.java" ]] && { echo "$d"; return; }
                 done
                 echo "${saved:-${gm_aidev:-$base_dir/GoddessMatrix}}"
+            }
+            # AutoKernel(XNU-48)-Claude: GoddessMatrix's own home, saved where option 40 and AItech's maps each look for it.
+            ak40_save_goddess_home() {
+                ak40_set_conf goddessmatrix_root "$1"
+                ak40_set_conf goddessmatrix_chosen "$1"
+                if [[ ! "$(dirname "$ak40_home_conf")" -ef "$config_dir" ]]; then
+                    # the helper works on $config_dir, so point it at AutoKernel's own settings for this one write
+                    ( config_dir="$(dirname "$ak40_home_conf")"; mkdir -p "$config_dir"; ak40_set_conf goddessmatrix_root "$1" )
+                fi
+            }
+            ak40_ask_goddess_home() {
+                local new user_home
+                echo ""
+                echo "GoddessMatrix home: $goddess_root"
+                read -r -p "Set new GoddessMatrix home? [y/N]: " answer
+                [[ "$answer" =~ ^[Yy]$ ]] || return 0
+                read -r -p "New GoddessMatrix home [$goddess_root]: " new
+                new="${new:-$goddess_root}"
+                user_home="$(ak_user_home_of)"; user_home="${user_home%/}"
+                [[ "$new" == "~" || "$new" == "~/"* ]] && new="$user_home${new:1}"
+                [[ "$new" == /* ]] || new="$base_dir/$new"
+                new="$(realpath -m -- "$new")" || return 1
+                if [[ "$new" == / || "$new" -ef "$user_home" || "$new" -ef "$base_dir" || "$new" -ef "$AUTOKERNEL_DIR" ]]; then
+                    echo "GoddessMatrix needs a folder of its own, for example $new/GoddessMatrix. Nothing was changed."
+                    return 1
+                fi
+                if [[ "$new" == "$user_home"/* ]]; then ak_run_as_user mkdir -p "$new" 2>/dev/null; fi
+                mkdir -p "$new" 2>/dev/null && [[ -w "$new" ]] || { echo "Couldn't use $new; GoddessMatrix home stays $goddess_root."; return 1; }
+                [[ "$new" != "$goddess_root" ]] && [[ -f "$goddess_root/GoddessMatrix.java" ]] && echo "The files in $goddess_root stay there."
+                goddess_root="$new"
+                ak40_save_goddess_home "$goddess_root"
+                echo "GoddessMatrix home set: $goddess_root"
+                echo "(AI tools and models stay in $base_dir; AItech's option 5 changes that.)"
+                [[ -f "$goddess_root/GoddessMatrix.java" ]] && return 0
+                read -r -p "Generate the GoddessMatrix files there now? [Y/n]: " answer
+                [[ "$answer" =~ ^[Nn] ]] || ak40_generate_included_sources
             }
             ak40_validate() {
                 local root="$1" missing=0 f
@@ -111685,7 +112152,11 @@ AK40_JAVA_30_EOF
                 echo "GoddessMatrix: $goddess_root"
                 echo "Shared state : $shared_dir"
                 echo ""
+                if [[ "$(uname -s 2>/dev/null)" == Linux ]]; then   # AutoKernel(XNU-48)-Claude
+                echo "1) Detect / validate GoddessMatrix files; set GoddessMatrix home"
+                else
                 echo "1) Detect / validate GoddessMatrix source tree"
+                fi
                 echo "2) GoddessMatrix source root (the saved home's) / generate files"
                 echo "3) Compile modular GoddessMatrix"
                 echo "4) Build runnable JAR"
@@ -111700,6 +112171,11 @@ AK40_JAVA_30_EOF
                     1)
                         goddess_root="$(ak40_detect_root)"
                         ak40_validate "$goddess_root" || true
+                        if [[ "$(uname -s 2>/dev/null)" == Linux ]]; then   # AutoKernel(XNU-48)-Claude: GoddessMatrix's home, not AutoKernel's
+                            ak40_ask_goddess_home || true
+                            read -r -p "Press enter..." dummy
+                            continue
+                        fi
                         # AutoKernel(XNU-40)-Claude: the home is changed here, after the files are shown.
                         echo ""
                         echo "Home: $base_dir"
@@ -111729,9 +112205,15 @@ AK40_JAVA_30_EOF
                     2)
                         # AutoKernel(XNU-40)-Claude: no path question; the saved home's source root is used.
                         echo "GoddessMatrix source root: $goddess_root"
+                        if [[ "$(uname -s 2>/dev/null)" == Linux ]]; then   # AutoKernel(XNU-48)-Claude
+                            echo "(this is GoddessMatrix home; to change it, choose 1)"
+                        else
                         echo "(home: $base_dir; to change the home, choose 1)"
+                        fi
                         mkdir -p "$goddess_root"
+                        if [[ "$(uname -s 2>/dev/null)" == Linux ]]; then ak40_save_goddess_home "$goddess_root"; else
                         ak40_set_conf goddessmatrix_root "$goddess_root"
+                        fi
                         echo ""
                         read -r -p "Generate included .java files into this source root? [y/N]: " answer
                         if [[ "$answer" =~ ^[Yy]$ ]]; then
@@ -111836,6 +112318,7 @@ EOF_GM_MANIFEST
                         ;;
                     0)
                         exec {ak40_input_fd}<&-
+                        unset -f ak40_save_goddess_home ak40_ask_goddess_home
                         unset -f ak40_get_conf ak40_set_conf ak40_mtime ak40_same_text ak40_detect_root ak40_validate \
                             ak40_publish_build ak40_build_release_bundle ak40_seed_file ak40_generate_included_sources
                         return
